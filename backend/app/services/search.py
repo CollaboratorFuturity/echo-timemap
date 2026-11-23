@@ -7,7 +7,10 @@ here: its records simply contribute the fields they fill in.
 Ranking is done in Python. With a few hundred records that takes a millisecond, and
 it behaves the same on PostgreSQL and on the sqlite database the tests use.
 
-    python -m app.services.search     # rebuild every search document from the records table
+Two rankings exist and are merged: by keyword (rank) and by meaning (similar). The
+second needs an embedding per document, stored next to the text.
+
+    python -m app.services.search     # rebuild every search document, then embed them
 """
 
 import asyncio
@@ -18,10 +21,12 @@ import unicodedata
 from collections import Counter
 from collections.abc import Iterable
 
-from sqlalchemy import delete, func, select
+import numpy as np
+from sqlalchemy import delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.timemap import Record, SearchDocument
+from app.services.embeddings import Embedder
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +35,12 @@ TEXT_FIELDS = ("name", "description", "heritage_layer", "period_text", "city", "
 
 NAME_WEIGHT = 3.0  # a query word found in the name counts this many times a word found elsewhere
 PREFIX_MIN_LENGTH = 6  # "industr..." may match by prefix; short words must match whole
+
+# Cosine similarity below this is not "about the same thing". Measured 2026-11-23 with the multilingual MiniLM
+# model: real queries put their best records at 0.59 to 0.87, nonsense ("zzzz qqqq", "pizza recipe") at 0.45 or less.
+MIN_SIMILARITY = 0.5
+SIMILAR_CANDIDATES = 30
+FUSION_K = 60  # reciprocal rank fusion constant; the usual value
 
 _WORD = re.compile(r"[a-z0-9]+")
 _STOPWORDS = frozenset(
@@ -76,6 +87,49 @@ def rank(terms: list[str], documents: list[tuple[Record, str]]) -> list[tuple[Re
     return scored
 
 
+def pack(vector: list[float]) -> bytes:
+    """An embedding as stored: float32 values, 4 bytes each."""
+    return np.asarray(vector, dtype=np.float32).tobytes()
+
+
+def similar(query_vector: list[float], embedded: list[tuple[Record, bytes]]) -> list[tuple[Record, float]]:
+    """Records whose text means something close to the query, closest first."""
+    if not embedded:
+        return []
+    matrix = np.frombuffer(b"".join(blob for _, blob in embedded), dtype=np.float32).reshape(len(embedded), -1)
+    query = np.asarray(query_vector, dtype=np.float32)
+    lengths = np.linalg.norm(matrix, axis=1) * np.linalg.norm(query)
+    scores = np.divide(matrix @ query, lengths, out=np.zeros(len(embedded), dtype=np.float32), where=lengths > 0)
+    best = np.argsort(-scores, kind="stable")[:SIMILAR_CANDIDATES]
+    return [(embedded[i][0], float(scores[i])) for i in best if scores[i] >= MIN_SIMILARITY]
+
+
+def fuse(*rankings: list[tuple[Record, float]]) -> list[tuple[Record, float]]:
+    """Merge rankings by reciprocal rank: a record near the top of any list ends up near the top."""
+    scores: dict[str, float] = {}
+    records: dict[str, Record] = {}
+    for ranking in rankings:
+        for position, (record, _score) in enumerate(ranking, start=1):
+            scores[record.id] = scores.get(record.id, 0.0) + 1.0 / (FUSION_K + position)
+            records[record.id] = record
+    return sorted(((records[i], score) for i, score in scores.items()), key=lambda pair: (-pair[1], pair[0].seq))
+
+
+async def embed_missing(session: AsyncSession, embedder: Embedder) -> int:
+    """Embed the documents that have no embedding from this model yet. Returns how many."""
+    rows = (await session.scalars(select(SearchDocument).where(
+        or_(SearchDocument.embedding_model.is_(None), SearchDocument.embedding_model != embedder.model_name)
+    ))).all()
+    if not rows:
+        return 0
+    vectors = await asyncio.to_thread(embedder.embed, [row.text for row in rows])
+    for row, vector in zip(rows, vectors):
+        row.embedding = pack(vector)
+        row.embedding_model = embedder.model_name
+    await session.commit()
+    return len(rows)
+
+
 async def rebuild_search(session: AsyncSession) -> int:
     """Replace every search document with fresh text. Returns rows written."""
     records = (await session.scalars(select(Record))).all()
@@ -95,8 +149,13 @@ async def build_search_if_empty(session: AsyncSession) -> int:
 async def _main() -> None:
     from app.core.database import async_session
 
+    from app.services.embeddings import get_embedder
+
     async with async_session() as session:
-        print({"search": await rebuild_search(session)})
+        counts = {"search": await rebuild_search(session)}
+        if (embedder := get_embedder()) is not None:
+            counts["embedded"] = await embed_missing(session, embedder)
+        print(counts)
 
 
 if __name__ == "__main__":

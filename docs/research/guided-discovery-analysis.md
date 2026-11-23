@@ -174,7 +174,7 @@ A new source only declares which of its fields go into the text.
 
 **Matching.** PostgreSQL full-text search (`tsv`) for exact names, plus vectors for meaning. Descriptions average 61 characters, so meaning matters: there are few words to match on.
 
-**Vector storage.** One embedding per record (384 numbers), stored in a JSON column and compared in memory. With 509 records this is a few hundred kilobytes and a sub-millisecond comparison. See "Alternatives" for pgvector.
+**Vector storage.** One embedding per record (384 numbers), stored in a binary column (float32, 1.5 KB per record) and compared in memory. With 509 records this is under a megabyte and a sub-millisecond comparison. See "Alternatives" for pgvector.
 
 **Request.** The side-menu filters travel with the search and are applied before ranking:
 
@@ -278,7 +278,7 @@ Measured 2026-11-23 unless marked.
 
 | | Today | Added |
 |---|---|---|
-| Memory | about 130 MB for the three containers | 0.3 to 0.5 GB for the model (estimate, to be measured) |
+| Memory | about 130 MB for the three containers | about 0.65 GB for the model (measured 2026-11-23; the estimate was 0.3 to 0.5 GB) |
 | Disk | 49 MB database | about 300 KB per photo in both sizes: 0.3 to 0.5 GB for 1,000 to 1,600 photos; 0.22 GB model |
 
 Medusa: 12 CPU threads, 15 GB memory with about 7 GB available, 79 GB disk free (82% used), shared with about 65 other containers. Disk is the resource to watch.

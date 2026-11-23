@@ -1,6 +1,6 @@
 # Journey Search (keyword) -- Deployment
 
-**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. Keyword matching only: search by meaning (FastEmbed) and the journey interface are not built.
+**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. This document covers the keyword half; search by meaning is in [vector-search-deployment.md](./vector-search-deployment.md). The journey interface is not built.
 **Design:** [guided-discovery-analysis.md](./guided-discovery-analysis.md) section 7.
 
 ## What it does
@@ -85,6 +85,6 @@ They depend only on the `records` table: on first start, on startup when `search
 
 ## Known issues
 
-- **Keyword matching is literal.** A query in another language finds nothing ("cathédrales gothiques"), and a word in the name wins even when incidental: "gothic cathedrals in France" also returns Mont-Saint-Michel and the Santiago routes, whose names or text contain "France". Search by meaning is the next step (see `fastembed-analysis.md`).
+- **Keyword matching is literal.** On its own it finds nothing for a query in another language; search by meaning now covers that (see `vector-search-deployment.md`). A word in the name still wins even when incidental: "gothic cathedrals in France" also returns Mont-Saint-Michel and the Santiago routes, whose names or text contain "France".
 - The `lang` field is accepted and ignored until then.
 - Museums have no photos, so a museums-only journey shows none.

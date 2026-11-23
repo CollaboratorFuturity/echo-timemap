@@ -99,7 +99,7 @@ echo-timemap/
 - **Production traffic:** visitor -> Cloudflare tunnel -> frontend nginx (`127.0.0.1:8109` on medusa) -> static build; `/api/*` and `/uploads/*` proxied to `backend:8000` on the Docker network. Both published ports are bound to `127.0.0.1`.
 - **Record photos:** `scripts/fetch_images.py` matches each UNESCO record to Wikidata by its World Heritage ID and writes the photo list, with author and license, to `seed_data/images.json`. The seeder loads it into `record_images`. `make images` copies the files (960 and 330 px) into the `uploads` volume, and `/records/{id}/images` lists only photos that are on disk. The browser never contacts Wikimedia.
 - **Related links:** `app/services/links.py` compares every pair of records on theme, distance and era, keeps a link only when two reasons hold, and stores the facts (not sentences) in `record_links`, up to 8 per record. Links are recomputed from the records, so there is no seed file for them.
-- **Guided journeys:** `POST /api/v1/journeys` ranks the records against the visitor's words (after applying the side-menu filters), picks up to 7 dated stops with at most two per country, and returns them in order of start year with photos, related places and the facts to the next stop. Ranking is by keyword, in Python, over `search_documents`; search by meaning is planned.
+- **Guided journeys:** `POST /api/v1/journeys` ranks the records against the visitor's words (after applying the side-menu filters), picks up to 7 dated stops with at most two per country, and returns them in order of start year with photos, related places and the facts to the next stop. Two rankings over `search_documents` are merged: by keyword and by meaning. Meaning uses a multilingual embedding model (FastEmbed) that runs inside the backend and is baked into its image, so a query in French or Polish works and nothing is sent to a third party.
 - **Database:** `postgres:16-alpine` container, internal only, volume `pgdata`. Migrations run on backend startup, followed by the seed check.
 
 ## API Documentation
@@ -122,7 +122,7 @@ See [docs/PROGRESS.md](docs/PROGRESS.md) for the full implementation checklist.
 - 🚧 **Phase 1 in progress** -- Live at https://5dtimemap.echoimmersive.eu with self-hosted fonts; security headers and the WCAG 2.2 AA re-audit are pending
 - ✅ **Phase 2 complete** -- Data in PostgreSQL, public read API, map loads from the API, museum coordinates corrected
 - 🚧 **Phase 4 in progress** -- Backend built, not yet on medusa: record photos (381 of 402 sites, 1,155 photos) and related links (1,589 links for 400 of 509 records). Gallery and "Did you know?" notes in the detail view pending
-- 🚧 **Phase 5 in progress** -- Journey search backend built with keyword matching, not yet on medusa. Multilingual search by meaning and the interface redesign pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
+- 🚧 **Phase 5 in progress** -- Journey search backend built (keyword plus multilingual search by meaning), not yet on medusa. Interface redesign pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
 
 <!--
   Keep this section as a quick snapshot. The full details live in PROGRESS.md.

@@ -1,6 +1,6 @@
 """TimeMap data: source registry, map records, basemap countries and overseas insets."""
 
-from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -116,6 +116,8 @@ class SearchDocument(Base):
 
     record_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), primary_key=True)
     text: Mapped[str] = mapped_column(Text)
+    embedding: Mapped[bytes | None] = mapped_column(LargeBinary)  # the text as float32 numbers, for search by meaning
+    embedding_model: Mapped[str | None] = mapped_column(String(120))  # which model produced it
 
 
 class Country(Base):

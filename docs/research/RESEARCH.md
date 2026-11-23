@@ -28,7 +28,7 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 | File | Feature | Recommendation |
 |------|---------|----------------|
 | [guided-discovery-analysis.md](./guided-discovery-analysis.md) | Phases 4 and 5: photos from Wikimedia, related links, journey search across all sources, interface redesign | ✅ YES |
-| [fastembed-analysis.md](./fastembed-analysis.md) | Embedding library and multilingual model for vector search (Phase 5) | ✅ YES |
+| [fastembed-analysis.md](./fastembed-analysis.md) | Embedding library and multilingual model for vector search (Phase 5) | ✅ YES (built) |
 
 <!--
   Add rows as you create analysis docs. Format:
@@ -42,6 +42,7 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 | [record-images-deployment.md](./record-images-deployment.md) | Record photos from Wikimedia Commons: lookup script, photo list in the seed data, downloader, endpoint | Backend built 2026-11-23, local only |
 | [record-links-deployment.md](./record-links-deployment.md) | Related links between records ("Did you know?"): rules, computation, endpoint | Backend built 2026-11-23, local only |
 | [journey-search-deployment.md](./journey-search-deployment.md) | Guided journeys: searchable text, keyword ranking, stop rules, endpoints | Backend built 2026-11-23, local only; keyword matching |
+| [vector-search-deployment.md](./vector-search-deployment.md) | Search by meaning for journeys: embedding model in the backend image, stored embeddings, merged ranking, memory and query trial | Backend built 2026-11-23, local only |
 | [timemap-api-deployment.md](./timemap-api-deployment.md) | PostgreSQL tables, seed data and provenance, public read API, operations | Deployed 2026-11-09 |
 
 <!--

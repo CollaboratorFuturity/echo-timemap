@@ -13,7 +13,7 @@
 
 FastEmbed runs embedding models on the CPU through ONNX Runtime, without PyTorch. It is already used by other Futurity apps (`futurity-backend` on medusa, the knowledgebase, `futurity-rag`), so the team operates it today. The chosen model is multilingual, 384 dimensions and a 0.22 GB download.
 
-The main cost is memory for the loaded model, estimated at 0.3 to 0.5 GB and not yet measured. Search quality on our data is untested.
+The main cost is memory: the backend measured about 0.7 GB with the model loaded (70 MB without), above the 0.3 to 0.5 GB first estimated. Search quality was tried with 26 requests in 8 languages. Results: [vector-search-deployment.md](./vector-search-deployment.md).
 
 ---
 
@@ -77,8 +77,8 @@ vectors = list(model.embed(["Monumental three-tier Roman aqueduct bridge."]))  #
 ## 4. Data Structure Requirements
 
 ```python
-# search_documents.embedding: 384 floats per record, stored as JSON
-embedding: list[float]
+# search_documents.embedding: 384 float32 values per record, stored as bytes
+embedding: bytes
 ```
 
 **Backend models needed:** `SearchDocument` (pending, Phase 5).
@@ -93,7 +93,7 @@ Load one `TextEmbedding` instance at startup in the FastAPI lifespan and reuse i
 
 ### Model download
 
-FastEmbed downloads the model from Hugging Face the first time it is used. To keep the server from reaching out at run time, download it while building the image, or keep it in a named volume. Other Futurity projects pass a `cache_dir` to `TextEmbedding` for this (`futurity-rag/backend/core/llm_client.py`); the parameter was not found on the two documentation pages read, so confirm it against the installed version.
+FastEmbed downloads the model from Hugging Face the first time it is used. To keep the server from reaching out at run time, download it while building the image, or keep it in a named volume. Other Futurity projects pass a `cache_dir` to `TextEmbedding` for this (`futurity-rag/backend/core/llm_client.py`); confirmed in FastEmbed 0.9.1, together with `local_files_only=True`. As built, the model is downloaded while building the image (`backend/Dockerfile`).
 
 ### Tests
 
@@ -131,7 +131,8 @@ Tests run on sqlite without Docker. The search service should receive the embedd
 
 1. **Memory**
    - The loaded model stays in memory. Estimate 0.3 to 0.5 GB; for scale, the `futurity-backend` acquisition worker holding the larger `bge-base-en-v1.5` uses about 490 MB in total.
-   - **Mitigation**: measure in the container before deploying; medusa has about 7 GB available.
+   - **Measured 2026-11-23**: 0.65 GB after queries, 0.71 GB after embedding all records at startup. ONNX Runtime's memory arena is switched off (`enable_cpu_mem_arena=False`) and texts are embedded in batches of 32; with the defaults the container stayed at 1.1 GB.
+   - **Mitigation**: medusa has about 7 GB available; `EMBEDDINGS_ENABLED=false` returns to keyword search without a rebuild.
 
 2. **First-use download**
    - **Mitigation**: cache at build time or in a volume (section 5).
@@ -244,4 +245,4 @@ FastEmbed is the lowest-risk way to add search by meaning: it is already in use 
 
 *Compiled by: Claude (AI assistant)*
 *Date: 2026-11-23*
-*Confidence Level: Medium - versions, license and model size are from the official pages; memory use and search quality are untested; `cache_dir` is taken from other Futurity code, not from the pages read*
+*Confidence Level: High for integration (built and measured locally 2026-11-23); medium for search quality (one model tried, 26 requests)*

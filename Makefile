@@ -9,7 +9,7 @@
 #   make seed-reset   → reload TimeMap data from backend/app/seed_data into the database
 #   make images       → download record photos that are not on disk yet
 #   make links        → recompute related links from the records table
-#   make search       → rebuild the search documents from the records table
+#   make search       → rebuild the search documents from the records table and embed them
 #
 # Server:
 #   make deploy       → rebuild and start all 3 containers (frontend nginx, backend, db)
@@ -80,7 +80,7 @@ images:
 links:
 	docker compose exec backend python -m app.services.links
 
-## search: rebuild every search document from the records table (db + backend must be up; safe to re-run)
+## search: rebuild every search document from the records table and embed it (db + backend must be up; safe to re-run)
 search:
 	docker compose exec backend python -m app.services.search
 

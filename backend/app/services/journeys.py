@@ -1,7 +1,9 @@
 """Guided journeys: from what a visitor is interested in to an ordered list of stops.
 
-    1. Search ranks the candidates (app/services/search.py). The side-menu filters are
-       applied first, so only allowed records can be ranked. The best 30 go forward.
+    1. Search ranks the candidates (app/services/search.py), by keyword and, when an
+       embedder is available, by meaning; the two rankings are merged. The side-menu
+       filters are applied first, so only allowed records can be ranked. The best 30
+       go forward.
     2. Rules pick the stops, going down the list from the best match: a stop must have
        a start year, at most two stops per country (unless the visitor filtered to one
        country), stop when the journey is full.
@@ -11,15 +13,17 @@ Each stop carries its record, its photos, a few related places off the path, and
 facts that lead to the next stop.
 """
 
+import asyncio
 from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.timemap import Record, RecordImage, RecordLink, SearchDocument
+from app.services.embeddings import Embedder
 from app.services.images import image_to_api, is_downloaded
 from app.services.links import describe, link_to_api
-from app.services.search import rank, tokens
+from app.services.search import fuse, rank, similar, tokens
 
 CANDIDATES = 30
 MAX_STOPS = 7
@@ -41,6 +45,12 @@ THEMES: dict[str, str] = {
 def search_terms(query: str) -> list[str]:
     """Words to search for: a theme's stored words when the query is a theme name, else the query's own."""
     return tokens(THEMES.get(query.strip(), query))
+
+
+def meaning_query(query: str) -> str:
+    """Text to embed: the query itself, or a theme's name with its stored words."""
+    name = query.strip()
+    return f"{name}: {THEMES[name]}" if name in THEMES else name
 
 
 def pick_stops(ranked: list[tuple[Record, float]], spread: bool = True) -> list[Record]:
@@ -78,18 +88,25 @@ async def build_journey(
     sources: list[str] | None = None,
     layers: list[str] | None = None,
     country: str | None = None,
+    embedder: Embedder | None = None,
 ) -> dict:
     """The journey for a query, or the themes when too few records match."""
-    stmt = select(Record, SearchDocument.text).join(SearchDocument, SearchDocument.record_id == Record.id)
+    stmt = select(Record, SearchDocument.text, SearchDocument.embedding, SearchDocument.embedding_model).join(
+        SearchDocument, SearchDocument.record_id == Record.id)
     if sources:
         stmt = stmt.where(Record.src.in_(sources))
     if layers:
         stmt = stmt.where(Record.heritage_layer.in_(layers))
     if country:
         stmt = stmt.where(Record.country == country)
-    documents = [(record, text) for record, text in (await session.execute(stmt)).all()]
+    rows = (await session.execute(stmt)).all()
 
-    ranked = rank(search_terms(query), documents)
+    ranked = rank(search_terms(query), [(record, text) for record, text, _vector, _model in rows])
+    if embedder is not None:
+        embedded = [(record, vector) for record, _text, vector, model in rows if vector and model == embedder.model_name]
+        if embedded:
+            query_vector = (await asyncio.to_thread(embedder.embed, [meaning_query(query)]))[0]
+            ranked = fuse(ranked, similar(query_vector, embedded))
     stops = pick_stops(ranked, spread=country is None)
     if len(stops) < MIN_STOPS:
         return {"query": query, "matches": len(ranked), "stops": [], "themes": list(THEMES)}

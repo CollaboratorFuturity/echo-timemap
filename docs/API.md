@@ -191,7 +191,7 @@ curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application
 |---------------|---------|
 | `q` | Required, 1 to 200 characters. Free text, or the exact name of a preset theme |
 | `sources`, `layers`, `country` | Optional; the side-menu filters. Applied before ranking. Omitted or null = no restriction |
-| `lang` | Optional, default `en`. Accepted and ignored until multilingual search is built |
+| `lang` | Optional, default `en`. Accepted and ignored: the search model handles the query's language itself |
 
 | Response field | Meaning |
 |----------------|---------|
@@ -322,10 +322,6 @@ See [PROGRESS.md](PROGRESS.md) for upcoming API features by phase.
 | `POST`   | `/admin/sources/{id}/import` | Import a CSV of records into a source | Admin |
 | `PATCH`  | `/admin/records/{id}` | Edit a record (coordinates, years, text) | Admin |
 | `DELETE` | `/admin/records/{id}` | Remove a record | Admin |
-
-**Phase 5: vector search**
-
-No new endpoint: `POST /journeys` will also rank by meaning and use `lang`.
 
 ## Database Schema
 

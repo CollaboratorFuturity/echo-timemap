@@ -11,6 +11,7 @@ from app.core.database import get_db
 from app.core.rate_limit import limiter
 from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, RecordLink, Source
 from app.schemas.timemap import BasemapOut, ImageOut, JourneyIn, JourneyOut, RecordOut, RelatedOut, SourceOut
+from app.services.embeddings import Embedder, get_embedder
 from app.services.images import image_to_api, is_downloaded
 from app.services.journeys import THEMES, build_journey
 from app.services.links import link_to_api
@@ -115,11 +116,16 @@ async def list_journey_themes(request: Request, response: Response):
 
 @router.post("/journeys", response_model=JourneyOut, response_model_exclude_none=True)
 @limiter.limit(PUBLIC_LIMIT)
-async def create_journey(request: Request, body: JourneyIn, db: AsyncSession = Depends(get_db)):
+async def create_journey(
+    request: Request,
+    body: JourneyIn,
+    db: AsyncSession = Depends(get_db),
+    embedder: Embedder | None = Depends(get_embedder),
+):
     """A guided journey for what the visitor typed: up to 7 dated stops in order of start year."""
     return await build_journey(
         db, body.q, record_to_api, Path(settings.UPLOAD_DIR),
-        sources=body.sources, layers=body.layers, country=body.country,
+        sources=body.sources, layers=body.layers, country=body.country, embedder=embedder,
     )
 
 

@@ -48,12 +48,32 @@ async def _seed_if_empty() -> None:
         logger.error("TimeMap seeding failed: %s", exc)
 
 
+async def _embed_search_documents() -> None:
+    """Embed search documents that have no embedding yet. Without a working model, search stays keyword-only."""
+    from app.core.database import async_session
+    from app.services.embeddings import get_embedder, mark_unavailable
+    from app.services.search import embed_missing
+
+    embedder = get_embedder()
+    if embedder is None:
+        return
+    try:
+        async with async_session() as session:
+            count = await embed_missing(session, embedder)
+        if count:
+            logger.info("Search documents embedded: %s", count)
+    except Exception as exc:  # model files missing or unreadable: keep serving, by keyword
+        mark_unavailable()
+        logger.error("Search by meaning is off, the embedding model could not be used: %s", exc)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     upload_dir = Path(settings.UPLOAD_DIR)
     upload_dir.mkdir(parents=True, exist_ok=True)
     _run_migrations()
     await _seed_if_empty()
+    await _embed_search_documents()
     yield
 
 

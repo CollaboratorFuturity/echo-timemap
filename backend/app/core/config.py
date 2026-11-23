@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "/app/uploads"
     MAX_UPLOAD_SIZE_MB: int = 10
 
+    # Search by meaning. The model files are baked into the Docker image (backend/Dockerfile).
+    EMBEDDINGS_ENABLED: bool = True
+    EMBEDDING_MODEL: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    EMBEDDING_CACHE_DIR: str = "/opt/fastembed"
+    EMBEDDING_THREADS: int = 2  # CPU threads the model may use; the server is shared
+
     # Sent to Wikimedia when collecting and downloading record photos (their policy asks for a contact)
     IMAGES_USER_AGENT: str = "echo-timemap/0.1 (https://5dtimemap.echoimmersive.eu; ECHO project)"
 
