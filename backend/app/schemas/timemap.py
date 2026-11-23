@@ -46,6 +46,17 @@ class RecordOut(BaseModel):
     assoc: bool | None = Field(None, description="Associated partner")
 
 
+class ImageOut(BaseModel):
+    url: str = Field(description="Photo at 960 px wide, served from this site")
+    thumb: str = Field(description="Photo at 330 px wide, served from this site")
+    width: int = Field(description="Width of the 960 px rendition")
+    height: int = Field(description="Height of the 960 px rendition")
+    author: str | None = Field(None, description="Author credit, shown with the photo")
+    license: str = Field(description="License short name, shown with the photo")
+    page: str = Field(description="The file's page on Wikimedia Commons")
+    source: str = Field(description='"wikidata_p18" (the item\'s lead image) or "wikipedia_article"')
+
+
 class InsetOut(BaseModel):
     label: str
     bbox: list = Field(description="[lat_min, lat_max, lon_min, lon_max]")

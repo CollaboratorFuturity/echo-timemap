@@ -6,6 +6,10 @@ table is empty, and can be run by hand:
 
     python -m app.services.seed           # seed only if empty
     python -m app.services.seed --reset   # delete all TimeMap data, then seed
+
+Photo metadata (seed_data/images.json, built by scripts/fetch_images.py) is loaded
+with the rest, and also on its own when the other tables are already seeded but
+record_images is empty, so an existing database picks it up without a reset.
 """
 
 import asyncio
@@ -17,7 +21,7 @@ from pathlib import Path
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, Source
+from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, Source
 
 logger = logging.getLogger(__name__)
 
@@ -40,14 +44,27 @@ async def is_seeded(session: AsyncSession) -> bool:
     return (await session.scalar(select(func.count()).select_from(Source))) > 0
 
 
+async def seed_images(session: AsyncSession) -> int:
+    """Load photo metadata if the table is empty. Returns rows added."""
+    path = SEED_DIR / "images.json"
+    if not path.exists() or (await session.scalar(select(func.count()).select_from(RecordImage))) > 0:
+        return 0
+    known = set((await session.scalars(select(Record.id))).all())
+    rows = [RecordImage(**row) for row in _load("images") if row["record_id"] in known]
+    session.add_all(rows)
+    await session.commit()
+    return len(rows)
+
+
 async def seed(session: AsyncSession, reset: bool = False) -> dict[str, int]:
-    """Insert seed data. Returns row counts; empty dict if skipped."""
+    """Insert seed data. Returns row counts; empty dict if nothing was added."""
     if reset:
-        for model in (Record, Source, Country, Inset):
+        for model in (RecordImage, Record, Source, Country, Inset):
             await session.execute(delete(model))
         await session.flush()
     elif await is_seeded(session):
-        return {}
+        added = await seed_images(session)
+        return {"images": added} if added else {}
 
     sources = [Source(**row) for row in _load("sources")]
     session.add_all(sources)
@@ -60,7 +77,8 @@ async def seed(session: AsyncSession, reset: bool = False) -> dict[str, int]:
     await session.commit()
 
     counts = {"sources": len(sources), "records": len(records),
-              "countries": len(countries), "insets": len(insets)}
+              "countries": len(countries), "insets": len(insets),
+              "images": await seed_images(session)}
     logger.info("TimeMap seed loaded: %s", counts)
     return counts
 

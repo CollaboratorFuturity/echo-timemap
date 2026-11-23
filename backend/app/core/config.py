@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "/app/uploads"
     MAX_UPLOAD_SIZE_MB: int = 10
 
+    # Sent to Wikimedia when collecting and downloading record photos (their policy asks for a contact)
+    IMAGES_USER_AGENT: str = "echo-timemap/0.1 (https://5dtimemap.echoimmersive.eu; ECHO project)"
+
     @property
     def cors_origins(self) -> list[str]:
         return [o.strip() for o in self.ALLOWED_ORIGINS.split(",")]

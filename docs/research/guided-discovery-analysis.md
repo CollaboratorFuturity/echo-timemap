@@ -89,7 +89,7 @@ classDiagram
         author
         license
         path_960
-        path_320
+        path_330
     }
     class RecordLink {
         a_id
@@ -121,7 +121,7 @@ Each new table gets an Alembic migration and follows the existing models -> sche
 - **Join key:** each UNESCO record's `unesco_url` ends in its World Heritage ID (`.../list/785`). Wikidata stores the same ID as property `P757`, so the match is exact. All 402 records have the ID.
 - **Sources, in order:** the item's lead image (`P18`), then the photos used in its Wikipedia article (English first, then other languages). Nothing else: no keyword search, no "photos nearby".
 - **Filters:** JPEG; original at least 800 px wide; aspect ratio 0.6 to 2.6; license present; file names containing map, flag, logo, plan, diagram are dropped; at most 4 per record.
-- **Storage:** two widths (960 and 320 px) in the `uploads` volume, served from our origin. Author and license are stored and shown under every photo (CC BY and CC BY-SA require it).
+- **Storage:** two widths (960 and 330 px; Wikimedia serves fixed widths only) in the `uploads` volume, served from our origin. Author and license are stored and shown under every photo (CC BY and CC BY-SA require it).
 - **Script:** `backend/scripts/fetch_images.py`, run with `make images`. Sequential, backs off when rate-limited, retries failures, descriptive User-Agent. About 30 minutes for a full run.
 
 **Measured on the seed data (Wikidata, 2026-11-23):**
@@ -135,6 +135,8 @@ Each new table gets an Alembic migration and follows the existing models -> sche
 | No Wikidata item for the ID | 3 |
 
 A first collection run on 2026-11-20 reached only 261 sites because rate-limited requests were skipped. The script must retry until each request succeeds or is confirmed empty.
+
+**As built (2026-11-23):** 381 sites have at least one photo that passes the filters, 1,155 photos in total. See [record-images-deployment.md](./record-images-deployment.md).
 
 **Museums and partners** have no World Heritage ID. 90 of 92 museums have a `website`, which could be matched against Wikidata `P856`; untested. Until then they have no photos.
 
@@ -241,7 +243,8 @@ Tokens are in [STYLEGUIDE.md](../STYLEGUIDE.md) under "Planned redesign".
 
 | Script | Fills | Run |
 |--------|-------|-----|
-| `scripts/fetch_images.py` | `record_images`, `uploads` | `make images` |
+| `scripts/fetch_images.py` | `app/seed_data/images.json` (loaded into `record_images` by the seeder) | by hand when records change |
+| `app/services/images.py` | photo files in `uploads` | `make images` |
 | `scripts/build_links.py` | `record_links` | with seeding |
 | `scripts/build_search.py` | `search_documents` | with seeding |
 

@@ -7,11 +7,12 @@
 #   make check        → TypeScript type-check (catches errors before Docker build)
 #   make test         → run backend tests (sqlite, no docker)
 #   make seed-reset   → reload TimeMap data from backend/app/seed_data into the database
+#   make images       → download record photos that are not on disk yet
 #
 # Server:
 #   make deploy       → rebuild and start all 3 containers (frontend nginx, backend, db)
 
-.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test check seed-reset help
+.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test check seed-reset images help
 
 .DEFAULT_GOAL := dev
 
@@ -68,6 +69,10 @@ test:
 ## seed-reset: wipe TimeMap tables and reload backend/app/seed_data (db + backend must be up)
 seed-reset:
 	docker compose exec backend python -m app.services.seed --reset
+
+## images: download record photos listed in record_images into the uploads volume (db + backend must be up; safe to re-run)
+images:
+	docker compose exec backend python -m app.services.images
 
 ## help: list available targets
 help:

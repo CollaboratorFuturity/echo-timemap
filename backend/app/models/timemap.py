@@ -1,6 +1,6 @@
 """TimeMap data: source registry, map records, basemap countries and overseas insets."""
 
-from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -65,6 +65,29 @@ class Record(Base):
     role: Mapped[str | None] = mapped_column(String(200))
     network: Mapped[str | None] = mapped_column(String(200))
     associated: Mapped[bool | None] = mapped_column(Boolean)
+
+
+class RecordImage(Base):
+    """A photo of a record, from Wikimedia Commons.
+
+    The row holds the credit and where the file came from; the two renditions live
+    under UPLOAD_DIR/images/<record id>/ (see app/services/images.py).
+    """
+
+    __tablename__ = "record_images"
+    __table_args__ = (UniqueConstraint("record_id", "position", name="uq_record_images_record_position"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    record_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer)  # display order, 0 first
+    source: Mapped[str] = mapped_column(String(30))  # "wikidata_p18" or "wikipedia_article"
+    commons_title: Mapped[str] = mapped_column(String(300))  # "File:..."
+    commons_url: Mapped[str] = mapped_column(String(600))  # the file's page on Commons
+    author: Mapped[str | None] = mapped_column(String(300))
+    license: Mapped[str] = mapped_column(String(100))
+    width: Mapped[int] = mapped_column(Integer)  # of the full rendition
+    height: Mapped[int] = mapped_column(Integer)
+    remote_url: Mapped[str] = mapped_column(String(900))  # Commons URL of the full rendition, used by the downloader
 
 
 class Country(Base):

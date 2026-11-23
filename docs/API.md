@@ -10,7 +10,7 @@
 
 echo-timemap API is a RESTful API built with FastAPI. All routes are prefixed with `/api/v1/`.
 
-**Current Status:** 5 endpoints across 2 domains
+**Current Status:** 6 endpoints across 2 domains
 
 **Authentication:** Most endpoints require authentication via `Authorization: Bearer <token>` header. Public endpoints are marked with a globe icon.
 
@@ -71,6 +71,7 @@ Public, read-only data for the map. Every route is rate-limited to `120/minute` 
 | `GET`  | `/api/v1/sources` | Source registry in panel order | Public |
 | `GET`  | `/api/v1/records` | All map records in display order. Filters: `?src=` (repeatable), `?country=` (exact name) | Public |
 | `GET`  | `/api/v1/records/{id}` | One record; `404` if the id is unknown | Public |
+| `GET`  | `/api/v1/records/{id}/images` | Photos of one record in display order (up to 4); `[]` if it has none; `404` if the id is unknown | Public |
 | `GET`  | `/api/v1/basemap` | Country outlines and overseas inset tiles | Public |
 
 **Example: sources**
@@ -125,6 +126,20 @@ GET /api/v1/records/unesco-0
 | `up`, `ow` | `unesco_url`, `official_url` | Links |
 | `ot`, `w`, `fd` | `org_type`, `website`, `founded_year` | Institution data |
 | `role`, `net`, `assoc` | `role`, `network`, `associated` | Consortium partner data |
+
+**Example: photos of a record**
+
+```bash
+curl http://localhost:8000/api/v1/records/unesco-0/images
+# Response:
+[
+  {"url": "/uploads/images/unesco-0/0-960.jpg", "thumb": "/uploads/images/unesco-0/0-330.jpg",
+   "width": 960, "height": 640, "author": "Thomas Pintaric (= Pintaric )", "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:SalzburgerAltstadt02b.jpg", "source": "wikidata_p18"}
+]
+```
+
+`url` (960 px) and `thumb` (330 px) are served by this site. `author` can be null. `source` is `wikidata_p18` (the Wikidata item's lead image) or `wikipedia_article`. A photo is listed only once both of its files have been downloaded (`make images`). Author and license must be shown with every photo.
 
 **Example: basemap**
 ```bash
@@ -252,7 +267,6 @@ See [PROGRESS.md](PROGRESS.md) for upcoming API features by phase.
 
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| `GET` | `/records/{id}/images` | Photos of a record: local paths in two sizes, author, license, Commons page | Public |
 | `GET` | `/records/{id}/related` | Up to 8 related records with the facts behind each link (distance, year gap, shared layer, shared criteria) | Public |
 
 **Phase 5: guided journeys**
@@ -269,10 +283,11 @@ See [PROGRESS.md](PROGRESS.md) for upcoming API features by phase.
 | `records` | `id` | One row per marker; `src` FK to `sources.id`; columns as in the record field table; `seq` (display order). Indexes: `src`, `country`, `start_year`, `heritage_layer`, `seq` |
 | `basemap_countries` | `id` (serial) | `name`, `rings` (JSONB), `seq` |
 | `basemap_insets` | `key` | `label`, `bbox`, `tile`, `outline` (JSONB), `seq` |
+| `record_images` | `id` (serial) | One row per photo; `record_id` FK to `records.id` (cascade), `position`, `source`, `commons_title`, `commons_url`, `author`, `license`, `width`, `height`, `remote_url`. Unique (`record_id`, `position`) |
 
-Migration: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`. Seed: `backend/app/seed_data/*.json`, loaded on first start (3 sources, 509 records, 38 countries, 8 insets).
+Migrations: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`, `7c2e9a41b6d5_record_images.py`. Seed: `backend/app/seed_data/*.json`, loaded on first start (3 sources, 509 records, 38 countries, 8 insets, 1,155 photo rows).
 
 ---
 
-**Last Updated:** 2026-11-05
+**Last Updated:** 2026-11-23
 **API Version:** v1
