@@ -14,7 +14,7 @@
 # Server:
 #   make deploy       → rebuild and start all 3 containers (frontend nginx, backend, db)
 
-.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test check seed-reset images links search help
+.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test check seed-reset images links search search-check help
 
 .DEFAULT_GOAL := dev
 
@@ -83,6 +83,10 @@ links:
 ## search: rebuild every search document from the records table and embed it (db + backend must be up; safe to re-run)
 search:
 	docker compose exec backend python -m app.services.search
+
+## search-check: run the fixed list of test queries against journey search and print how many expected places each returns
+search-check:
+	docker compose exec backend python scripts/check_search.py
 
 ## help: list available targets
 help:

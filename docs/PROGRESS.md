@@ -94,6 +94,7 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 - [x] `POST /api/v1/journeys`, keyword search: filters (sources, layers, country) applied before ranking; best 30; up to 7 dated stops with at most two per country (lifted when one country is chosen); ordered by start year; each stop with record, photos, related places off the path and the facts to the next stop; fewer than 3 stops returns the preset themes (`make test`, 44 passed)
 - [x] `GET /api/v1/journeys/themes`: the six preset themes, stored as searches
 - [x] Vector search: FastEmbed with `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, one embedding per record in `search_documents`, merged with the keyword ranking; model baked into the backend image so the server makes no download at run time
+- [x] Repeatable quality check, `make search-check`: 28 fixed queries with expected places; baseline 21 pass. Wikipedia context and a larger model were tried against it and rejected
 - [x] Query trial (26 requests in 8 languages) and memory measured in the backend container: about 0.7 GB with the model loaded (results in the deployment document)
 
 ### Frontend

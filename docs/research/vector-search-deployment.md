@@ -19,6 +19,7 @@
 | Model baked into the image | `backend/Dockerfile` |
 | Settings | `backend/app/core/config.py` |
 | Tests | `backend/tests/test_vector_search.py` (stub embedder, no model) |
+| Quality check | `backend/scripts/check_search.py`, `backend/scripts/search_queries.json` (`make search-check`) |
 
 ## How it works
 
@@ -65,13 +66,46 @@ Memory is higher than the 0.3 to 0.5 GB estimated in the analysis.
 
 ### Query trial
 
-26 requests through nginx; 25 behaved as intended.
+26 requests through nginx; 25 behaved as intended. (A first trial judged by eye; the repeatable check is under "Measuring search quality".)
 
 - **Similarity of the best records:** real queries 0.54 to 0.87; nonsense ("zzzz qqqq", "asdf", "pizza recipe", "football stadium") 0.27 to 0.45. The threshold 0.5 sits between.
 - **English, French, German, Spanish, Portuguese, Polish:** on topic. "cathédrales gothiques" returns Naumburg, Tournai, Modena, Chartres, Burgos, Amiens, Cologne; "kopalnie soli" (Polish, salt mines) returns Wieliczka and other mines; "minas y ferrocarriles" returns mining regions and the Semmering and Rhaetian railways.
 - **Nonsense queries** return no stops and the preset themes.
 - **Country filter** holds for a foreign-language query ("cathédrales" in Spain: 7 Spanish stops).
 - **"windmolens en waterbeheer" (Dutch) returns the themes.** The model finds Kinderdijk (0.68), but it is the only record about windmills, and a journey needs 3 stops. A data limit, not a search fault.
+
+## Measuring search quality
+
+`make search-check` sends 28 fixed queries (8 languages, 4 of them nonsense) to the running backend. Each query lists places that belong in its journey and how many a good journey should contain. The output gives, per query, the expected places found and the other stops, then totals. The expected lists are not complete, so "other" stops are not all wrong: "ancient greek temples" also returns the Heraion of Samos, which is correct.
+
+**Baseline (as built): 21 of 28 queries pass, 93 expected stops, 55 other stops.** Run the check before and after any change to search.
+
+## Experiments that did not help (2026-11-23)
+
+Each was measured with the check above. None is in the code.
+
+| Change | Queries passed | Expected / other stops | Verdict |
+|--------|---------------|------------------------|---------|
+| As built (MiniLM, record text, threshold 0.5) | 21/28 | 93 / 55 | Baseline |
+| Add the Wikipedia introduction (up to 400 characters, 347 of 402 UNESCO sites) to the embedded text | 13/28 | 68 / 61 | Worse. The model compares sentences of similar length; a long passage scores lower against a short query, and introductions carry unrelated wording (pronunciations, administrative districts) |
+| Embed the introduction separately, take the better of the two similarities | 21/28 | 93 / 56 | No change |
+| Embed the introduction separately, average the two vectors | 14/28 | 79 / 61 | Worse |
+| Larger model `paraphrase-multilingual-mpnet-base-v2`, record text | 19/28 | 91 / 54 | Slightly worse, at a much higher cost (below) |
+| Larger model with the introduction added | 16/28 | 78 / 53 | Worse |
+| Threshold 0.40 instead of 0.5 | 22/28 | 97 / 66 | One more query, 11 more unexpected stops, and "zzzz qqqq" (0.45) would count as a match. Not adopted |
+| Keyword matches must also reach a minimum similarity (0.15 to 0.35) | 21/28 | 94 / 54 at best | No real change |
+
+**Cost of the larger model**, measured in the same way as the current one:
+
+| | MiniLM-L12 (in use) | mpnet-base-v2 |
+|---|---|---|
+| Model files | 241 MB | 1.1 GB |
+| Backend image | 1.18 GB | 2.85 GB |
+| Memory of a process holding the model | 0.66 GB | 1.44 GB (peak 1.89 GB) |
+| Embedding 509 records | about 10 s | about 35 s |
+| Embedding one query | 3 ms | 10 ms |
+
+**What the failures have in common:** the same topic passes in English and fails in another language ("monasteries" passes, "mosteiros e conventos" does not; "vikings" passes, "Wikingerzeit" does not). The weakness is in matching a short foreign query to short English record text, and neither more text nor a larger model of the same family fixes it. Untested options are listed in `docs/TODO.md`.
 
 ## Known limitations
 

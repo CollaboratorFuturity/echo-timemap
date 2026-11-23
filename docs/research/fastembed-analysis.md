@@ -160,7 +160,7 @@ Tests run on sqlite without Docker. The search service should receive the embedd
 | `sentence-transformers/all-MiniLM-L6-v2` | English | 384 | 0.09 GB |
 | `BAAI/bge-base-en-v1.5` | English | 768 | 0.21 GB |
 | **`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`** | about 50 | 384 | 0.22 GB |
-| `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` | about 50 | 768 | 1.0 GB |
+| `sentence-transformers/paraphrase-multilingual-mpnet-base-v2` (tried 2026-11-23: no better on our queries, 1.44 GB memory) | about 50 | 768 | 1.0 GB |
 | `intfloat/multilingual-e5-large` | about 100 | 1024 | 2.24 GB |
 
 **Verdict:** the smallest multilingual model wins. English-only models are out because visitors may search in other languages.
