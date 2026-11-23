@@ -68,15 +68,15 @@ Multi-phase build plan for echo-timemap. Each phase produces a runnable incremen
 
 ## Phase 4: Related links and photos **IN PROGRESS**
 
-Design agreed 2026-11-23: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). Photos: [record-images-deployment.md](research/record-images-deployment.md). The follow-a-path mode planned here earlier is now Phase 5.
+Design agreed 2026-11-23: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). Photos: [record-images-deployment.md](research/record-images-deployment.md). Links: [record-links-deployment.md](research/record-links-deployment.md). The follow-a-path mode planned here earlier is now Phase 5.
 
 ### Backend
 - [x] `record_images` model and migration (`7c2e9a41b6d5`); `scripts/fetch_images.py` matches each record's World Heritage ID to Wikidata (`P757`), takes the lead image (`P18`) then the Wikipedia article photos, and writes `app/seed_data/images.json` (381 of 402 sites, 1,155 photos); the seeder loads it, also into an already seeded database
 - [x] `make images` downloads two sizes (960 and 330 px) into `uploads`; re-runnable, retries rate-limited requests
 - [x] `GET /api/v1/records/{id}/images` lists the photos whose files are on the server, with author and license (`make test`, 17 passed)
 - [ ] Run `make images` on medusa after deploying (325 MB when run locally)
-- [ ] `record_links` model and migration; `scripts/build_links.py` scores every pair of records (same heritage layer, within 150 km, start years within 50, same UNESCO criteria), requires two reasons, keeps the top 8 per record; runs with seeding
-- [ ] `GET /api/v1/records/{id}/related` returning link facts (distance, year gap, shared layer, shared criteria)
+- [x] `record_links` model and migration (`b84d1f7a3c20`); `app/services/links.py` scores every pair of records (same heritage layer 2, within 150 km 2, start years within 50 = 1), requires a score of 3 so two reasons always hold, keeps the top 8 per record; runs with seeding, on startup when the table is empty, and with `make links` (1,589 links for 400 of 509 records)
+- [x] `GET /api/v1/records/{id}/related` returning link facts (distance, signed year gap, shared layer, shared criteria), strongest first (`make test`, 32 passed)
 - [ ] Later: threads through Wikidata entities (type of place, architect, style) in `entities` and `record_entities`
 
 ### Frontend

@@ -40,6 +40,7 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 |------|---------|--------|
 | [timemap-frontend-deployment.md](./timemap-frontend-deployment.md) | Map component in the React frontend, data loading from the API, self-hosted fonts, server steps | Deployed 2026-11-09 |
 | [record-images-deployment.md](./record-images-deployment.md) | Record photos from Wikimedia Commons: lookup script, photo list in the seed data, downloader, endpoint | Backend built 2026-11-23, local only |
+| [record-links-deployment.md](./record-links-deployment.md) | Related links between records ("Did you know?"): rules, computation, endpoint | Backend built 2026-11-23, local only |
 | [timemap-api-deployment.md](./timemap-api-deployment.md) | PostgreSQL tables, seed data and provenance, public read API, operations | Deployed 2026-11-09 |
 
 <!--

@@ -9,9 +9,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.rate_limit import limiter
-from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, Source
-from app.schemas.timemap import BasemapOut, ImageOut, RecordOut, SourceOut
+from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, RecordLink, Source
+from app.schemas.timemap import BasemapOut, ImageOut, RecordOut, RelatedOut, SourceOut
 from app.services.images import image_to_api, is_downloaded
+from app.services.links import link_to_api
 
 router = APIRouter(prefix="/api/v1", tags=["timemap"])
 
@@ -85,6 +86,22 @@ async def list_record_images(request: Request, response: Response, record_id: st
     upload_dir = Path(settings.UPLOAD_DIR)
     response.headers["Cache-Control"] = CACHE
     return [image_to_api(r) for r in rows if is_downloaded(r, upload_dir)]
+
+
+@router.get("/records/{record_id}/related", response_model=list[RelatedOut], response_model_exclude_none=True)
+@limiter.limit(PUBLIC_LIMIT)
+async def list_related_records(request: Request, response: Response, record_id: str, db: AsyncSession = Depends(get_db)):
+    """Records related to this one, strongest link first, with the facts behind each link."""
+    if await db.get(Record, record_id) is None:
+        raise HTTPException(status_code=404, detail="Record not found")
+    rows = (await db.execute(
+        select(RecordLink, Record)
+        .join(Record, Record.id == RecordLink.b_id)
+        .where(RecordLink.a_id == record_id)
+        .order_by(RecordLink.score.desc(), RecordLink.distance_km)
+    )).all()
+    response.headers["Cache-Control"] = CACHE
+    return [link_to_api(link, related) for link, related in rows]
 
 
 @router.get("/basemap", response_model=BasemapOut)

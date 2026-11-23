@@ -156,6 +156,8 @@ Built from data, not written by a model, so a note cannot state something false.
 - The table stores facts (`distance_km`, `year_gap`, what is shared). A template per language turns them into the sentence, for example: "Only 19 km from here is The Maison Carrée of Nîmes (France), begun just 2 years later."
 - The mock-up uses looser thresholds (250 km, 100 years). Final values are a tuning choice.
 
+**As built (2026-11-23):** 1,589 links for 400 of 509 records with the thresholds above; 64 UNESCO sites have none. Criteria are recorded on a link but do not add to its score. See [record-links-deployment.md](./record-links-deployment.md).
+
 **Later -- links through shared entities.** The same Wikidata items hold type of place, architect and style. They would be stored in `entities` (Wikidata ID, label, kind) and `record_entities`. Coverage on the site's own item (2026-11-23): type of place 367, inception 97, part of 72, architectural style 67, architect 39, religion 28, founded by 17, material 13. Architect and style are sparse because many sites are whole town centers; reading each site's component parts would raise coverage.
 
 ## 7. Journey search
@@ -245,7 +247,7 @@ Tokens are in [STYLEGUIDE.md](../STYLEGUIDE.md) under "Planned redesign".
 |--------|-------|-----|
 | `scripts/fetch_images.py` | `app/seed_data/images.json` (loaded into `record_images` by the seeder) | by hand when records change |
 | `app/services/images.py` | photo files in `uploads` | `make images` |
-| `scripts/build_links.py` | `record_links` | with seeding |
+| `app/services/links.py` | `record_links` | with seeding, on startup when empty, `make links` |
 | `scripts/build_search.py` | `search_documents` | with seeding |
 
 ## 11. Packages

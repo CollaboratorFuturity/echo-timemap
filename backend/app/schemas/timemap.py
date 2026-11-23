@@ -57,6 +57,19 @@ class ImageOut(BaseModel):
     source: str = Field(description='"wikidata_p18" (the item\'s lead image) or "wikipedia_article"')
 
 
+class RelatedOut(BaseModel):
+    id: str = Field(description="Id of the related record")
+    src: str = Field(description="Source id of the related record")
+    n: str = Field(description="Name of the related record")
+    c: str = Field(description="Country of the related record")
+    sy: int | None = Field(None, description="Start year of the related record, negative = BCE")
+    score: int = Field(description="Link strength: same theme 2 + within 150 km 2 + start years within 50 = 1; always 3 or more")
+    km: float = Field(description="Distance between the two records in kilometers")
+    gap: int | None = Field(None, description="Related record's start year minus this record's; positive = it began later")
+    layer: str | None = Field(None, description="Heritage layer, when both records share it")
+    criteria: str | None = Field(None, description="UNESCO criteria, when both records have the same")
+
+
 class InsetOut(BaseModel):
     label: str
     bbox: list = Field(description="[lat_min, lat_max, lon_min, lon_max]")

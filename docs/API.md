@@ -10,7 +10,7 @@
 
 echo-timemap API is a RESTful API built with FastAPI. All routes are prefixed with `/api/v1/`.
 
-**Current Status:** 6 endpoints across 2 domains
+**Current Status:** 7 endpoints across 2 domains
 
 **Authentication:** Most endpoints require authentication via `Authorization: Bearer <token>` header. Public endpoints are marked with a globe icon.
 
@@ -72,6 +72,7 @@ Public, read-only data for the map. Every route is rate-limited to `120/minute` 
 | `GET`  | `/api/v1/records` | All map records in display order. Filters: `?src=` (repeatable), `?country=` (exact name) | Public |
 | `GET`  | `/api/v1/records/{id}` | One record; `404` if the id is unknown | Public |
 | `GET`  | `/api/v1/records/{id}/images` | Photos of one record in display order (up to 4); `[]` if it has none; `404` if the id is unknown | Public |
+| `GET`  | `/api/v1/records/{id}/related` | Up to 8 related records, strongest link first, with the facts behind each link; `[]` if it has none; `404` if the id is unknown | Public |
 | `GET`  | `/api/v1/basemap` | Country outlines and overseas inset tiles | Public |
 
 **Example: sources**
@@ -140,6 +141,28 @@ curl http://localhost:8000/api/v1/records/unesco-0/images
 ```
 
 `url` (960 px) and `thumb` (330 px) are served by this site. `author` can be null. `source` is `wikidata_p18` (the Wikidata item's lead image) or `wikipedia_article`. A photo is listed only once both of its files have been downloaded (`make images`). Author and license must be shown with every photo.
+
+**Example: related records**
+
+```bash
+curl http://localhost:8000/api/v1/records/unesco-3/related
+# Response (first of 8):
+[
+  {"id": "unesco-213", "src": "unesco", "n": "Crespi d'Adda", "c": "Italy", "sy": 1878,
+   "score": 3, "km": 531.7, "gap": 30, "layer": "technology"}
+]
+```
+
+| Key | Meaning |
+|-----|---------|
+| `id`, `src`, `n`, `c`, `sy` | The related record: id, source, name, country, start year |
+| `score` | Same theme 2 + within 150 km 2 + start years within 50 = 1. Always 3 or more, so two reasons hold |
+| `km` | Distance between the two records |
+| `gap` | Related record's start year minus this record's; positive = it began later. Left out when either is undated |
+| `layer` | The heritage layer, when both share it |
+| `criteria` | The UNESCO criteria, when both have the same |
+
+Null fields are left out. The response holds facts only; the interface builds the sentence.
 
 **Example: basemap**
 ```bash
@@ -263,12 +286,6 @@ See [PROGRESS.md](PROGRESS.md) for upcoming API features by phase.
 | `PATCH`  | `/admin/records/{id}` | Edit a record (coordinates, years, text) | Admin |
 | `DELETE` | `/admin/records/{id}` | Remove a record | Admin |
 
-**Phase 4: related links and photos** (design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md))
-
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `GET` | `/records/{id}/related` | Up to 8 related records with the facts behind each link (distance, year gap, shared layer, shared criteria) | Public |
-
 **Phase 5: guided journeys**
 
 | Method | Endpoint | Description | Auth |
@@ -283,9 +300,10 @@ See [PROGRESS.md](PROGRESS.md) for upcoming API features by phase.
 | `records` | `id` | One row per marker; `src` FK to `sources.id`; columns as in the record field table; `seq` (display order). Indexes: `src`, `country`, `start_year`, `heritage_layer`, `seq` |
 | `basemap_countries` | `id` (serial) | `name`, `rings` (JSONB), `seq` |
 | `basemap_insets` | `key` | `label`, `bbox`, `tile`, `outline` (JSONB), `seq` |
+| `record_links` | `id` (serial) | One row per link from `a_id` to `b_id` (both FK to `records.id`, cascade); `score`, `distance_km`, `year_gap`, `shared_layer`, `shared_criteria`. Unique (`a_id`, `b_id`). Computed, never edited |
 | `record_images` | `id` (serial) | One row per photo; `record_id` FK to `records.id` (cascade), `position`, `source`, `commons_title`, `commons_url`, `author`, `license`, `width`, `height`, `remote_url`. Unique (`record_id`, `position`) |
 
-Migrations: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`, `7c2e9a41b6d5_record_images.py`. Seed: `backend/app/seed_data/*.json`, loaded on first start (3 sources, 509 records, 38 countries, 8 insets, 1,155 photo rows).
+Migrations: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`, `7c2e9a41b6d5_record_images.py`, `b84d1f7a3c20_record_links.py`. Seed: `backend/app/seed_data/*.json`, loaded on first start (3 sources, 509 records, 38 countries, 8 insets, 1,155 photo rows).
 
 ---
 

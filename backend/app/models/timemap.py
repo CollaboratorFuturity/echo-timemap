@@ -90,6 +90,25 @@ class RecordImage(Base):
     remote_url: Mapped[str] = mapped_column(String(900))  # Commons URL of the full rendition, used by the downloader
 
 
+class RecordLink(Base):
+    """Why record b is related to record a. Facts only; the interface words them.
+
+    Computed from the records themselves by app/services/links.py; never edited by hand.
+    """
+
+    __tablename__ = "record_links"
+    __table_args__ = (UniqueConstraint("a_id", "b_id", name="uq_record_links_pair"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    a_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), index=True)
+    b_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"))
+    score: Mapped[int] = mapped_column(Integer)  # theme 2 + nearby 2 + same era 1; at least 3
+    distance_km: Mapped[float] = mapped_column(Float)
+    year_gap: Mapped[int | None] = mapped_column(Integer)  # b's start year minus a's; null if either is undated
+    shared_layer: Mapped[str | None] = mapped_column(String(40))  # set when both have the same heritage layer
+    shared_criteria: Mapped[str | None] = mapped_column(String(60))  # set when both have the same UNESCO criteria
+
+
 class Country(Base):
     """Basemap outline: one country with its polygon rings as [lon, lat] pairs."""
 

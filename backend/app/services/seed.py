@@ -10,6 +10,8 @@ table is empty, and can be run by hand:
 Photo metadata (seed_data/images.json, built by scripts/fetch_images.py) is loaded
 with the rest, and also on its own when the other tables are already seeded but
 record_images is empty, so an existing database picks it up without a reset.
+Related links are computed from the records (app/services/links.py) the same way:
+with the rest, or on their own when record_links is empty.
 """
 
 import asyncio
@@ -21,7 +23,8 @@ from pathlib import Path
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, Source
+from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, RecordLink, Source
+from app.services.links import build_links_if_empty
 
 logger = logging.getLogger(__name__)
 
@@ -59,12 +62,12 @@ async def seed_images(session: AsyncSession) -> int:
 async def seed(session: AsyncSession, reset: bool = False) -> dict[str, int]:
     """Insert seed data. Returns row counts; empty dict if nothing was added."""
     if reset:
-        for model in (RecordImage, Record, Source, Country, Inset):
+        for model in (RecordLink, RecordImage, Record, Source, Country, Inset):
             await session.execute(delete(model))
         await session.flush()
     elif await is_seeded(session):
-        added = await seed_images(session)
-        return {"images": added} if added else {}
+        added = {"images": await seed_images(session), "links": await build_links_if_empty(session)}
+        return {name: count for name, count in added.items() if count}
 
     sources = [Source(**row) for row in _load("sources")]
     session.add_all(sources)
@@ -78,7 +81,8 @@ async def seed(session: AsyncSession, reset: bool = False) -> dict[str, int]:
 
     counts = {"sources": len(sources), "records": len(records),
               "countries": len(countries), "insets": len(insets),
-              "images": await seed_images(session)}
+              "images": await seed_images(session),
+              "links": await build_links_if_empty(session)}
     logger.info("TimeMap seed loaded: %s", counts)
     return counts
 
