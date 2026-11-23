@@ -27,6 +27,8 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 ### Analysis Docs
 | File | Feature | Recommendation |
 |------|---------|----------------|
+| [guided-discovery-analysis.md](./guided-discovery-analysis.md) | Phases 4 and 5: photos from Wikimedia, related links, journey search across all sources, interface redesign | ✅ YES |
+| [fastembed-analysis.md](./fastembed-analysis.md) | Embedding library and multilingual model for vector search (Phase 5) | ✅ YES |
 
 <!--
   Add rows as you create analysis docs. Format:
@@ -68,4 +70,4 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 
 ---
 
-**Last Updated:** 2026-11-09
+**Last Updated:** 2026-11-23

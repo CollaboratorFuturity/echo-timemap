@@ -66,15 +66,41 @@ Multi-phase build plan for echo-timemap. Each phase produces a runnable incremen
 
 ---
 
-## Phase 4: Threads and related links **NOT STARTED**
+## Phase 4: Related links and photos **NOT STARTED**
+
+Design agreed 2026-11-23: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). The follow-a-path mode planned here earlier is now Phase 5.
 
 ### Backend
-- [ ] Wikidata ID per record; relations by place, period and thread (movement, style, person, route)
-- [ ] `GET /api/v1/records/{id}/related` returning same place / same time / same thread lists
+- [ ] `record_images` model and migration; `scripts/fetch_images.py` (`make images`) matches each record's World Heritage ID to Wikidata (`P757`), takes the lead image (`P18`) then the Wikipedia article photos, and stores two sizes in `uploads` with author and license; retries rate-limited requests
+- [ ] `GET /api/v1/records/{id}/images`
+- [ ] `record_links` model and migration; `scripts/build_links.py` scores every pair of records (same heritage layer, within 150 km, start years within 50, same UNESCO criteria), requires two reasons, keeps the top 8 per record; runs with seeding
+- [ ] `GET /api/v1/records/{id}/related` returning link facts (distance, year gap, shared layer, shared criteria)
+- [ ] Later: threads through Wikidata entities (type of place, architect, style) in `entities` and `record_entities`
 
 ### Frontend
-- [ ] Related panel in the detail view (three short lists)
-- [ ] Follow-a-thread mode: path across the map with the timeline moving along it
+- [ ] Photo gallery in the detail view, with author and license under each photo
+- [ ] "Did you know?" notes in the detail view, built from link facts by a template, each with a link to the related record
+
+---
+
+## Phase 5: Guided journeys and interface redesign **NOT STARTED**
+
+Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). Library: [fastembed-analysis.md](research/fastembed-analysis.md).
+
+### Backend
+- [ ] `search_documents` model and migration; `scripts/build_search.py` assembles one text per record from the fields its source has and builds the full-text index; runs with seeding
+- [ ] `POST /api/v1/journeys`, keyword search: side-menu filters (sources, layers, country) applied before ranking; top 30; 6 to 8 dated stops with at most two per country; ordered by start year; "next stop" line from `record_links`; fewer than 3 matches returns the preset themes; cached
+- [ ] Vector search: FastEmbed with `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, one embedding per record in `search_documents`, merged with the keyword ranking; model cached so the server makes no download at run time
+- [ ] Query trial (about 20 queries in several languages) and memory measured in the backend container before deploying vector search
+
+### Frontend
+- [ ] Decide the camera (flat top-down map against the 45° rig of 2026-11-18) and how origin age is shown without column height
+- [ ] Welcome card: "What would you like to discover?", free-text field, preset themes, skip to free exploration
+- [ ] Journey mode: numbered path on the map, stop list in the side menu, stop markers on the timeline, details panel with gallery, description, facts, notes, "next stop", Previous / Play / Next, detours and a way back
+- [ ] Four-tip tutorial shown once (map, timeline, side menu, details panel)
+- [ ] Redesign: three-band header, retractable side menu with folding sections, custom country dropdown, All / None for layers, retractable timeline, light and dark themes
+- [ ] Montserrat and Roboto self-hosted through Fontsource; no third-party requests
+- [ ] WCAG 2.2 AA re-check of the redesigned component (keyboard map controls, slider timeline, `aria-live` count, data table, focus rings, contrast, 24 px targets)
 
 ---
 

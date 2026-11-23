@@ -248,6 +248,19 @@ See [PROGRESS.md](PROGRESS.md) for upcoming API features by phase.
 | `PATCH`  | `/admin/records/{id}` | Edit a record (coordinates, years, text) | Admin |
 | `DELETE` | `/admin/records/{id}` | Remove a record | Admin |
 
+**Phase 4: related links and photos** (design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md))
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `GET` | `/records/{id}/images` | Photos of a record: local paths in two sizes, author, license, Commons page | Public |
+| `GET` | `/records/{id}/related` | Up to 8 related records with the facts behind each link (distance, year gap, shared layer, shared criteria) | Public |
+
+**Phase 5: guided journeys**
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| `POST` | `/journeys` | Body `{q, sources, layers, country, lang}`. Returns 6 to 8 dated stops ordered by start year, each with description, photos, notes and the "next stop" line; or the preset themes when fewer than 3 records match | Public |
+
 ## Database Schema
 
 | Table | Key | Contents |

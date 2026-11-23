@@ -208,6 +208,52 @@ Headings and the title use `"Playfair Display"` (500, 700). Body uses DM Sans (3
 
 ---
 
+## Planned redesign (Phase 5)
+
+Not built. Agreed in the mock-up of 2026-11-23; full description in [guided-discovery-analysis.md](research/guided-discovery-analysis.md) section 9. The sections above describe the live map.
+
+**Typography** (the fonts echoimmersive.eu uses; self-host through Fontsource):
+
+| Use | Font |
+|-----|------|
+| Titles, buttons, chips, small uppercase labels, side-menu rows, inputs | Montserrat 500 to 800 |
+| Body text, paragraphs | Roboto 400 to 700 |
+
+**Brand colors** (Immersive ECHO): charcoal `#202124`, cream `#F7F3E0`, lilac `#DA80FF`, purple `#8843A3`.
+
+| Token | Light | Dark |
+|-------|-------|------|
+| Surface | `#FFFFFF` | `#26272B` |
+| Page background | `#FBF9F2` | `#1E1F22` |
+| Text | `#202124` | `#F7F3E0` |
+| Label accent | `#8843A3` | `#DA80FF` |
+| Highlight | `#EAD7F7` | `#4B2F60` |
+| Alternate band | `#F6F7FA` | `#2C2D32` |
+| Tinted band (journey, notes) | `#F7EFFC` | `#33263D` |
+| Sea | `#FCFAFE` to `#F7F4FB`, dots `#E9E1F2` | `#1B1C1F` to `#161719` |
+| Land | `#FFFEFA` | `#35363D` |
+| Land shadow | `#E7DEF1` | `#0F1012` |
+| Borders and coast | `#A796BD` | `#7D6C97` |
+
+**Heritage-layer tints** (chips and filter rows; markers use the same hue with saturation +0.3 and lightness -0.17):
+
+| Layer | Tint | Layer | Tint |
+|-------|------|-------|------|
+| architecture | `#F4C3AE` | music | `#B56A92` |
+| art | `#EBB5E4` | politics/government | `#F2A9A6` |
+| commerce | `#F4E3A8` | religion | `#C6BEF0` |
+| food/agriculture | `#E0CBAA` | technology | `#D6E5A0` |
+| language | `#AFC8F2` | urban | `#A3E0E4` |
+| military | `#CCD2DB` | natural | `#B4E3B0` |
+
+Music is the one layer that is not a pale tint; with twelve layers it is the only way to keep it apart from art and politics.
+
+**Markers** (flat dots with a white rim, constant size on screen): 18 px; 13 px and faded when the record has not begun at the chosen year; ring when the period is not standardized; 27 px for journey stops; 32 px when selected.
+
+**Focus state** for side-menu fields: border in the label accent with a 3 px highlight ring, in place of the browser outline.
+
+---
+
 ## Quick Reference: Framework Usage
 
 <!--
