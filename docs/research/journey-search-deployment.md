@@ -1,0 +1,90 @@
+# Journey Search (keyword) -- Deployment
+
+**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. Keyword matching only: search by meaning (FastEmbed) and the journey interface are not built.
+**Design:** [guided-discovery-analysis.md](./guided-discovery-analysis.md) section 7.
+
+## What it does
+
+`POST /api/v1/journeys` takes what a visitor typed and returns a journey: up to 7 places in order of start year, each with its record, photos, related places off the path, and the facts leading to the next stop. `GET /api/v1/journeys/themes` lists the preset themes for the welcome card.
+
+## Components
+
+| Part | File |
+|------|------|
+| Model | `backend/app/models/timemap.py` (`SearchDocument`) |
+| Migration | `backend/alembic/versions/e3a9c5d2f118_search_documents.py` |
+| Searchable text and ranking | `backend/app/services/search.py` |
+| Themes, stop rules, journey assembly | `backend/app/services/journeys.py` |
+| Seeder hook | `backend/app/services/seed.py` |
+| Endpoints | `backend/app/routers/timemap.py` |
+| Schemas | `backend/app/schemas/timemap.py` (`JourneyIn`, `JourneyOut`, `StopOut`, `NextStopOut`) |
+| Tests | `backend/tests/test_journeys.py` |
+
+## How a journey is built
+
+**1. Search ranks the candidates.** The request's filters (`sources`, `layers`, `country`) are applied first, so only allowed records can be ranked. Each remaining record is scored against the query words; the best 30 go forward.
+
+**2. Rules pick the stops**, going down the list from the best match:
+
+- A stop must have a start year.
+- At most two stops per country. This rule is lifted when the request names one `country`, otherwise such a journey could never have three stops.
+- A name is used once (some sites have one record per country).
+- Stop at 7.
+
+**3. Reorder by time.** The stops are sorted by start year, oldest first.
+
+Fewer than 3 stops is not a journey: the response has `stops: []` and the preset `themes`.
+
+### Searchable text
+
+One row per record in `search_documents`, joined from whichever of these fields the record fills in: name, description, heritage layer, period, city, country, organization type, role, network (`TEXT_FIELDS` in `search.py`). A new source needs no configuration.
+
+### Scoring
+
+- Words are lowercased, stripped of accents and of a plural "s"; common words ("the", "interested", "places") are dropped.
+- A word counts more when it is rare across the records, and three times as much when it is in the record's name.
+- Words of 6 letters or more also match by prefix ("industr" finds "industrial"); shorter words must match whole, so "roman" does not find "romanesque".
+- A theme name sent as `q` is replaced by the theme's stored words (`THEMES` in `journeys.py`).
+
+## Differences from the design
+
+| Design | As built | Why |
+|--------|----------|-----|
+| PostgreSQL full-text (`tsv` column) | Ranking in Python | Tests run on sqlite, which has no `tsvector`. With 509 records a request takes about 20 ms |
+| `source_id` on `search_documents` | Filter through the join with `records` | One less column to keep in sync |
+| Responses cached | No cache | Nothing to gain at 20 ms; add one if the data grows |
+| "6 to 8 stops" | Up to 7 | The mock-up's value; `MAX_STOPS` in `journeys.py` |
+| Not specified | Two-per-country rule lifted when `country` is set | See above |
+
+## When search documents are built
+
+They depend only on the `records` table: on first start, on startup when `search_documents` is empty (log line `TimeMap seed loaded: {'search': 509}`), with `make seed-reset`, and by hand with `make search` after records change.
+
+## Operations
+
+| Task | Machine, command |
+|------|------------------|
+| Rebuild search documents | Server or dev, project root: `make search` |
+| Try a journey | `curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application/json" -d '{"q": "Roman engineering"}'` |
+| Add or change a theme | Edit `THEMES` in `backend/app/services/journeys.py`, rebuild the backend |
+
+## Verification (2026-11-23, local Docker stack)
+
+| Check | Result |
+|-------|--------|
+| Migration on PostgreSQL 16 | `search_documents` created; `alembic_version` = `e3a9c5d2f118` |
+| Build into an already seeded database | Backend log `TimeMap seed loaded: {'search': 509}`; 509 rows |
+| `{"q": "Roman engineering"}` | 44 matches, 7 stops from 100 BCE to 1700 across France, Germany, Netherlands, Spain, Italy; photos on 5 of 7 |
+| `{"q": "mining and railways"}` | 16 matches, 7 stops from 3900 BCE (Krzemionki flint mines) to 1903 (Rhaetian Railway) across 7 countries |
+| `{"q": "gothic cathedrals in France", "country": "France"}` | 7 stops, all in France |
+| `{"q": "museum", "sources": ["nemo"]}` | 92 matches, 7 stops, all museums |
+| `{"q": "cathédrales gothiques"}` and `{"q": "zzzz"}` | 0 matches, `stops: []`, the six themes offered |
+| Every preset theme | Gives a journey of at least 3 stops (test) |
+| Response time | 15 to 25 ms per request after the first |
+| pytest (sqlite) | 44 passed (32 existing, 12 new) |
+
+## Known issues
+
+- **Keyword matching is literal.** A query in another language finds nothing ("cathédrales gothiques"), and a word in the name wins even when incidental: "gothic cathedrals in France" also returns Mont-Saint-Michel and the Santiago routes, whose names or text contain "France". Search by meaning is the next step (see `fastembed-analysis.md`).
+- The `lang` field is accepted and ignored until then.
+- Museums have no photos, so a museums-only journey shows none.

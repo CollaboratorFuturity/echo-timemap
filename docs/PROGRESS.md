@@ -85,13 +85,14 @@ Design agreed 2026-11-23: [guided-discovery-analysis.md](research/guided-discove
 
 ---
 
-## Phase 5: Guided journeys and interface redesign **NOT STARTED**
+## Phase 5: Guided journeys and interface redesign **IN PROGRESS**
 
-Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). Library: [fastembed-analysis.md](research/fastembed-analysis.md).
+Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). Keyword search: [journey-search-deployment.md](research/journey-search-deployment.md). Library for vector search: [fastembed-analysis.md](research/fastembed-analysis.md).
 
 ### Backend
-- [ ] `search_documents` model and migration; `scripts/build_search.py` assembles one text per record from the fields its source has and builds the full-text index; runs with seeding
-- [ ] `POST /api/v1/journeys`, keyword search: side-menu filters (sources, layers, country) applied before ranking; top 30; 6 to 8 dated stops with at most two per country; ordered by start year; "next stop" line from `record_links`; fewer than 3 matches returns the preset themes; cached
+- [x] `search_documents` model and migration (`e3a9c5d2f118`); `app/services/search.py` assembles one text per record from the descriptive fields it fills in; built with seeding, on startup when empty, and with `make search`; ranking in Python (rare words and words in the name weigh more)
+- [x] `POST /api/v1/journeys`, keyword search: filters (sources, layers, country) applied before ranking; best 30; up to 7 dated stops with at most two per country (lifted when one country is chosen); ordered by start year; each stop with record, photos, related places off the path and the facts to the next stop; fewer than 3 stops returns the preset themes (`make test`, 44 passed)
+- [x] `GET /api/v1/journeys/themes`: the six preset themes, stored as searches
 - [ ] Vector search: FastEmbed with `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, one embedding per record in `search_documents`, merged with the keyword ranking; model cached so the server makes no download at run time
 - [ ] Query trial (about 20 queries in several languages) and memory measured in the backend container before deploying vector search
 

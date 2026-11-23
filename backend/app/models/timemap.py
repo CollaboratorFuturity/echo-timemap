@@ -109,6 +109,15 @@ class RecordLink(Base):
     shared_criteria: Mapped[str | None] = mapped_column(String(60))  # set when both have the same UNESCO criteria
 
 
+class SearchDocument(Base):
+    """The searchable text of one record. Built from the record by app/services/search.py; never edited by hand."""
+
+    __tablename__ = "search_documents"
+
+    record_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), primary_key=True)
+    text: Mapped[str] = mapped_column(Text)
+
+
 class Country(Base):
     """Basemap outline: one country with its polygon rings as [lon, lat] pairs."""
 

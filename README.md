@@ -10,7 +10,7 @@ Public 5D TimeMap for the ECHO project (deliverable D5.6): an interactive 3D map
 | Frontend    | React 18 + TypeScript + Vite 6; map component in plain JSX with Three.js r184 |
 | State       | React local state inside the TimeMap component; map data loaded once from the API into `features/timemap/data.ts` |
 | Auth        | None for visitors (public, read-only). JWT helpers and `X-Admin-Key` admin auth are scaffolded for Phase 3 |
-| Data        | PostgreSQL 16 tables `sources`, `records`, `basemap_countries`, `basemap_insets`, `record_images`, `record_links`; seeded from `backend/app/seed_data/*.json` on first start |
+| Data        | PostgreSQL 16 tables `sources`, `records`, `basemap_countries`, `basemap_insets`, `record_images`, `record_links`, `search_documents`; seeded from `backend/app/seed_data/*.json` on first start |
 | Photos      | Wikimedia Commons, found through Wikidata; photo list in the seed data, files copied into the `uploads` volume by `make images` |
 | Deploy      | Docker Compose (db + backend + frontend nginx). Live at https://5dtimemap.echoimmersive.eu on server medusa (127.0.0.1:8109/8110 behind a Cloudflare tunnel); local defaults 3000/8000 |
 | Fonts       | DM Sans + Playfair Display, self-hosted via Fontsource (bundled by Vite) |
@@ -31,17 +31,19 @@ echo-timemap/
 │   ├── app/
 │   │   ├── main.py              # FastAPI app: CORS, gzip, rate limiting, /health, migrations + seed on startup
 │   │   ├── core/                # config, database, security, rate_limit
-│   │   ├── models/timemap.py    # Source, Record, RecordImage, RecordLink, Country, Inset + RECORD_FIELDS (short key -> column)
+│   │   ├── models/timemap.py    # Source, Record, RecordImage, RecordLink, SearchDocument, Country, Inset + RECORD_FIELDS
 │   │   ├── schemas/timemap.py   # Public API response models (prototype short keys)
-│   │   ├── routers/timemap.py   # GET /api/v1/sources, /records, /records/{id}, /records/{id}/images, /records/{id}/related, /basemap
+│   │   ├── routers/timemap.py   # /api/v1: sources, records, records/{id}[/images|/related], journeys, journeys/themes, basemap
 │   │   ├── services/seed.py     # Loads seed_data into the DB (auto on empty DB; CLI with --reset)
 │   │   ├── services/images.py   # Photo rules, downloader (make images), API shape
 │   │   ├── services/links.py    # Related links: rules, computation (make links), API shape
+│   │   ├── services/search.py   # Searchable text per record (make search), keyword ranking
+│   │   ├── services/journeys.py # Preset themes, stop rules, journey assembly
 │   │   └── seed_data/           # sources.json, records.json, countries.json, insets.json, images.json
 │   ├── scripts/
 │   │   ├── extract_prototype_data.py  # Rebuilds seed_data from a prototype .jsx
 │   │   └── fetch_images.py      # Finds record photos on Wikidata/Wikipedia/Commons, writes seed_data/images.json
-│   ├── alembic/versions/        # 33d890b0e3d2_timemap_tables.py, 7c2e9a41b6d5_record_images.py, b84d1f7a3c20_record_links.py
+│   ├── alembic/versions/        # 33d890b0e3d2_timemap_tables.py, 7c2e9a41b6d5_record_images.py, b84d1f7a3c20_record_links.py, e3a9c5d2f118_search_documents.py
 │   ├── tests/                   # pytest (sqlite, no Docker)
 │   ├── requirements.txt
 │   ├── .dockerignore            # Keeps .venv and caches out of the image
@@ -97,11 +99,12 @@ echo-timemap/
 - **Production traffic:** visitor -> Cloudflare tunnel -> frontend nginx (`127.0.0.1:8109` on medusa) -> static build; `/api/*` and `/uploads/*` proxied to `backend:8000` on the Docker network. Both published ports are bound to `127.0.0.1`.
 - **Record photos:** `scripts/fetch_images.py` matches each UNESCO record to Wikidata by its World Heritage ID and writes the photo list, with author and license, to `seed_data/images.json`. The seeder loads it into `record_images`. `make images` copies the files (960 and 330 px) into the `uploads` volume, and `/records/{id}/images` lists only photos that are on disk. The browser never contacts Wikimedia.
 - **Related links:** `app/services/links.py` compares every pair of records on theme, distance and era, keeps a link only when two reasons hold, and stores the facts (not sentences) in `record_links`, up to 8 per record. Links are recomputed from the records, so there is no seed file for them.
+- **Guided journeys:** `POST /api/v1/journeys` ranks the records against the visitor's words (after applying the side-menu filters), picks up to 7 dated stops with at most two per country, and returns them in order of start year with photos, related places and the facts to the next stop. Ranking is by keyword, in Python, over `search_documents`; search by meaning is planned.
 - **Database:** `postgres:16-alpine` container, internal only, volume `pgdata`. Migrations run on backend startup, followed by the seed check.
 
 ## API Documentation
 
-**Current Status:** 7 endpoints across 2 domains
+**Current Status:** 9 endpoints across 2 domains
 
 **Resources:**
 - [API Reference](docs/API.md) - Complete endpoint list with examples
@@ -119,7 +122,7 @@ See [docs/PROGRESS.md](docs/PROGRESS.md) for the full implementation checklist.
 - 🚧 **Phase 1 in progress** -- Live at https://5dtimemap.echoimmersive.eu with self-hosted fonts; security headers and the WCAG 2.2 AA re-audit are pending
 - ✅ **Phase 2 complete** -- Data in PostgreSQL, public read API, map loads from the API, museum coordinates corrected
 - 🚧 **Phase 4 in progress** -- Backend built, not yet on medusa: record photos (381 of 402 sites, 1,155 photos) and related links (1,589 links for 400 of 509 records). Gallery and "Did you know?" notes in the detail view pending
-- 📝 **Phase 5 designed** -- Guided journeys with multilingual search, interface redesign; nothing built. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
+- 🚧 **Phase 5 in progress** -- Journey search backend built with keyword matching, not yet on medusa. Multilingual search by meaning and the interface redesign pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
 
 <!--
   Keep this section as a quick snapshot. The full details live in PROGRESS.md.

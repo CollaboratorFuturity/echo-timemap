@@ -50,8 +50,8 @@ def distance_km(a: Place, b: Place) -> float:
     return 2 * _EARTH_RADIUS_KM * math.asin(math.sqrt(h))
 
 
-def compare(a: Place, b: Place) -> dict | None:
-    """Facts linking a to b, or None when fewer than two reasons hold."""
+def describe(a: Place, b: Place) -> dict:
+    """Facts about b as seen from a, with the link score, whether or not it is high enough to be a link."""
     km = distance_km(a, b)
     same_layer = a.heritage_layer is not None and a.heritage_layer == b.heritage_layer
     dated = a.start_year is not None and b.start_year is not None
@@ -64,9 +64,6 @@ def compare(a: Place, b: Place) -> dict | None:
         score += WEIGHT_NEARBY
     if dated and abs(gap) <= SAME_ERA_YEARS:
         score += WEIGHT_ERA
-    if score < MIN_SCORE:
-        return None
-
     same_criteria = a.unesco_criteria is not None and a.unesco_criteria == b.unesco_criteria
     return {
         "score": score,
@@ -75,6 +72,12 @@ def compare(a: Place, b: Place) -> dict | None:
         "shared_layer": a.heritage_layer if same_layer else None,
         "shared_criteria": a.unesco_criteria if same_criteria else None,
     }
+
+
+def compare(a: Place, b: Place) -> dict | None:
+    """Facts linking a to b, or None when fewer than two reasons hold."""
+    facts = describe(a, b)
+    return facts if facts["score"] >= MIN_SCORE else None
 
 
 def build_links(records: Iterable[Place]) -> list[dict]:

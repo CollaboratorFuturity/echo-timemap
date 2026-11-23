@@ -201,6 +201,8 @@ Going down the list from the best match:
 
 The chosen stops are then sorted by origin year, oldest first. So the order you travel in is chronological, not best-match-first.
 
+**As built (2026-11-23), keyword search only:** ranking runs in Python instead of PostgreSQL full-text, there is no response cache, journeys have up to 7 stops, and the two-per-country rule is lifted when one country is chosen. `GET /api/v1/journeys/themes` lists the themes. Reasons and test results: [journey-search-deployment.md](./journey-search-deployment.md).
+
 **Other behavior.** Between neighbors, the strongest `record_links` row becomes the "next stop" line. Undated records (25 sites, 2 museums, all 15 partners) are never stops; they appear as notes. Fewer than 3 matches returns the preset themes instead of a journey. Preset themes are stored queries. Responses are cached by normalized query, filters and language; existing rate limits apply.
 
 ## 8. Stories
@@ -248,7 +250,7 @@ Tokens are in [STYLEGUIDE.md](../STYLEGUIDE.md) under "Planned redesign".
 | `scripts/fetch_images.py` | `app/seed_data/images.json` (loaded into `record_images` by the seeder) | by hand when records change |
 | `app/services/images.py` | photo files in `uploads` | `make images` |
 | `app/services/links.py` | `record_links` | with seeding, on startup when empty, `make links` |
-| `scripts/build_search.py` | `search_documents` | with seeding |
+| `app/services/search.py` | `search_documents` | with seeding, on startup when empty, `make search` |
 
 ## 11. Packages
 

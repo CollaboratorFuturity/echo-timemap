@@ -10,8 +10,9 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.rate_limit import limiter
 from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, RecordLink, Source
-from app.schemas.timemap import BasemapOut, ImageOut, RecordOut, RelatedOut, SourceOut
+from app.schemas.timemap import BasemapOut, ImageOut, JourneyIn, JourneyOut, RecordOut, RelatedOut, SourceOut
 from app.services.images import image_to_api, is_downloaded
+from app.services.journeys import THEMES, build_journey
 from app.services.links import link_to_api
 
 router = APIRouter(prefix="/api/v1", tags=["timemap"])
@@ -102,6 +103,24 @@ async def list_related_records(request: Request, response: Response, record_id: 
     )).all()
     response.headers["Cache-Control"] = CACHE
     return [link_to_api(link, related) for link, related in rows]
+
+
+@router.get("/journeys/themes", response_model=list[str])
+@limiter.limit(PUBLIC_LIMIT)
+async def list_journey_themes(request: Request, response: Response):
+    """Preset themes for the welcome card. Send a theme's name as `q` to get its journey."""
+    response.headers["Cache-Control"] = CACHE
+    return list(THEMES)
+
+
+@router.post("/journeys", response_model=JourneyOut, response_model_exclude_none=True)
+@limiter.limit(PUBLIC_LIMIT)
+async def create_journey(request: Request, body: JourneyIn, db: AsyncSession = Depends(get_db)):
+    """A guided journey for what the visitor typed: up to 7 dated stops in order of start year."""
+    return await build_journey(
+        db, body.q, record_to_api, Path(settings.UPLOAD_DIR),
+        sources=body.sources, layers=body.layers, country=body.country,
+    )
 
 
 @router.get("/basemap", response_model=BasemapOut)

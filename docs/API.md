@@ -10,7 +10,7 @@
 
 echo-timemap API is a RESTful API built with FastAPI. All routes are prefixed with `/api/v1/`.
 
-**Current Status:** 7 endpoints across 2 domains
+**Current Status:** 9 endpoints across 2 domains
 
 **Authentication:** Most endpoints require authentication via `Authorization: Bearer <token>` header. Public endpoints are marked with a globe icon.
 
@@ -27,7 +27,7 @@ For echo-timemap, every visitor-facing endpoint is public and read-only. Write o
   3. [Health](#health) - Health check
 -->
 
-1. [TimeMap](#timemap-apiv1) - Sources, map records, basemap
+1. [TimeMap](#timemap-apiv1) - Sources, map records, photos, related records, journeys, basemap
 2. [Health](#health) - Health check
 
 ---
@@ -73,6 +73,8 @@ Public, read-only data for the map. Every route is rate-limited to `120/minute` 
 | `GET`  | `/api/v1/records/{id}` | One record; `404` if the id is unknown | Public |
 | `GET`  | `/api/v1/records/{id}/images` | Photos of one record in display order (up to 4); `[]` if it has none; `404` if the id is unknown | Public |
 | `GET`  | `/api/v1/records/{id}/related` | Up to 8 related records, strongest link first, with the facts behind each link; `[]` if it has none; `404` if the id is unknown | Public |
+| `GET`  | `/api/v1/journeys/themes` | Names of the preset themes for the welcome card | Public |
+| `POST` | `/api/v1/journeys` | A guided journey for a free-text interest or a theme name: up to 7 dated stops in order of start year | Public |
 | `GET`  | `/api/v1/basemap` | Country outlines and overseas inset tiles | Public |
 
 **Example: sources**
@@ -163,6 +165,41 @@ curl http://localhost:8000/api/v1/records/unesco-3/related
 | `criteria` | The UNESCO criteria, when both have the same |
 
 Null fields are left out. The response holds facts only; the interface builds the sentence.
+
+**Example: a journey**
+
+```bash
+curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application/json" \
+  -d '{"q": "Roman engineering", "sources": ["unesco"], "layers": null, "country": null, "lang": "en"}'
+# Response (one of 7 stops shown):
+{
+  "query": "Roman engineering",
+  "matches": 44,
+  "themes": [],
+  "stops": [
+    {
+      "record": {"id": "unesco-...", "src": "unesco", "n": "Pont du Gard (Roman Aqueduct)", "c": "France", "sy": 0, "...": "..."},
+      "images": [{"url": "/uploads/images/.../0-960.jpg", "thumb": "...", "author": "...", "license": "...", "...": "..."}],
+      "related": [{"id": "...", "n": "...", "km": 19.2, "gap": 2, "score": 3}],
+      "next": {"id": "...", "n": "Frontiers of the Roman Empire – The Danube Limes (Western Segment)", "km": 856.5, "gap": 0}
+    }
+  ]
+}
+```
+
+| Request field | Meaning |
+|---------------|---------|
+| `q` | Required, 1 to 200 characters. Free text, or the exact name of a preset theme |
+| `sources`, `layers`, `country` | Optional; the side-menu filters. Applied before ranking. Omitted or null = no restriction |
+| `lang` | Optional, default `en`. Accepted and ignored until multilingual search is built |
+
+| Response field | Meaning |
+|----------------|---------|
+| `matches` | Records that matched before stops were chosen |
+| `stops` | Ordered by start year. `record` as in `/records/{id}`; `images` as in `/records/{id}/images`; `related` as in `/records/{id}/related`, limited to 2 places that are not stops; `next` holds the distance, year gap and what is shared with the following stop, and is absent on the last stop |
+| `themes` | Empty when there are stops. When fewer than 3 records qualify, `stops` is empty and this lists the preset themes to offer instead |
+
+Stop rules: a start year is required; at most two stops per country unless `country` is set; up to 7 stops. Search is by keyword for now (see [journey-search-deployment.md](research/journey-search-deployment.md)).
 
 **Example: basemap**
 ```bash
@@ -286,11 +323,9 @@ See [PROGRESS.md](PROGRESS.md) for upcoming API features by phase.
 | `PATCH`  | `/admin/records/{id}` | Edit a record (coordinates, years, text) | Admin |
 | `DELETE` | `/admin/records/{id}` | Remove a record | Admin |
 
-**Phase 5: guided journeys**
+**Phase 5: vector search**
 
-| Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
-| `POST` | `/journeys` | Body `{q, sources, layers, country, lang}`. Returns 6 to 8 dated stops ordered by start year, each with description, photos, notes and the "next stop" line; or the preset themes when fewer than 3 records match | Public |
+No new endpoint: `POST /journeys` will also rank by meaning and use `lang`.
 
 ## Database Schema
 
@@ -300,10 +335,11 @@ See [PROGRESS.md](PROGRESS.md) for upcoming API features by phase.
 | `records` | `id` | One row per marker; `src` FK to `sources.id`; columns as in the record field table; `seq` (display order). Indexes: `src`, `country`, `start_year`, `heritage_layer`, `seq` |
 | `basemap_countries` | `id` (serial) | `name`, `rings` (JSONB), `seq` |
 | `basemap_insets` | `key` | `label`, `bbox`, `tile`, `outline` (JSONB), `seq` |
+| `search_documents` | `record_id` | One row per record (FK to `records.id`, cascade); `text`, its searchable words. Computed, never edited |
 | `record_links` | `id` (serial) | One row per link from `a_id` to `b_id` (both FK to `records.id`, cascade); `score`, `distance_km`, `year_gap`, `shared_layer`, `shared_criteria`. Unique (`a_id`, `b_id`). Computed, never edited |
 | `record_images` | `id` (serial) | One row per photo; `record_id` FK to `records.id` (cascade), `position`, `source`, `commons_title`, `commons_url`, `author`, `license`, `width`, `height`, `remote_url`. Unique (`record_id`, `position`) |
 
-Migrations: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`, `7c2e9a41b6d5_record_images.py`, `b84d1f7a3c20_record_links.py`. Seed: `backend/app/seed_data/*.json`, loaded on first start (3 sources, 509 records, 38 countries, 8 insets, 1,155 photo rows).
+Migrations: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`, `7c2e9a41b6d5_record_images.py`, `b84d1f7a3c20_record_links.py`, `e3a9c5d2f118_search_documents.py`. Seed: `backend/app/seed_data/*.json`, loaded on first start (3 sources, 509 records, 38 countries, 8 insets, 1,155 photo rows).
 
 ---
 

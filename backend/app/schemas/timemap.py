@@ -70,6 +70,37 @@ class RelatedOut(BaseModel):
     criteria: str | None = Field(None, description="UNESCO criteria, when both records have the same")
 
 
+class JourneyIn(BaseModel):
+    q: str = Field(min_length=1, max_length=200, description="What the visitor is interested in, or the name of a theme")
+    sources: list[str] | None = Field(None, description="Source ids to search; all sources when omitted")
+    layers: list[str] | None = Field(None, description="Heritage layers to search; all when omitted")
+    country: str | None = Field(None, description="Country name, exact match")
+    lang: str = Field("en", max_length=10, description="Language of the query; reserved for multilingual search")
+
+
+class NextStopOut(BaseModel):
+    id: str = Field(description="Id of the next stop")
+    n: str = Field(description="Name of the next stop")
+    km: float = Field(description="Distance to the next stop in kilometers")
+    gap: int | None = Field(None, description="Next stop's start year minus this stop's")
+    layer: str | None = Field(None, description="Heritage layer, when both stops share it")
+    criteria: str | None = Field(None, description="UNESCO criteria, when both stops have the same")
+
+
+class StopOut(BaseModel):
+    record: RecordOut
+    images: list[ImageOut]
+    related: list[RelatedOut] = Field(description="Related places that are not stops of this journey")
+    next: NextStopOut | None = Field(None, description="Facts leading to the following stop; absent on the last stop")
+
+
+class JourneyOut(BaseModel):
+    query: str
+    matches: int = Field(description="How many records matched before the stops were chosen")
+    stops: list[StopOut] = Field(description="Stops in order of start year; empty when fewer than 3 records qualify")
+    themes: list[str] = Field(description="Preset themes to offer instead, when there are no stops")
+
+
 class InsetOut(BaseModel):
     label: str
     bbox: list = Field(description="[lat_min, lat_max, lon_min, lon_max]")
