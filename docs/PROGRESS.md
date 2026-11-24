@@ -80,8 +80,8 @@ Design agreed 2026-11-23: [guided-discovery-analysis.md](research/guided-discove
 - [ ] Later: threads through Wikidata entities (type of place, architect, style) in `entities` and `record_entities`
 
 ### Frontend
-- [ ] Photo gallery in the detail view, with author and license under each photo
-- [ ] "Did you know?" notes in the detail view, built from link facts by a template, each with a link to the related record
+- [x] Photo gallery in the detail view (`PhotoGallery.tsx`), with author and license under each photo
+- [x] "Did you know?" notes in the detail view (`RelatedPlaces.tsx`), built from link facts by a template, each opening the related record
 
 ---
 

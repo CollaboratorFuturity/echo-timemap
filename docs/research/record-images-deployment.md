@@ -1,6 +1,6 @@
 # Record Photos -- Deployment
 
-**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. The gallery in the detail view (frontend) is not built.
+**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. The detail view shows them in a gallery (`frontend/src/features/timemap/PhotoGallery.tsx`): one photo at a time, 330 px or 960 px file chosen by the browser, previous/next buttons, and author, license and a link to the Commons page under each photo.
 **Design:** [guided-discovery-analysis.md](./guided-discovery-analysis.md) section 5.
 
 ## What it does

@@ -1,6 +1,9 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import * as THREE from "three";
 import { SOURCES, RECORDS, SITE_RECORDS, POINT_RECORDS, EU_MAP, INSETS } from "./data";
+import PhotoGallery from "./PhotoGallery";
+import RelatedPlaces from "./RelatedPlaces";
+import { useRecordExtras } from "./recordExtras";
 import { TILT, DRAG_PX, DRAG_PX_TOUCH, groundPlane, placeCamera, snapshotCamera, panTarget, screenStep } from "./cameraRig";
 
 /* ================= DATA =================
@@ -482,6 +485,10 @@ export default function TimeMap() {
   const selDef = sel ? SOURCES[sel.src] : null;
   const isPt = sel && selDef.kind === "point";
   const selAccent = sel ? (isPt ? selDef.color : TLC[sel.ht]) : null;
+  // Photos and related places of the open record; only records the map holds can be opened from a note.
+  const extras = useRecordExtras(sel ? sel.id : null);
+  const relatedHere = useMemo(() => { const ids = new Set(RECORDS.map(r => r.id)); return extras.related.filter(r => ids.has(r.id)); }, [extras]);
+  const openRecord = useCallback(id => { const r = RECORDS.find(x => x.id === id); if (r) setSel(r); }, []);
   const S = {
     lbl: { display: "block", fontSize: rem(10), textTransform: "uppercase", letterSpacing: "0.13em", color: T.muted, marginBottom: 7, fontWeight: 600 },
     inp: { width: "100%", padding: "7px 10px", background: T.inputBg, border: "1px solid " + T.inputBorder, borderRadius: 6, color: T.text, fontSize: rem(12), fontFamily: "inherit", boxSizing: "border-box" },
@@ -748,6 +755,7 @@ export default function TimeMap() {
                     <span style={{ padding: "2px 9px", borderRadius: 14, fontSize: rem(10.5), background: T.chipBg, color: T.faint }}>{sel.uc}</span></>}
               </div>
             </div>
+            <PhotoGallery key={sel.id} images={extras.images} name={sel.n} T={T} />
             <div style={{ padding: "16px 20px" }}>
               {isPt ? (
                 <>
@@ -790,6 +798,7 @@ export default function TimeMap() {
                   </div>
                 </>
               )}
+              <RelatedPlaces related={relatedHere} onSelect={openRecord} T={T} />
             </div>
           </div>
         )}

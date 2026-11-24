@@ -1,6 +1,6 @@
 # Related Links -- Deployment
 
-**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. The "Did you know?" notes in the detail view (frontend) are not built.
+**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. The detail view shows up to 4 of them as "Did you know?" notes (`frontend/src/features/timemap/RelatedPlaces.tsx`); the sentence is built by `relatedSentence` in `recordExtras.ts`, for example "Only 19 km away and begun 2 years later."
 **Design:** [guided-discovery-analysis.md](./guided-discovery-analysis.md) section 6.
 
 ## What it does
