@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { trapTab } from "./focusTrap";
 import { FONT_UI, type PanelTheme } from "./panelTheme";
 
 export interface TutorialTip {
@@ -81,6 +82,7 @@ export default function Tutorial({ tips, onDone, T }: { tips: TutorialTip[]; onD
         aria-describedby="tm-tip-text"
         onKeyDown={e => {
           if (e.key === "Escape") onDone();
+          trapTab(e);
         }}
         style={{ position: "fixed", zIndex: 61, width: CARD_WIDTH, boxSizing: "border-box", padding: "16px 18px 14px", background: T.popover, border: "1px solid " + T.border3, borderRadius: 16, boxShadow: "0 12px 48px rgba(0,0,0,0.4)", visibility: layout ? "visible" : "hidden", ...(layout ? layout.card : { left: 0, top: 0 }) }}
       >

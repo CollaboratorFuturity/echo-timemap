@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { trapTab } from "./focusTrap";
 import { createJourney, fetchThemes, type JourneyFilters, type JourneyResult } from "./journeys";
 import { FONT_UI, type PanelTheme } from "./panelTheme";
 
@@ -54,6 +55,7 @@ export default function JourneyStart({ filters, onStart, onClose, T }: {
       aria-labelledby="tm-journey-title"
       onKeyDown={e => {
         if (e.key === "Escape") onClose();
+        trapTab(e);
         e.stopPropagation(); // typing here must not pan the map
       }}
       style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 440, maxWidth: "calc(100% - 40px)", maxHeight: "calc(100% - 40px)", overflowY: "auto", background: T.popover, border: "1px solid " + T.accentDim, borderRadius: 12, padding: "20px 22px", zIndex: 25, boxShadow: "0 12px 48px rgba(0,0,0,0.5)", cursor: "auto" }}
@@ -109,7 +111,7 @@ export default function JourneyStart({ filters, onStart, onClose, T }: {
         </div>
       )}
 
-      <button type="button" onClick={onClose} style={{ marginTop: 16, padding: 0, border: "none", background: "none", font: "inherit", fontFamily: FONT_UI, fontSize: "0.75rem", color: T.muted, textDecoration: "underline", cursor: "pointer" }}>
+      <button type="button" onClick={onClose} style={{ marginTop: 12, minHeight: 24, padding: 0, border: "none", background: "none", font: "inherit", fontFamily: FONT_UI, fontSize: "0.75rem", color: T.muted, textDecoration: "underline", cursor: "pointer" }}>
         or explore the map freely
       </button>
     </div>

@@ -213,6 +213,8 @@ Both constants are in `frontend/src/features/timemap/panelTheme.ts`. The fonts a
 - Not yet met: the pointer controls have no on-screen single-pointer equivalent (WCAG 2.5.7); see TODO and the audit addendum
 - Toggle state never relies on color alone (filled vs hollow markers, `aria-pressed`)
 - Loading and error screens (`TimeMapPage.tsx`) use `role="status"` and `role="alert"` and the same dark/light background as the map
+- Modal dialogs (welcome card, tutorial, help) keep Tab inside with `trapTab` from `focusTrap.ts`, close with Escape, and send focus somewhere sensible when they close
+- Text buttons are at least 24 px high; layer-colored text on light panels goes through `darkenForLight`
 - Audit reference: [wcag-audit-5d-timemap.md](research/wcag-audit-5d-timemap.md)
 
 ---

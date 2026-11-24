@@ -40,7 +40,7 @@ export default function JourneyBar({ journey, onDetour, onGo, onEnd, T }: {
     <section aria-label={`Journey: ${journey.query}`} style={{ padding: "12px 20px 13px", background: T.accentBg, borderBottom: "1px solid " + T.border }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
         <div style={{ fontSize: "0.5625rem", textTransform: "uppercase", letterSpacing: "0.1em", color: T.muted }}>Journey</div>
-        <button type="button" onClick={onEnd} style={{ padding: 0, border: "none", background: "none", font: "inherit", fontFamily: FONT_UI, fontSize: "0.6875rem", color: T.muted, textDecoration: "underline", cursor: "pointer" }}>
+        <button type="button" onClick={onEnd} style={{ minHeight: 24, padding: 0, border: "none", background: "none", font: "inherit", fontFamily: FONT_UI, fontSize: "0.6875rem", color: T.muted, textDecoration: "underline", cursor: "pointer" }}>
           End journey
         </button>
       </div>

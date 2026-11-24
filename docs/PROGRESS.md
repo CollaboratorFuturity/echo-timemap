@@ -107,7 +107,8 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 - [ ] Not taken from the mock-up: flat top-down map and flat dot markers (the 45° map stays), inset tiles regrouped, crossfade with slow zoom in the gallery
 - [x] Montserrat (500 to 700) and Roboto (400, 500, 700) self-hosted through Fontsource; DM Sans and Playfair Display removed; no third-party requests
 - [x] Immersive ECHO colors in both themes (interface tokens, 3D scene, heritage-layer colors); light is the default theme
-- [ ] WCAG 2.2 AA re-check of the redesigned component (keyboard map controls, slider timeline, `aria-live` count, data table, focus rings, contrast, 24 px targets)
+- [x] WCAG 2.2 AA re-check of the redesigned component (2026-11-24): contrast, field borders, 24 px targets, page title, landmarks, focus handling in dialogs fixed; results in the audit addendum
+- [ ] Screen-reader pass (NVDA, VoiceOver) and a physical-keyboard pass of the redesigned page; 2.5.7 Dragging Movements is still not met
 
 ---
 

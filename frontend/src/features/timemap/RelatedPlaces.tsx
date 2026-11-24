@@ -17,7 +17,7 @@ export default function RelatedPlaces({ related, onSelect, T }: { related: Relat
             <button
               type="button"
               onClick={() => onSelect(r.id)}
-              style={{ display: "inline", padding: 0, border: "none", background: "none", font: "inherit", fontFamily: FONT_UI, fontWeight: 600, textAlign: "left", textDecoration: "underline", color: T.accent, cursor: "pointer" }}
+              style={{ display: "inline-block", minHeight: 24, padding: 0, border: "none", background: "none", font: "inherit", fontFamily: FONT_UI, fontWeight: 600, textAlign: "left", textDecoration: "underline", color: T.accent, cursor: "pointer" }}
             >
               {r.n}
             </button>{" "}

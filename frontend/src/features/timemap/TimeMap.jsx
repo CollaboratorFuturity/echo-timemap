@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import * as THREE from "three";
 import { SOURCES, RECORDS, SITE_RECORDS, POINT_RECORDS, EU_MAP, INSETS } from "./data";
 import CountrySelect from "./CountrySelect";
+import { trapTab } from "./focusTrap";
 import JourneyBar from "./JourneyBar";
 import JourneyStart from "./JourneyStart";
 import JourneyStops from "./JourneyStops";
@@ -46,10 +47,10 @@ const SHAPE_GEO = {
 const LC = { architecture: "#FF824C", art: "#F456DF", commerce: "#FFD646", "food/agriculture": "#E7AB4C", language: "#4B8EFF", military: "#94A0AE", music: "#A42468", "politics/government": "#FF4A42", religion: "#775FF9", technology: "#CAF23D", urban: "#41E4EF", natural: "#5FE953", other: "#A0A6B0" };
 // LC_TINT: layer-colored text on dark panels. Music is lightened from its tint (#B56A92) to keep 4.5:1.
 const LC_TINT = { architecture: "#F4C3AE", art: "#EBB5E4", commerce: "#F4E3A8", "food/agriculture": "#E0CBAA", language: "#AFC8F2", military: "#CCD2DB", music: "#D48CB3", "politics/government": "#F2A9A6", religion: "#C6BEF0", technology: "#D6E5A0", urban: "#A3E0E4", natural: "#B4E3B0", other: "#D5D7DC" };
-// Darkened variants so layer-colored TEXT keeps >=4.5:1 contrast on light panels
+// Darkened variants so layer-colored TEXT keeps >=4.5:1 contrast on light panels, including the tinted filter rows
 function darkenForLight(hex) {
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-  const f = 0.52; r = Math.round(r * f); g = Math.round(g * f); b = Math.round(b * f);
+  const f = 0.45; r = Math.round(r * f); g = Math.round(g * f); b = Math.round(b * f);
   return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
 }
 const LC_LIGHT = Object.fromEntries(Object.entries(LC).map(([k, v]) => [k, darkenForLight(v)]));
@@ -63,7 +64,7 @@ const THEMES = {
   dark: {
     bg: "#1E1F22", header: "#26272B", footer: "#26272B",
     panel: "#26272B", panelSolid: "#26272B", popover: "#2C2D32", tooltip: "#2C2D32",
-    text: "#F7F3E0", body: "#DDD9C8", strong: "#C9C5B6", muted: "#A9A69A", muted2: "#9C998E", faint: "#9C998E", off: "#77756D",
+    text: "#F7F3E0", body: "#DDD9C8", strong: "#C9C5B6", muted: "#A9A69A", muted2: "#A9A69A", faint: "#A9A69A", off: "#77756D",
     border: "rgba(247,243,224,0.09)", border2: "rgba(247,243,224,0.12)", borderRow: "rgba(247,243,224,0.09)", border3: "rgba(247,243,224,0.18)",
     inputBg: "rgba(247,243,224,0.05)", inputBorder: "rgba(247,243,224,0.38)", btnBg: "rgba(247,243,224,0.06)", chipBg: "#2C2D32", barBg: "#2C2D32",
     accent: "#DA80FF", accentDim: "#DA80FF66", accentBg: "#33263D", highlight: "#4B2F60", hot: "#DA80FF", hotBorder: "rgba(218,128,255,0.4)", danger: "#F2787F",
@@ -77,7 +78,7 @@ const THEMES = {
     panel: "#FFFFFF", panelSolid: "#FFFFFF", popover: "#FFFFFF", tooltip: "#FFFFFF",
     text: "#202124", body: "#33353A", strong: "#3C3E44", muted: "#5A5C63", muted2: "#62646B", faint: "#62646B", off: "#8A8C93",
     border: "rgba(32,33,36,0.1)", border2: "rgba(32,33,36,0.14)", borderRow: "rgba(32,33,36,0.1)", border3: "rgba(32,33,36,0.2)",
-    inputBg: "#FFFFFF", inputBorder: "rgba(32,33,36,0.42)", btnBg: "rgba(32,33,36,0.04)", chipBg: "#F6F7FA", barBg: "#F6F7FA",
+    inputBg: "#FFFFFF", inputBorder: "rgba(32,33,36,0.52)", btnBg: "rgba(32,33,36,0.04)", chipBg: "#F6F7FA", barBg: "#F6F7FA",
     accent: "#8843A3", accentDim: "#8843A366", accentBg: "#F7EFFC", highlight: "#EAD7F7", hot: "#8843A3", hotBorder: "rgba(136,67,163,0.4)", danger: "#b01c28",
     histA: "rgba(136,67,163,0.38)", histB: "rgba(218,128,255,0.28)", thumbBorder: "#202124", optionBg: "#FFFFFF",
     titleGrad: "linear-gradient(90deg,#202124,#8843A3)", playGrad: "linear-gradient(135deg,#8843A3,#DA80FF)",
@@ -176,6 +177,7 @@ export default function TimeMap() {
   const [timeOpen, setTimeOpen] = useState(false);   // the timeline track is folded away until asked for
   const [tutorial, setTutorial] = useState(false);
   const journeyRef = useRef(null), journeyIds = useRef(null), pathRef = useRef(null);
+  const askBtnRef = useRef(null);
   const seekRef = useRef(null), seekDrag = useRef(false);
   const helpRef = useRef(null), helpBtnRef = useRef(null);
   const themeRef = useRef(theme);
@@ -444,9 +446,11 @@ export default function TimeMap() {
   const journeyFilters = useMemo(() => ({
     sources: [...srcOn], layers: ly.size === Object.keys(LC).length ? null : [...ly], country: co === "All" ? null : co,
   }), [srcOn, ly, co]);
+  const focusDetails = useCallback(() => requestAnimationFrame(() => { const p = document.getElementById("tm-details"); if (p) p.focus(); }), []);
   const closeStart = useCallback(() => {
     setStartOpen(false);
     try { sessionStorage.setItem(WELCOME_KEY, "seen"); } catch (e) { }
+    if (askBtnRef.current) askBtnRef.current.focus();   // keyboard focus returns to the button that opens the card
   }, []);
   const showStop = useCallback((j, i) => {
     if (i < 0 || i >= j.stops.length) return;
@@ -459,10 +463,10 @@ export default function TimeMap() {
     showStop({ query: result.query, matches: result.matches, stops: result.stops, index: 0 }, 0);
     if (!tutorialSeen()) {   // the tutorial points at the side menu and the timeline, so both are opened for it
       try { localStorage.setItem(TUTORIAL_KEY, "seen"); } catch (e) { }
-      setPanelOpen(true); setTimeOpen(true); setTutorial(true);
-    }
-  }, [closeStart, showStop]);
-  const endTutorial = useCallback(() => { setTutorial(false); setTimeOpen(false); }, []);
+      setPanelOpen(true); setTimeOpen(true); setTutorial(true);   // the tutorial takes the focus
+    } else focusDetails();
+  }, [closeStart, showStop, focusDetails]);
+  const endTutorial = useCallback(() => { setTutorial(false); setTimeOpen(false); focusDetails(); }, [focusDetails]);
   const tutorialTips = useMemo(() => !journey ? [] : [
     { target: "tm-map", side: "center", title: "Your journey is on the map", text: `We found ${journey.matches} places for “${journey.query}” and picked ${journey.stops.length}. The numbered path is the order you will visit them, oldest first. The map still works as always: click any pin, drag to move, right-drag to rotate, scroll to zoom.` },
     { target: "tm-time", side: "top", title: "Time travels with you", text: "The time bar moves to the year each place began. The small markers are your stops. Open the timeline whenever you like to see what existed when." },
@@ -652,6 +656,9 @@ export default function TimeMap() {
           .tm-hbrand{min-width:0;border-right:none;flex:1;}
         }
         @media (max-width:560px){
+          .tm-hdr{flex-wrap:wrap;}
+          .tm-hbrand{flex:1 1 100%;padding:8px 12px;}
+          .tm-hact{flex:1 1 100%;justify-content:flex-end;border-left:none;border-top:1px solid ${T.border2};padding:6px 12px;}
           .tm-details{width:100%;}
           .tm-legend{display:none;}
         }
@@ -671,14 +678,14 @@ export default function TimeMap() {
           <span style={{ fontFamily: FONT_UI, fontSize: rem(12), fontWeight: 500, color: T.body }}><b style={{ color: T.text, fontWeight: 700 }}>{SITE_RECORDS.length}</b> sites {String.fromCharCode(183)} <b style={{ color: T.text, fontWeight: 700 }}>{POINT_RECORDS.length}</b> institutions {String.fromCharCode(183)} real coordinates</span>
         </div>
         <div className="tm-hact">
-          <button onClick={() => setTheme(t => t === "dark" ? "light" : "dark")} aria-pressed={theme === "dark"} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} style={{ ...S.btn, width: 36, height: 36, borderRadius: "50%", fontSize: rem(15) }}><span aria-hidden="true">{theme === "dark" ? "☀️" : "\u{1F319}"}</span></button>
+          <button onClick={() => setTheme(t => t === "dark" ? "light" : "dark")} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} style={{ ...S.btn, width: 36, height: 36, borderRadius: "50%", fontSize: rem(15) }}><span aria-hidden="true">{theme === "dark" ? "☀️" : "\u{1F319}"}</span></button>
           <button ref={helpBtnRef} onClick={() => setHelpOpen(v => !v)} aria-expanded={helpOpen} aria-label="How to read this map" style={{ ...S.btn, width: 36, height: 36, borderRadius: "50%", fontSize: rem(14), fontWeight: 700, color: T.accent, borderColor: T.accentDim }}>?</button>
-          <button onClick={() => setStartOpen(true)} aria-haspopup="dialog" style={{ minHeight: 36, padding: "7px 16px", borderRadius: 18, border: "none", backgroundImage: T.playGrad, color: "#fff", fontFamily: FONT_UI, fontSize: rem(12), fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>Ask for a journey</button>
+          <button ref={askBtnRef} onClick={() => setStartOpen(true)} aria-haspopup="dialog" style={{ minHeight: 36, padding: "7px 16px", borderRadius: 18, border: "none", backgroundImage: T.playGrad, color: "#fff", fontFamily: FONT_UI, fontSize: rem(12), fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>Ask for a journey</button>
         </div>
       </header>
 
       <div style={{ flex: 1, display: "flex", overflow: "hidden", position: "relative" }}>
-        {panelOpen && <div id="tm-filters" className="tm-filters">
+        {panelOpen && <nav id="tm-filters" className="tm-filters" aria-label="Search and filters">
           {journey && <MenuSection title="Your journey" T={T}>
             <JourneyStops journey={journey} onDetour={!sel || sel.id !== journey.stops[journey.index].record.id} onGo={goToStop} T={T} />
           </MenuSection>}
@@ -732,9 +739,9 @@ export default function TimeMap() {
             <div style={{ position: "absolute", left: 0, bottom: -2, fontSize: rem(9), color: T.muted, fontStyle: "italic" }}>older is taller {String.fromCharCode(183)} natural sites pinned to top</div>
           </div>
           </MenuSection>
-        </div>}
+        </nav>}
 
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative", minWidth: 0 }}>
+        <main style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative", minWidth: 0 }}>
           <div ref={wrapRef} id="tm-map" tabIndex={0} role="application"
             aria-roledescription="Interactive 3D time map"
             aria-label={`3D map of ${fl.length} UNESCO heritage sites${flPts.length ? ` and ${flPts.length} institutions` : ""}, ${activeCount} already begun by ${fy(year)}. Each site's column rises from the map to its origin year, so older sites are taller. Arrow keys pan the view, Shift plus left or right arrow rotates it, plus and minus keys zoom. Tab to the sites list that follows for a text version you can browse and select.`}
@@ -796,7 +803,7 @@ export default function TimeMap() {
             {startOpen && <JourneyStart filters={journeyFilters} onStart={startJourney} onClose={closeStart} T={T} />}
             {helpOpen && (
               <div ref={helpRef} role="dialog" aria-modal="true" aria-label="How to read this map" tabIndex={-1}
-                onKeyDown={e => { if (e.key === "Escape") setHelpOpen(false); }}
+                onKeyDown={e => { if (e.key === "Escape") setHelpOpen(false); trapTab(e); }}
                 style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 420, maxWidth: "calc(100% - 40px)", maxHeight: "calc(100% - 40px)", overflowY: "auto", background: T.popover, border: "1px solid " + T.accentDim, borderRadius: 12, padding: "20px 24px", zIndex: 50, boxShadow: "0 12px 48px rgba(0,0,0,0.4)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
                   <h2 style={{ fontFamily: FONT_UI, fontSize: rem(18), margin: 0, color: T.text }}>How to read this map</h2>
@@ -854,10 +861,10 @@ export default function TimeMap() {
             }
             {timeOpen && undatedCount > 0 && <div style={{ fontSize: rem(10), color: T.muted, marginTop: 4 }}>{undatedCount} site{undatedCount > 1 ? "s" : ""} undated (shown as wireframe markers, period needs standardizing)</div>}
           </div>
-        </div>
+        </main>
 
         {sel && (
-          <div role="region" aria-label={`Details: ${sel.n}`} id="tm-details" className="tm-details">
+          <div role="region" aria-label={`Details: ${sel.n}`} id="tm-details" tabIndex={-1} className="tm-details">
             {journey && <JourneyBar journey={journey} onDetour={sel.id !== journey.stops[journey.index].record.id} onGo={goToStop} onEnd={endJourney} T={T} />}
             <div style={{ padding: "18px 20px 14px", borderBottom: "1px solid " + T.border }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
