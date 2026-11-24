@@ -92,6 +92,8 @@ Each was measured with the check above. None is in the code.
 | Embed the introduction separately, average the two vectors | 14/28 | 79 / 61 | Worse |
 | Larger model `paraphrase-multilingual-mpnet-base-v2`, record text | 19/28 | 91 / 54 | Slightly worse, at a much higher cost (below) |
 | Larger model with the introduction added | 16/28 | 78 / 53 | Worse |
+| `intfloat/multilingual-e5-small` (trained for query-to-passage retrieval; not in FastEmbed's catalog, registered from its own repository), record text | 17/28 at best | 80 / 76 | Worse. Scores are squeezed into a narrow band: real queries peak at 0.81 to 0.88 and nonsense at 0.80 to 0.82, so no threshold separates them. Memory 0.95 GB |
+| `intfloat/multilingual-e5-large` (the only E5 model FastEmbed ships), record text | 15/28 with nonsense rejected; 19/28 without | 66 / 40; 89 / 93 | Worse, for the same reason. Memory 1.8 GB (peak 2.0 GB), 45 ms per query, 78 s to embed the records, 2.24 GB of model files |
 | Threshold 0.40 instead of 0.5 | 22/28 | 97 / 66 | One more query, 11 more unexpected stops, and "zzzz qqqq" (0.45) would count as a match. Not adopted |
 | Keyword matches must also reach a minimum similarity (0.15 to 0.35) | 21/28 | 94 / 54 at best | No real change |
 
@@ -105,7 +107,7 @@ Each was measured with the check above. None is in the code.
 | Embedding 509 records | about 10 s | about 35 s |
 | Embedding one query | 3 ms | 10 ms |
 
-**What the failures have in common:** the same topic passes in English and fails in another language ("monasteries" passes, "mosteiros e conventos" does not; "vikings" passes, "Wikingerzeit" does not). The weakness is in matching a short foreign query to short English record text, and neither more text nor a larger model of the same family fixes it. Untested options are listed in `docs/TODO.md`.
+**What the failures have in common:** the same topic passes in English and fails in another language ("monasteries" passes, "mosteiros e conventos" does not; "vikings" passes, "Wikingerzeit" does not). The weakness is in matching a short foreign query to short English record text, and neither more text, a larger model of the same family, nor a retrieval-trained model (E5) fixes it. The paraphrase model in use is the best of the four tried: it is the only one whose scores clearly separate a real query from nonsense. Untested options are listed in `docs/TODO.md`.
 
 ## Known limitations
 
