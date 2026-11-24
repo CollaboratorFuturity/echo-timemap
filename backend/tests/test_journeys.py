@@ -34,7 +34,7 @@ async def _journey(client, **body):
 # ---- words ----
 
 def test_tokens_drop_accents_stopwords_and_plural_s():
-    assert search.tokens("The Gothic cathédrales of Île-de-France") == ["gothic", "cathedrale", "ile", "de", "france"]
+    assert search.tokens("The Gothic cathédrales of Île-de-France") == ["gothic", "cathedrale", "ile", "france"]
     assert search.tokens("I am interested in mines and glass") == ["am", "mine", "glass"]
     assert search.tokens(None) == []
 
@@ -144,3 +144,50 @@ async def test_query_is_validated(client, seeded):
     assert (await client.post("/api/v1/journeys", json={"q": ""})).status_code == 422
     assert (await client.post("/api/v1/journeys", json={"q": "x" * 201})).status_code == 422
     assert (await client.post("/api/v1/journeys", json={})).status_code == 422
+
+
+# ---- distinctive words decide what matches; related places complete a short journey ----
+
+def test_split_terms_tells_anchors_from_generic_words():
+    texts = ["Works of Antoni Gaudí architecture", "Mudejar Architecture of Aragon architecture", "Roman architecture",
+             "Old town urban", "Vineyard food", "Cathedral religion", "Mine technology", "Castle military", "Cave art", "Bridge technology", "Canal technology"]
+    anchors, generic = search.split_terms(["gaudi", "architecture", "zzzz"], texts)
+    assert anchors == ["gaudi"]                 # in one record of eleven
+    assert generic == ["architecture"]          # in three of eleven: more than a tenth
+    # "zzzz" is in no record: neither an anchor nor generic
+
+
+def test_rank_with_must_ignores_records_that_only_share_a_generic_word():
+    docs = [(Rec("gaudi", name="Works of Antoni Gaudí"), "Works of Antoni Gaudí architecture"),
+            (Rec("mudejar", seq=1, name="Mudejar Architecture of Aragon"), "Mudejar Architecture of Aragon architecture")]
+    assert [r.id for r, _ in search.rank(["gaudi", "architecture"], docs)] == ["gaudi", "mudejar"]
+    assert [r.id for r, _ in search.rank(["gaudi", "architecture"], docs, must=["gaudi"])] == ["gaudi"]
+
+
+def test_the_meaning_query_drops_generic_words_but_never_everything():
+    assert search.without_generic("Gaudí architecture", ["architecture"]) == "Gaudí"
+    assert search.without_generic("architecture", ["architecture"]) == "architecture"
+    assert search.without_generic("cathédrales gothiques", []) == "cathédrales gothiques"
+
+
+def test_articles_of_other_languages_are_not_search_words():
+    assert search.tokens("Le Corbusier et la Renaissance") == ["corbusier", "renaissance"]
+
+
+async def test_one_match_starts_the_journey_and_related_places_complete_it(client, seeded):
+    r = await client.post("/api/v1/journeys", json={"q": "Gaudí architecture"})
+    assert r.status_code == 200, r.text
+    stops = r.json()["stops"]
+    assert stops[0]["record"]["n"] == "Works of Antoni Gaudí" and stops[0]["via"] == "match"
+    assert journeys.MIN_STOPS <= len(stops) <= journeys.MAX_STOPS
+    assert all(s["via"] == "related" for s in stops[1:])                       # nothing else is about Gaudí
+
+    related = (await client.get(f"/api/v1/records/{stops[0]['record']['id']}/related")).json()
+    assert {s["record"]["id"] for s in stops[1:]} <= {x["id"] for x in related}     # and each comes from its links
+    years = [s["record"]["sy"] for s in stops[1:]]
+    assert years == sorted(years)
+
+
+async def test_a_journey_with_enough_matches_has_no_related_stops(client, seeded):
+    stops = (await client.post("/api/v1/journeys", json={"q": "Gothic cathedrals"})).json()["stops"]
+    assert stops and all(s["via"] == "match" for s in stops)

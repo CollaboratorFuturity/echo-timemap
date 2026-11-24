@@ -9,6 +9,7 @@ import type { LinkFacts, Rec } from "./records";
 
 export interface JourneyStop {
   record: Rec;
+  via?: "match" | "related"; // "related": added because it is related to a matching stop, when fewer than 3 places match
   images: RecordImage[];
   next?: LinkFacts; // facts linking this stop to the following one; absent on the last stop
 }
@@ -34,6 +35,9 @@ export interface ActiveJourney {
   stops: JourneyStop[];
   index: number;
 }
+
+/** How many stops are about what was asked; the rest were added as related places. */
+export const matchedStops = (stops: JourneyStop[]) => stops.filter(s => s.via !== "related").length;
 
 export const fetchThemes = () => apiGet<string[]>("/journeys/themes");
 

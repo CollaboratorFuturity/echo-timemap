@@ -89,6 +89,7 @@ class NextStopOut(BaseModel):
 
 class StopOut(BaseModel):
     record: RecordOut
+    via: str = Field("match", description='"match": the place is about what was asked. "related": it was added because it is related to a matching stop, when fewer than 3 places match')
     images: list[ImageOut]
     related: list[RelatedOut] = Field(description="Related places that are not stops of this journey")
     next: NextStopOut | None = Field(None, description="Facts leading to the following stop; absent on the last stop")
@@ -97,7 +98,7 @@ class StopOut(BaseModel):
 class JourneyOut(BaseModel):
     query: str
     matches: int = Field(description="How many records matched before the stops were chosen")
-    stops: list[StopOut] = Field(description="Stops in order of start year; empty when fewer than 3 records qualify")
+    stops: list[StopOut] = Field(description="Matching stops in order of start year, then any related stops in order of start year; empty when there are fewer than 3 in all")
     themes: list[str] = Field(description="Preset themes to offer instead, when there are no stops")
 
 

@@ -35,6 +35,8 @@ TEXT_FIELDS = ("name", "description", "heritage_layer", "period_text", "city", "
 
 NAME_WEIGHT = 3.0  # a query word found in the name counts this many times a word found elsewhere
 PREFIX_MIN_LENGTH = 6  # "industr..." may match by prefix; short words must match whole
+# A query word found in more than this share of all records says little on its own ("architecture", "France").
+GENERIC_SHARE = 0.1
 
 # Cosine similarity below this is not "about the same thing". Measured 2026-11-23 with the multilingual MiniLM
 # model: real queries put their best records at 0.59 to 0.87, nonsense ("zzzz qqqq", "pizza recipe") at 0.45 or less.
@@ -43,9 +45,16 @@ SIMILAR_CANDIDATES = 30
 FUSION_K = 60  # reciprocal rank fusion constant; the usual value
 
 _WORD = re.compile(r"[a-z0-9]+")
+# Words that carry no topic: English ones, and the articles, conjunctions and prepositions of the other
+# languages visitors type in. Without the second group, "Le Corbusier" would also match every name with "Le".
 _STOPWORDS = frozenset(
     "a an and are about at be by for from i in interested is it its like love me my of on or places show "
-    "sites some that the things to want what with".split()
+    "sites some that the things to want what with "
+    "le la les de du des un une et en au aux "
+    "der die das den dem und ein eine im von zu "
+    "el los las del y una "
+    "il lo gli e di da con per nel della "
+    "het een van op o os as do dos em".split()
 )
 
 
@@ -67,8 +76,33 @@ def _matches(term: str, words: Iterable[str]) -> bool:
     return term in words
 
 
-def rank(terms: list[str], documents: list[tuple[Record, str]]) -> list[tuple[Record, float]]:
-    """Records matching any term, best first. Rare words and words in the name weigh more."""
+def split_terms(terms: list[str], texts: list[str]) -> tuple[list[str], list[str]]:
+    """Sort the query words by what they tell: (anchors, generic).
+
+    An anchor singles out records: it is found in at least one record and in no more than GENERIC_SHARE
+    of them. A generic word is in more than that. In "Gaudí architecture", "gaudi" is the anchor and
+    "architecture" is generic. Words found in no record (another language, a typo) are neither.
+
+    When a query has anchors, they decide what matches by keyword: a record that only shares a generic
+    word with the query is not about the same thing.
+    """
+    words = [set(tokens(text)) for text in texts]
+    limit = GENERIC_SHARE * len(words)
+    count = {term: sum(_matches(term, w) for w in words) for term in dict.fromkeys(terms)}
+    return [t for t, n in count.items() if 0 < n <= limit], [t for t, n in count.items() if n > limit]
+
+
+def without_generic(query: str, generic: list[str]) -> str:
+    """The query without its generic words, in the visitor's own spelling; the whole query when nothing else is left."""
+    kept = " ".join(word for word in query.split() if not any(token in generic for token in tokens(word)))
+    return kept if tokens(kept) else query.strip()
+
+
+def rank(terms: list[str], documents: list[tuple[Record, str]], must: list[str] | None = None) -> list[tuple[Record, float]]:
+    """Records matching any term, best first. Rare words and words in the name weigh more.
+
+    With `must`, a record has to match at least one of those terms to count at all.
+    """
     terms = list(dict.fromkeys(terms))
     indexed = [(record, set(tokens(record.name)), set(tokens(text))) for record, text in documents]
     frequency = Counter(term for term in terms for _, _, words in indexed if _matches(term, words))
@@ -76,6 +110,8 @@ def rank(terms: list[str], documents: list[tuple[Record, str]]) -> list[tuple[Re
 
     scored = []
     for record, name_words, words in indexed:
+        if must and not any(_matches(term, words) for term in must):
+            continue
         score = 0.0
         for term in terms:
             if _matches(term, words):

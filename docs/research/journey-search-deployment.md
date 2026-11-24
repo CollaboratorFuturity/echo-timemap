@@ -22,6 +22,8 @@
 
 ## How a journey is built
 
+**0. The words that single out records decide what matches** (`split_terms` in `search.py`). Each query word is counted across all records. A word found in at least one record and in no more than a tenth of them is an *anchor* ("gaudi", "cathedral"); a word in more than a tenth is *generic* ("architecture", "France"); a word in no record is neither. When the query has anchors, a record must contain one of them to match by keyword, and the generic words are left out of the text that is compared by meaning. So "Gaudí architecture" no longer matches every record about architecture. A query with no anchors (only generic words, or another language) is searched whole, as before.
+
 **1. Search ranks the candidates.** The request's filters (`sources`, `layers`, `country`) are applied first, so only allowed records can be ranked. Each remaining record is scored against the query words; the best 30 go forward.
 
 **2. Rules pick the stops**, going down the list from the best match:
@@ -33,7 +35,9 @@
 
 **3. Reorder by time.** The stops are sorted by start year, oldest first.
 
-Fewer than 3 stops is not a journey: the response has `stops: []` and the preset `themes`.
+**4. Too few matches are completed with related places** (`related_stops` in `journeys.py`). When 1 or 2 places match, the journey starts with them and goes on to places related to them in `record_links` (same theme, nearby, same era), strongest link first, under the same stop rules and filters, up to 7 stops. Every stop carries `via`: `match` or `related`. The interface says so: the introduction names the matching place and counts the related ones, and each related stop is labeled "related place" in the stop list and the details panel.
+
+Fewer than 3 stops even then is not a journey: the response has `stops: []` and the preset `themes`.
 
 ### Searchable text
 
@@ -85,6 +89,8 @@ They depend only on the `records` table: on first start, on startup when `search
 
 ## Known issues
 
+- **Why this was added (2026-11-25).** "Gaudí architecture" returned one Gaudí site and six places that only shared the word "architecture" (it is also a heritage layer, in 78 records). The merge of the two rankings looks at positions only, so the Gaudí record's much higher keyword score did not keep it first, and the journey always filled up to 7 stops.
+- **Articles and prepositions of French, German, Spanish, Italian, Dutch and Portuguese are stopwords**, so "Le Corbusier" does not match every name with "Le".
 - **Keyword matching is literal.** On its own it finds nothing for a query in another language; search by meaning now covers that (see `vector-search-deployment.md`). A word in the name still wins even when incidental: "gothic cathedrals in France" also returns Mont-Saint-Michel and the Santiago routes, whose names or text contain "France".
 - The `lang` field is accepted and ignored until then.
 - Museums have no photos, so a museums-only journey shows none.

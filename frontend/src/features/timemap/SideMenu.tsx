@@ -39,7 +39,7 @@ export default function SideMenu({ open, journey, onDetour, onGoToStop, search, 
                   <span>
                     <span className="sr">{`Stop ${i + 1}: `}</span>
                     {s.record.n}
-                    <small>{s.record.sy != null ? `${fy(s.record.sy)} · ` : ""}{s.record.c}</small>
+                    <small>{s.record.sy != null ? `${fy(s.record.sy)} · ` : ""}{s.record.c}{s.via === "related" ? " · related place" : ""}</small>
                   </span>
                 </button>
               </li>

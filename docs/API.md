@@ -196,8 +196,8 @@ curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application
 | Response field | Meaning |
 |----------------|---------|
 | `matches` | Records that matched before stops were chosen |
-| `stops` | Ordered by start year. `record` as in `/records/{id}`; `images` as in `/records/{id}/images`; `related` as in `/records/{id}/related`, limited to 2 places that are not stops; `next` holds the distance, year gap and what is shared with the following stop, and is absent on the last stop |
-| `themes` | Empty when there are stops. When fewer than 3 records qualify, `stops` is empty and this lists the preset themes to offer instead |
+| `stops` | Stops that match what was asked, in order of start year. When fewer than 3 places match, places related to them follow, also in order of start year. `via` is `match` or `related` and says which a stop is; the interface must show the difference. `record` as in `/records/{id}`; `images` as in `/records/{id}/images`; `related` as in `/records/{id}/related`, limited to 2 places that are not stops; `next` holds the distance, year gap and what is shared with the following stop, and is absent on the last stop |
+| `themes` | Empty when there are stops. When there are fewer than 3 stops even with related places, `stops` is empty and this lists the preset themes to offer instead |
 
 Stop rules: a start year is required; at most two stops per country unless `country` is set; up to 7 stops. Search is by keyword for now (see [journey-search-deployment.md](research/journey-search-deployment.md)).
 

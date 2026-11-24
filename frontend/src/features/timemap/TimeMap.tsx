@@ -13,7 +13,7 @@ import DetailsPanel from "./DetailsPanel";
 import Header from "./Header";
 import HelpDialog from "./HelpDialog";
 import JourneyStart from "./JourneyStart";
-import type { ActiveJourney, JourneyResult } from "./journeys";
+import { matchedStops, type ActiveJourney, type JourneyResult } from "./journeys";
 import MapStage, { type StopLabel } from "./MapStage";
 import { fy, isNatural, LAYERS, YEAR_MAX, YEAR_MIN, type Rec } from "./records";
 import SideMenu from "./SideMenu";
@@ -38,7 +38,9 @@ function store(storage: () => Storage, key: string, value: string): void {
 const local = () => localStorage, session = () => sessionStorage;
 
 const TIPS = (journey: ActiveJourney): TutorialTip[] => [
-  { target: "tm-map", side: "center", title: "Your journey is on the map", text: `We found ${journey.matches} places for “${journey.query}” and picked ${journey.stops.length}. The numbered path is the order you will visit them, oldest first. The map still moves as always: click any pin, drag to move, scroll to zoom.` },
+  { target: "tm-map", side: "center", title: "Your journey is on the map", text: matchedStops(journey.stops) < journey.stops.length
+      ? `Only ${matchedStops(journey.stops)} of these places matches “${journey.query}” directly; the others are related to it. The numbered path is the order you will visit them. The map still moves as always: click any pin, drag to move, scroll to zoom.`
+      : `We found ${journey.matches} places for “${journey.query}” and picked ${journey.stops.length}. The numbered path is the order you will visit them, oldest first. The map still moves as always: click any pin, drag to move, scroll to zoom.` },
   { target: "tm-time", side: "top", title: "Time travels with you", text: "The time bar slides to the year each place began. The small markers are your stops. Drag it whenever you like to see what existed when." },
   { target: "tm-side", side: "right", title: "Your stops and the usual filters", text: "Your stops are listed at the top of the side menu. Search and filters still work if you want to wander off the path." },
   { target: "tm-details", side: "left", title: "A story at every stop", text: "Photos, a short story, a few facts and the reason the next stop follows. Use Next, or let it play by itself." },

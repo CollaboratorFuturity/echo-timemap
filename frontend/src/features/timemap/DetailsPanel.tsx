@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { SourceDef } from "./data";
 import Gallery from "./Gallery";
 import { External } from "./Icons";
-import type { ActiveJourney } from "./journeys";
+import { matchedStops, type ActiveJourney } from "./journeys";
 import { useRecordExtras } from "./recordExtras";
 import { fy, layerTint, nextStopSentence, relatedSentence, siteFacts, type Rec } from "./records";
 
@@ -57,16 +57,25 @@ export default function DetailsPanel({ record, source, journey, museums, known, 
   if (journey && !record) {
     const first = journey.stops[0].record, final = journey.stops[last].record;
     const countries = new Set(journey.stops.map(s => s.record.c)).size;
+    const matched = matchedStops(journey.stops), added = journey.stops.length - matched;
     return (
       <aside className="panel" id="tm-details" tabIndex={-1} aria-label={`Journey: ${journey.query}`}>
         <div className="gallery"><div className="ph" style={{ background: "var(--hi)", color: "var(--ink)" }}>{journey.query}</div></div>
         <div className="text">
           <div className="kicker">Your journey</div>
           <h2>{journey.query}</h2>
-          <p className="story">
-            {`${journey.matches} places match. We picked ${journey.stops.length} stops across ${countries} ${countries === 1 ? "country" : "countries"}`}
-            {first.sy != null && final.sy != null ? `, from ${fy(first.sy)} to ${fy(final.sy)}.` : "."}
-          </p>
+          {added > 0 ? (
+            // Too few places are about what was asked: say so, and say what the other stops are.
+            <p className="story">
+              {`Only ${matched} ${matched === 1 ? "place matches" : "places match"} “${journey.query}”: ${journey.stops.slice(0, matched).map(s => s.record.n).join(" and ")}. `}
+              {`The journey starts there and goes on to ${added} related ${added === 1 ? "place" : "places"}: same theme, nearby, or from the same time.`}
+            </p>
+          ) : (
+            <p className="story">
+              {`${journey.matches} places match. We picked ${journey.stops.length} stops across ${countries} ${countries === 1 ? "country" : "countries"}`}
+              {first.sy != null && final.sy != null ? `, from ${fy(first.sy)} to ${fy(final.sy)}.` : "."}
+            </p>
+          )}
         </div>
         <div className="ctl">
           <span className="dots" />
@@ -86,7 +95,7 @@ export default function DetailsPanel({ record, source, journey, museums, known, 
   const stopIds = new Set(journey?.stops.map(s => s.record.id));
   // A note never points at a stop of the journey, or at the same site listed again under another country.
   const notes = extras.related.filter(f => known(f.id) && !stopIds.has(f.id) && f.n !== record.n).slice(0, MAX_NOTES);
-  const kicker = atStop && journey ? `Stop ${index + 1} of ${journey.stops.length} · ${journey.query}` : journey ? "Detour from your journey" : isPoint ? source.label : "Selected site";
+  const kicker = atStop && journey ? `Stop ${index + 1} of ${journey.stops.length} · ${stop?.via === "related" ? "related place" : journey.query}` : journey ? "Detour from your journey" : isPoint ? source.label : "Selected site";
 
   return (
     <aside className="panel" id="tm-details" tabIndex={-1} aria-label={`Details: ${record.n}`}>

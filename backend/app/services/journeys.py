@@ -1,5 +1,7 @@
 """Guided journeys: from what a visitor is interested in to an ordered list of stops.
 
+    0. The query words that single out records (search.split_terms) decide what matches by keyword.
+       A generic word ("architecture", "France") does not make a match on its own next to a specific one.
     1. Search ranks the candidates (app/services/search.py), by keyword and, when an
        embedder is available, by meaning; the two rankings are merged. The side-menu
        filters are applied first, so only allowed records can be ranked. The best 30
@@ -23,11 +25,11 @@ from app.models.timemap import Record, RecordImage, RecordLink, SearchDocument
 from app.services.embeddings import Embedder
 from app.services.images import image_to_api, is_downloaded
 from app.services.links import describe, link_to_api
-from app.services.search import fuse, rank, similar, tokens
+from app.services.search import fuse, rank, similar, split_terms, tokens, without_generic
 
 CANDIDATES = 30
 MAX_STOPS = 7
-MIN_STOPS = 3  # fewer matches than this is not a journey; the visitor gets the themes instead
+MIN_STOPS = 3  # fewer stops than this is not a journey; the visitor gets the themes instead
 MAX_PER_COUNTRY = 2
 DETOURS_PER_STOP = 2
 
@@ -47,10 +49,12 @@ def search_terms(query: str) -> list[str]:
     return tokens(THEMES.get(query.strip(), query))
 
 
-def meaning_query(query: str) -> str:
-    """Text to embed: the query itself, or a theme's name with its stored words."""
+def meaning_query(query: str, generic: list[str] | None = None) -> str:
+    """Text to embed: a theme's name with its stored words, or the query without its generic words
+    (see search.split_terms), so that "architecture" next to "Gaudí" does not pull in every record
+    about architecture."""
     name = query.strip()
-    return f"{name}: {THEMES[name]}" if name in THEMES else name
+    return f"{name}: {THEMES[name]}" if name in THEMES else without_generic(name, generic or [])
 
 
 def pick_stops(ranked: list[tuple[Record, float]], spread: bool = True) -> list[Record]:
@@ -72,6 +76,35 @@ def pick_stops(ranked: list[tuple[Record, float]], spread: bool = True) -> list[
         if len(stops) == MAX_STOPS:
             break
     return sorted(stops, key=lambda r: (r.start_year, r.seq))
+
+
+async def related_stops(session: AsyncSession, matched: list[Record], allowed: dict[str, Record], spread: bool) -> list[Record]:
+    """Places related to the matched stops (record_links), to complete a journey that has too few matches.
+
+    They obey the stop rules (dated, a name once, at most two per country unless one country was chosen)
+    and the side-menu filters, are taken strongest link first, and are returned in order of start year.
+    """
+    names = {record.name for record in matched}
+    per_country: dict[str, int] = {}
+    for record in matched:
+        per_country[record.country] = per_country.get(record.country, 0) + 1
+    found: list[Record] = []
+    links = await session.scalars(
+        select(RecordLink.b_id).where(RecordLink.a_id.in_([r.id for r in matched]))
+        .order_by(RecordLink.score.desc(), RecordLink.distance_km)
+    )
+    for other_id in links.all():
+        if len(matched) + len(found) >= MAX_STOPS:
+            break
+        record = allowed.get(other_id)
+        if record is None or record.start_year is None or record.name in names:
+            continue
+        if spread and per_country.get(record.country, 0) >= MAX_PER_COUNTRY:
+            continue
+        per_country[record.country] = per_country.get(record.country, 0) + 1
+        names.add(record.name)
+        found.append(record)
+    return sorted(found, key=lambda r: (r.start_year, r.seq))
 
 
 def _next_stop(current: Record, following: Record) -> dict:
@@ -101,15 +134,26 @@ async def build_journey(
         stmt = stmt.where(Record.country == country)
     rows = (await session.execute(stmt)).all()
 
-    ranked = rank(search_terms(query), [(record, text) for record, text, _vector, _model in rows])
+    # Which query words single out records is judged against every record, not only those the filters allow.
+    terms = search_terms(query)
+    anchors, generic = split_terms(terms, list((await session.scalars(select(SearchDocument.text))).all()))
+    ranked = rank(terms, [(record, text) for record, text, _vector, _model in rows], must=anchors or None)
     if embedder is not None:
         embedded = [(record, vector) for record, _text, vector, model in rows if vector and model == embedder.model_name]
         if embedded:
-            query_vector = (await asyncio.to_thread(embedder.embed, [meaning_query(query)]))[0]
+            query_vector = (await asyncio.to_thread(embedder.embed, [meaning_query(query, generic)]))[0]
             ranked = fuse(ranked, similar(query_vector, embedded))
-    stops = pick_stops(ranked, spread=country is None)
+
+    spread = country is None
+    matched = pick_stops(ranked, spread=spread)
+    stops = list(matched)
+    if 0 < len(matched) < MIN_STOPS:
+        # Too few places are about what was asked: the journey starts with them and goes on to places
+        # related to them. Each stop says which it is, so the interface never presents one as the other.
+        stops += await related_stops(session, matched, {record.id: record for record, *_rest in rows}, spread)
     if len(stops) < MIN_STOPS:
         return {"query": query, "matches": len(ranked), "stops": [], "themes": list(THEMES)}
+    matched_ids = {record.id for record in matched}
 
     ids = [s.id for s in stops]
     images: dict[str, list[dict]] = {i: [] for i in ids}
@@ -133,7 +177,8 @@ async def build_journey(
         "matches": len(ranked),
         "themes": [],
         "stops": [
-            {"record": record_to_api(stop), "images": images[stop.id], "related": related[stop.id],
+            {"record": record_to_api(stop), "via": "match" if stop.id in matched_ids else "related",
+             "images": images[stop.id], "related": related[stop.id],
              "next": _next_stop(stop, stops[n + 1]) if n + 1 < len(stops) else None}
             for n, stop in enumerate(stops)
         ],
