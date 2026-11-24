@@ -98,9 +98,10 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 - [x] Query trial (26 requests in 8 languages) and memory measured in the backend container: about 0.7 GB with the model loaded (results in the deployment document)
 
 ### Frontend
-- [ ] Decide the camera (flat top-down map against the 45° rig of 2026-11-18) and how origin age is shown without column height
-- [ ] Welcome card: "What would you like to discover?", free-text field, preset themes, skip to free exploration
-- [ ] Journey mode: numbered path on the map, stop list in the side menu, stop markers on the timeline, details panel with gallery, description, facts, notes, "next stop", Previous / Play / Next, detours and a way back
+- [x] Camera decision (2026-11-24): journeys are built on the current map (45° rig, column height = age); the flat top-down map of the mock-up is not adopted
+- [x] Welcome card (`JourneyStart.tsx`): "What would you like to discover?", free-text field, preset themes, skip to free exploration; opens once per browser session and from "Start a journey" in the header
+- [x] Journey mode: numbered path on the map (`journeyPath.js`), other markers faded, timeline moved to each stop's start year; journey strip in the details panel (`JourneyBar.tsx`) with stop list, "next stop" facts, Previous / Play / Next, detours and a way back
+- [ ] Journey mode, remaining: stop markers on the timeline; stop list in the side menu (it is in the details panel)
 - [ ] Four-tip tutorial shown once (map, timeline, side menu, details panel)
 - [ ] Redesign: three-band header, retractable side menu with folding sections, custom country dropdown, All / None for layers, retractable timeline, light and dark themes
 - [ ] Montserrat and Roboto self-hosted through Fontsource; no third-party requests

@@ -1,4 +1,4 @@
-import type { PanelTheme } from "./PhotoGallery";
+import type { PanelTheme } from "./panelTheme";
 import { relatedSentence, type RelatedRecord } from "./recordExtras";
 
 const MAX_SHOWN = 4;

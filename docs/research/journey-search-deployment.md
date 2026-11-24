@@ -1,6 +1,6 @@
 # Journey Search (keyword) -- Deployment
 
-**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. This document covers the keyword half; search by meaning is in [vector-search-deployment.md](./vector-search-deployment.md). The journey interface is not built.
+**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. This document covers the keyword half; search by meaning is in [vector-search-deployment.md](./vector-search-deployment.md). The journey interface is built on the current map (`frontend/src/features/timemap/JourneyStart.tsx`, `JourneyBar.tsx`, `journeyPath.js`): it sends the side-menu filters with the query, and when fewer than 3 places match it shows the preset themes.
 **Design:** [guided-discovery-analysis.md](./guided-discovery-analysis.md) section 7.
 
 ## What it does

@@ -1,14 +1,6 @@
 import { useState } from "react";
+import type { PanelTheme } from "./panelTheme";
 import type { RecordImage } from "./recordExtras";
-
-// The map's theme tokens (THEMES in TimeMap.jsx); only these are used here.
-export interface PanelTheme {
-  barBg: string;
-  border: string;
-  muted: string;
-  body: string;
-  accent: string;
-}
 
 const PANEL_PHOTO_WIDTH = 312; // the details panel's width in CSS pixels
 

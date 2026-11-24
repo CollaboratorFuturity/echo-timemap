@@ -1,6 +1,9 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import * as THREE from "three";
 import { SOURCES, RECORDS, SITE_RECORDS, POINT_RECORDS, EU_MAP, INSETS } from "./data";
+import JourneyBar from "./JourneyBar";
+import JourneyStart from "./JourneyStart";
+import { buildJourneyPath, disposeJourneyPath } from "./journeyPath";
 import PhotoGallery from "./PhotoGallery";
 import RelatedPlaces from "./RelatedPlaces";
 import { useRecordExtras } from "./recordExtras";
@@ -117,6 +120,12 @@ function sceneXZ(s) { if (s.ov) { const k = insetFor(s.la, s.lo); if (k) return 
 const ERAS = [["Antiquity", -3000], ["Classical", -500], ["Medieval", 1000], ["Renaissance", 1500], ["Industrial", 1850], ["Now", 2025]];
 const AXIS_TICKS = [-5000, -3000, -1000, 0, 1000, 2025].map(y => [y <= -5000 ? "5000+ BCE" : fy(y), (1 - ageH(y) / MAXH) * 86]);
 
+// The welcome card opens on arrival, once per browser session.
+const WELCOME_KEY = "tm-journey-welcome";
+function initWelcome() {
+  try { return sessionStorage.getItem(WELCOME_KEY) !== "seen"; } catch (e) { return true; }
+}
+
 function initTheme() {
   try { const s = localStorage.getItem("tm-theme"); if (s === "light" || s === "dark") return s; } catch (e) { }
   return (typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
@@ -147,6 +156,9 @@ export default function TimeMap() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
   const [theme, setTheme] = useState(initTheme);
+  const [journey, setJourney] = useState(null);   // the journey being followed: { query, stops, index }
+  const [startOpen, setStartOpen] = useState(initWelcome);
+  const journeyRef = useRef(null), journeyIds = useRef(null), pathRef = useRef(null);
   const seekRef = useRef(null), seekDrag = useRef(false);
   const helpRef = useRef(null), helpBtnRef = useRef(null);
   const themeRef = useRef(theme);
@@ -282,20 +294,22 @@ export default function TimeMap() {
         const act = natural || (dated && s.sy <= cy), isSel = selRef.current && selRef.current.id === s.id;
         const playing = playRef.current;
         const dimO = playing ? 0.12 : (focus ? 0.42 : 0.6), dimStem = playing ? 0.04 : 0.14, dimSc = playing ? 0.85 : 1.0;
-        const tgt = isSel ? 1 : (!dated && !natural ? 0.55 : act ? 0.95 : dimO);
+        const off = !isSel && journeyIds.current && !journeyIds.current.has(s.id);   // not part of the journey being followed
+        const tgt = off ? 0.07 : isSel ? 1 : (!dated && !natural ? 0.55 : act ? 0.95 : dimO);
         p.sphere.material.opacity += (tgt - p.sphere.material.opacity) * 0.18;
         p.sphere.material.emissiveIntensity += ((isSel ? 1.1 : act ? 0.7 : 0.14) - p.sphere.material.emissiveIntensity) * 0.18;
-        p.stem.material.opacity += ((isSel ? 0.7 : act ? 0.45 : dimStem) - p.stem.material.opacity) * 0.18;
+        p.stem.material.opacity += ((off ? 0.02 : isSel ? 0.7 : act ? 0.45 : dimStem) - p.stem.material.opacity) * 0.18;
         const sc2 = isSel ? 2.0 : act ? 1.45 : dimSc; p.sphere.scale.x += (sc2 - p.sphere.scale.x) * 0.18; p.sphere.scale.y = p.sphere.scale.x; p.sphere.scale.z = p.sphere.scale.x;
       });
       ptPins.current.forEach(p => {
         const s = p.rec, dated = s.sy != null, act = dated && s.sy <= cy, isSel = selRef.current && selRef.current.id === s.id;
         const playing = playRef.current;
         const dimO = playing ? 0.12 : (focus ? 0.4 : 0.6), dimStem = playing ? 0.04 : 0.12;
-        const tgt = isSel ? 1 : (!dated ? 0.5 : act ? 0.95 : dimO);
+        const off = !isSel && journeyIds.current && !journeyIds.current.has(s.id);
+        const tgt = off ? 0.07 : isSel ? 1 : (!dated ? 0.5 : act ? 0.95 : dimO);
         p.mesh.material.opacity += (tgt - p.mesh.material.opacity) * 0.18;
         p.mesh.material.emissiveIntensity += ((isSel ? 1.0 : act ? 0.6 : 0.2) - p.mesh.material.emissiveIntensity) * 0.18;
-        if (p.stem) p.stem.material.opacity += ((isSel ? 0.6 : act ? 0.4 : dimStem) - p.stem.material.opacity) * 0.18;
+        if (p.stem) p.stem.material.opacity += ((off ? 0.02 : isSel ? 0.6 : act ? 0.4 : dimStem) - p.stem.material.opacity) * 0.18;
         const sc2 = isSel ? 1.8 : act ? 1.3 : 1.0; p.mesh.scale.x += (sc2 - p.mesh.scale.x) * 0.18; p.mesh.scale.y = p.mesh.scale.x; p.mesh.scale.z = p.mesh.scale.x;
         if (!reduceRef.current) p.mesh.rotation.y += 0.01;
       });
@@ -404,6 +418,47 @@ export default function TimeMap() {
       ptPins.current.push({ group, mesh: m, stem, rec: s });
     });
   }, [flPts]);
+
+  /* ---- journeys ----
+     A journey is a list of stops in order of start year (see journeys.ts). Showing a stop opens its
+     details, which flies the camera there, and moves the timeline to the stop's start year. Opening
+     any other record that is not a stop is a detour: the journey stays, and its strip offers the way
+     back. Closing the details panel ends the journey. */
+  const journeyFilters = useMemo(() => ({
+    sources: [...srcOn], layers: ly.size === Object.keys(LC).length ? null : [...ly], country: co === "All" ? null : co,
+  }), [srcOn, ly, co]);
+  const closeStart = useCallback(() => {
+    setStartOpen(false);
+    try { sessionStorage.setItem(WELCOME_KEY, "seen"); } catch (e) { }
+  }, []);
+  const showStop = useCallback((j, i) => {
+    if (i < 0 || i >= j.stops.length) return;
+    const id = j.stops[i].record.id, rec = RECORDS.find(r => r.id === id) || j.stops[i].record;
+    setJourney({ ...j, index: i }); setSel(rec);
+    if (rec.sy != null) { const y = Math.max(-3000, Math.min(2025, rec.sy)); setPlaying(false); setYear(y); yearRef.current = y; }
+  }, []);
+  const startJourney = useCallback(result => { closeStart(); showStop({ query: result.query, stops: result.stops, index: 0 }, 0); }, [closeStart, showStop]);
+  const goToStop = useCallback(i => { if (journeyRef.current) showStop(journeyRef.current, i); }, [showStop]);
+  const endJourney = useCallback(() => setJourney(null), []);
+  useEffect(() => {
+    journeyRef.current = journey;
+    journeyIds.current = journey ? new Set(journey.stops.map(s => s.record.id)) : null;
+  }, [journey]);
+  // Closing the details ends the journey; opening one of its stops (from the map, a note or the table) moves the journey there.
+  useEffect(() => {
+    if (!sel) { setJourney(null); return; }
+    const j = journeyRef.current, i = j ? j.stops.findIndex(s => s.record.id === sel.id) : -1;
+    if (i >= 0 && i !== j.index) showStop(j, i);
+  }, [sel, showStop]);
+  // The path on the map: redrawn when the journey, the current stop or the theme changes.
+  useEffect(() => {
+    const scene = sceneRef.current; if (!scene) return;
+    if (pathRef.current) { scene.remove(pathRef.current); disposeJourneyPath(pathRef.current); pathRef.current = null; }
+    if (!journey) return;
+    const points = journey.stops.map(({ record: r }) => { const [x, z] = sceneXZ(r); return { x, z, top: r.sy != null ? topY(r.sy) : UNDATED_Y }; });
+    pathRef.current = buildJourneyPath(points, journey.index, { line: THEMES[theme].accent, badge: THEMES[theme].bg }, SURF);
+    scene.add(pathRef.current);
+  }, [journey, theme]);
 
   /* ---- pointer controls ----
      Left-drag pans (grab the ground). Right-drag rotates; Alt+drag or Ctrl+drag does the same,
@@ -567,6 +622,7 @@ export default function TimeMap() {
           {flPts.length > 0 && <span><b style={{ color: isPtColor(T, theme) }}>{flPts.length}</b> institutions</span>}
           <span><b style={{ color: T.accent }}>{activeCount}</b> present in {fy(year)}</span>
           <span className="tm-hint" style={{ color: T.muted }}>drag pan {String.fromCharCode(183)} right-drag rotate {String.fromCharCode(183)} scroll zoom</span>
+          <button onClick={() => setStartOpen(true)} aria-haspopup="dialog" style={{ ...S.btn, minHeight: 28, padding: "5px 12px", borderRadius: 14, color: T.accent, borderColor: T.accentDim }}>Start a journey</button>
           <button onClick={() => setTheme(t => t === "dark" ? "light" : "dark")} aria-pressed={theme === "light"} style={{ ...S.btn, minHeight: 28, padding: "5px 11px", borderRadius: 14, display: "flex", alignItems: "center", gap: 6 }} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
             <span aria-hidden="true">{theme === "dark" ? "☀️" : "\u{1F319}"}</span>{theme === "dark" ? "Light" : "Dark"}
           </button>
@@ -682,6 +738,7 @@ export default function TimeMap() {
                     <div style={{ fontSize: rem(11), color: TLC[hov.ht], marginTop: 3 }}>{LI[hov.ht]} {hov.ht}</div></>}
               </div>
             )}
+            {startOpen && <JourneyStart filters={journeyFilters} onStart={startJourney} onClose={closeStart} T={T} />}
             {helpOpen && (
               <div ref={helpRef} role="dialog" aria-modal="true" aria-label="How to read this map" tabIndex={-1}
                 onKeyDown={e => { if (e.key === "Escape") setHelpOpen(false); }}
@@ -741,6 +798,7 @@ export default function TimeMap() {
 
         {sel && (
           <div role="region" aria-label={`Details: ${sel.n}`} className="tm-details">
+            {journey && <JourneyBar journey={journey} onDetour={sel.id !== journey.stops[journey.index].record.id} onGo={goToStop} onEnd={endJourney} T={T} />}
             <div style={{ padding: "18px 20px 14px", borderBottom: "1px solid " + T.border }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <div aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 10, background: selAccent + "1c", display: "flex", alignItems: "center", justifyContent: "center", fontSize: rem(20) }}>{isPt ? "\u{1F3DB}️" : (LI[sel.ht] || "\u{1F4CD}")}</div>

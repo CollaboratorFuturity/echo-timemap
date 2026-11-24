@@ -57,6 +57,11 @@ echo-timemap/
 │   │   │   ├── TimeMapPage.tsx  # Loads data + map chunk in parallel; loading and error screens
 │   │   │   ├── data.ts          # Fetches sources/records/basemap; exposes them as live module bindings
 │   │   │   ├── TimeMap.jsx      # The prototype component, reading its data from ./data
+│   │   │   ├── journeys.ts      # Journey API calls and types
+│   │   │   ├── JourneyStart.tsx # Welcome card: "What would you like to discover?", themes
+│   │   │   ├── JourneyBar.tsx   # Journey strip in the details panel: stops, next stop, Previous / Play / Next
+│   │   │   ├── journeyPath.js   # The journey drawn in the 3D scene: line and numbered badges
+│   │   │   ├── panelTheme.ts    # Theme tokens the panel components read
 │   │   │   ├── recordExtras.ts  # Photos and related places of the open record (loaded on demand); sentence template
 │   │   │   ├── PhotoGallery.tsx # Photos in the details panel, with author and license
 │   │   │   ├── RelatedPlaces.tsx # "Did you know?" notes in the details panel
@@ -125,7 +130,7 @@ See [docs/PROGRESS.md](docs/PROGRESS.md) for the full implementation checklist.
 - 🚧 **Phase 1 in progress** -- Live at https://5dtimemap.echoimmersive.eu with self-hosted fonts; security headers and the WCAG 2.2 AA re-audit are pending
 - ✅ **Phase 2 complete** -- Data in PostgreSQL, public read API, map loads from the API, museum coordinates corrected
 - 🚧 **Phase 4 in progress** -- Backend built, not yet on medusa: record photos (381 of 402 sites, 1,155 photos) and related links (1,589 links for 400 of 509 records). The detail view shows them as a photo gallery and "Did you know?" notes
-- 🚧 **Phase 5 in progress** -- Journey search backend built (keyword plus multilingual search by meaning), not yet on medusa. Interface redesign pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
+- 🚧 **Phase 5 in progress** -- Journey search backend and the journey interface on the current map are built (welcome card, numbered path, journey strip in the details panel), not yet on medusa. Visual redesign pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
 
 <!--
   Keep this section as a quick snapshot. The full details live in PROGRESS.md.
