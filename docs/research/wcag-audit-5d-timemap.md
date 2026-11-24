@@ -7,6 +7,20 @@
 
 ---
 
+## Addendum 2026-11-24 (later the same day): flat map and rebuilt page
+
+The page was rebuilt after the re-check below: flat map, class-based styles, new details panel. The same measurements were run again on the rebuilt page (light and dark; welcome card, journey stop, timeline and country list open).
+
+- **Contrast, field borders, accessible names, landmarks:** no failures. Layer names are now written in the text color with a colored swatch beside them, so the earlier tint-on-tint failures cannot recur.
+- **Target size:** the external links in the details panel were 17 px high; now 24 px. Nothing else under 24 px.
+- **2.2.2 Pause, Stop, Hide:** the photo gallery now advances by itself every 4.6 s. It has a pause button, and does not advance under `prefers-reduced-motion`.
+- **2.5.2 Pointer Cancellation:** a marker is still selected on release; a drag that starts on a marker moves the map.
+- **2.5.7 Dragging Movements:** still **not met**. Moving the map needs a drag or the arrow keys; zoom needs the wheel or the plus and minus keys. Rotation no longer exists.
+- **1.4.1 Use of Color:** a place that has not begun at the chosen year is smaller as well as faded; an unstandardized period is a ring; sources differ by shape.
+- **Not re-tested on the rebuilt page:** reflow at 320 px beyond a visual check, and everything listed as not done below (screen reader, physical keyboard).
+
+The table below describes the page as it was before the rebuild; the fixes it lists were carried over.
+
 ## Addendum 2026-11-24: redesigned interface and guided journeys
 
 Re-check of the page after the redesign (Immersive ECHO fonts and colors, three-band header, folding side menu, country dropdown, folded timeline) and the new parts (welcome card, journey strip, stop list, photo gallery, "Did you know?" notes, tutorial).

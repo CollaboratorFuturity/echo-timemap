@@ -2,7 +2,7 @@
 
 Use this to replicate the project's visual language across all UI work.
 
-The visual language is defined by the `THEMES` object (`dark`, `light`) at the top of `frontend/src/features/timemap/TimeMap.jsx`. Styling is inline React `style` props plus one scoped `<style>` block in the component; there is no UI framework. Theme choice persists in `localStorage` key `tm-theme`.
+The visual language is defined in `frontend/src/features/timemap/timemap.css`: every rule is scoped under the `.tm` root, and colors are CSS variables set for the light theme and overridden under `.tm[data-theme="dark"]`. Components use class names from that file, not inline styles. There is no UI framework. The map's own colors (land, coast, path) are in `SKIN` in `flatMap.js`, and heritage-layer colors in `LAYERS` in `records.ts`. Theme choice persists in `localStorage` key `tm-theme`; light is the default.
 
 ---
 
@@ -37,25 +37,26 @@ The visual language is defined by the `THEMES` object (`dark`, `light`) at the t
   - Grays (page bg, card borders, muted text, headings)
 -->
 
-### Theme tokens (current, from `THEMES`)
+### Theme variables (`timemap.css`)
 
-Immersive ECHO palette since 2026-11-24. Brand colors: charcoal `#202124`, cream `#F7F3E0`, lilac `#DA80FF`, purple `#8843A3`. Light is the default theme; the visitor's choice is stored under `tm-theme`.
+Immersive ECHO palette. Brand colors: charcoal `#202124`, cream `#F7F3E0`, lilac `#DA80FF`, purple `#8843A3`.
 
-| Token | Light | Dark | Use |
-|-------|-------|------|-----|
-| bg | `#FBF9F2` | `#1E1F22` | Page background |
-| header, footer, panel, panelSolid | `#FFFFFF` | `#26272B` | Surfaces |
-| popover, tooltip | `#FFFFFF` | `#2C2D32` | Dialogs, tooltips |
-| text | `#202124` | `#F7F3E0` | Primary text |
-| body | `#33353A` | `#DDD9C8` | Body text |
-| muted | `#5A5C63` | `#A9A69A` | Sub-labels (5.9:1 or more on every surface) |
-| accent | `#8843A3` | `#DA80FF` | Focus ring, links, active states, journey path |
-| accentBg | `#F7EFFC` | `#33263D` | Tinted band (journey strip) |
-| highlight | `#EAD7F7` | `#4B2F60` | Focus ring of side-menu fields |
-| chipBg, barBg | `#F6F7FA` | `#2C2D32` | Chips, photo placeholder |
-| danger | `#b01c28` | `#F2787F` | Errors |
+| Variable | Light | Dark | Use |
+|----------|-------|------|-----|
+| `--ivory` | `#FBF9F2` | `#1E1F22` | Page background, quiet surfaces |
+| `--paper` | `#FFFFFF` | `#26272B` | Surfaces: header, side menu, panel, cards |
+| `--ink` | `#202124` | `#F7F3E0` | Text, primary buttons, path |
+| `--body` | `#3A4352` | cream at 86% | Running text |
+| `--muted` | `#5C6676` | cream at 66% | Small labels |
+| `--brand` | `#8843A3` | `#DA80FF` | Label accent, chevrons, focus ring |
+| `--hi` | `#EAD7F7` | `#4B2F60` | Highlight: current stop, focus ring of fields |
+| `--band` | `#F6F7FA` | `#2C2D32` | Alternate band of the side menu, header data band |
+| `--tint` | `#F7EFFC` | `#33263D` | Journey section, "Did you know?" cards |
+| `--line`, `--line-2` | `#E7E2D9`, `#D5DAE2` | cream at 11%, 24% | Dividers (decorative) |
+| `--field` | `#8A8F98` | cream at 45% | Borders of inputs and controls (3:1 or more) |
+| `--sea-1`, `--sea-2`, `--sea-dot` | `#FCFAFE`, `#F7F4FB`, `#E9E1F2` | `#1B1C1F`, `#161719`, lilac at 14% | The dotted sea behind the map |
 
-3D scene (`THEMES.*.scene`): sea `#EFE9F7` / `#1B1C1F`, land `#FFFEFA` / `#35363D`, coast `#A796BD` / `#7D6C97`, sweep plane in the accent color.
+Map (`SKIN` in `flatMap.js`): land `#FFFEFA` / `#35363D`, land shadow `#E7DEF1` / `#0F1012`, coast `#A796BD` / `#7D6C97`.
 
 ### Grays
 | Usage                | Token        |
@@ -71,12 +72,12 @@ Immersive ECHO palette since 2026-11-24. Brand colors: charcoal `#202124`, cream
 
 ## Typography
 
-| Use | Font | Constant |
+| Use | Font | Variable |
 |-----|------|----------|
-| Titles, buttons, chips, small uppercase labels, side-menu rows, inputs | Montserrat 500 to 700 | `FONT_UI` |
-| Body text, paragraphs | Roboto 400, 500, 700 | `FONT_BODY` |
+| Titles, buttons, chips, small uppercase labels, side-menu rows, inputs | Montserrat 500 to 800 | `--title` |
+| Body text, paragraphs | Roboto 400, 500, 700 | `--sans` |
 
-Both constants are in `frontend/src/features/timemap/panelTheme.ts`. The fonts are the ones echoimmersive.eu uses, self-hosted via Fontsource; never load fonts from a third-party CDN.
+In CSS they are the variables `--title` and `--sans`. The fonts are the ones echoimmersive.eu uses, self-hosted via Fontsource; never load fonts from a third-party CDN.
 
 | Element              | Size    | Weight     | Color       |
 |----------------------|---------|------------|-------------|
@@ -206,22 +207,22 @@ Both constants are in `frontend/src/features/timemap/panelTheme.ts`. The fonts a
 -->
 
 - Target: WCAG 2.2 AA (public Creative Europe deliverable D5.6)
-- The 3D scene has a screen-reader and keyboard-reachable data table as its text alternative; every new data source must appear in it
-- Canvas pointer controls: left-drag pans, right-drag rotates (Alt-drag or Ctrl-drag for trackpads), wheel zooms. Elevation is locked at 45°. A click on a marker selects it on release; a drag that starts on a marker pans instead.
-- Canvas keys: arrows pan, Shift+Left/Right rotates, +/- zoom (only while the canvas has focus)
-- Wherever the controls are described (header hint, help dialog, canvas `aria-label`, this list) all four must say the same thing; change them together
+- The map has a screen-reader and keyboard-reachable data table as its text alternative (`SitesTable.tsx`); every new data source must appear in it
+- Map pointer controls: drag moves, wheel zooms. The map is flat and never turns. A click on a marker selects it on release; a drag that starts on a marker moves the map instead.
+- Map keys: arrows move, +/- zoom (only while the map has focus)
+- Wherever the controls are described (the map hint, the help dialog, the map's `aria-label`, the tutorial, this list) they must say the same thing; change them together
 - Not yet met: the pointer controls have no on-screen single-pointer equivalent (WCAG 2.5.7); see TODO and the audit addendum
 - Toggle state never relies on color alone (filled vs hollow markers, `aria-pressed`)
 - Loading and error screens (`TimeMapPage.tsx`) use `role="status"` and `role="alert"` and the same dark/light background as the map
 - Modal dialogs (welcome card, tutorial, help) keep Tab inside with `trapTab` from `focusTrap.ts`, close with Escape, and send focus somewhere sensible when they close
-- Text buttons are at least 24 px high; layer-colored text on light panels goes through `darkenForLight`
+- Buttons and links are at least 24 px high; a photo slideshow that advances by itself has a pause button and stays still under `prefers-reduced-motion`
 - Audit reference: [wcag-audit-5d-timemap.md](research/wcag-audit-5d-timemap.md)
 
 ---
 
 ## Planned redesign (Phase 5)
 
-Fonts, colors and the layout (header bands, folding side menu, country dropdown, folded timeline, tutorial) are built (2026-11-24); the flat map and flat markers are not, because journeys were built on the 45° map. Agreed in the mock-up of 2026-11-23; full description in [guided-discovery-analysis.md](research/guided-discovery-analysis.md) section 9. The sections above describe the live map.
+Built on 2026-11-24 as the live page, including the flat map and flat markers; the sections above describe it. What follows is the agreed specification, kept for reference. Agreed in the mock-up of 2026-11-23; full description in [guided-discovery-analysis.md](research/guided-discovery-analysis.md) section 9.
 
 **Typography** (the fonts echoimmersive.eu uses; self-host through Fontsource):
 
@@ -246,7 +247,7 @@ Fonts, colors and the layout (header bands, folding side menu, country dropdown,
 | Land shadow | `#E7DEF1` | `#0F1012` |
 | Borders and coast | `#A796BD` | `#7D6C97` |
 
-**Heritage-layer tints** (built: `LC_TINT` is the layer text color on dark panels, `LC` the marker colors derived from it; on light panels text uses the marker color darkened. Markers use the same hue with saturation +0.3 and lightness -0.17; military and other stay neutral gray; music text on dark is `#D48CB3` for contrast):
+**Heritage-layer tints** (`LAYERS` in `records.ts`: the tint colors the swatches, chips and facts; layer names are always written in the text color, never in the tint. Markers use the same hue with saturation +0.3 and lightness -0.17; military and other stay neutral gray):
 
 | Layer | Tint | Layer | Tint |
 |-------|------|-------|------|

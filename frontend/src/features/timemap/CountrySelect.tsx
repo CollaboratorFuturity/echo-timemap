@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { FONT_UI, type PanelTheme } from "./panelTheme";
+import { Chevron } from "./Icons";
 
 export interface CountryOption {
   value: string;
@@ -9,14 +9,9 @@ export interface CountryOption {
 
 /**
  * The country filter: a button that opens a list of countries with their record counts.
- * Keyboard: Enter, Space or Arrow Down opens; arrows, Home and End move; Enter chooses; Escape closes.
+ * Keyboard: Enter, Space or an arrow opens; arrows, Home, End or a typed letter move; Enter chooses; Escape closes.
  */
-export default function CountrySelect({ value, options, onChange, T }: {
-  value: string;
-  options: CountryOption[];
-  onChange: (value: string) => void;
-  T: PanelTheme;
-}) {
+export default function CountrySelect({ value, options, onChange }: { value: string; options: CountryOption[]; onChange: (value: string) => void }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -64,15 +59,16 @@ export default function CountrySelect({ value, options, onChange, T }: {
     else if (e.key === "Escape") close(true);
     else if (e.key === "Tab") { setOpen(false); return; }
     else if (e.key.length === 1) {
-      const next = options.findIndex(o => o.label.toLowerCase().startsWith(e.key.toLowerCase()));
-      if (next >= 0) setActive(next);
+      const next = options.findIndex((o, i) => i > 0 && o.label.toLowerCase().startsWith(e.key.toLowerCase()));
+      if (next > 0) setActive(next);
     } else return;
     e.preventDefault();
   };
 
   return (
-    <div ref={rootRef} style={{ position: "relative" }}>
+    <div className="ddwrap" ref={rootRef}>
       <button
+        className="inp dd"
         ref={buttonRef}
         type="button"
         aria-haspopup="listbox"
@@ -81,36 +77,18 @@ export default function CountrySelect({ value, options, onChange, T }: {
         aria-label={`Country: ${options[selected]?.label}`}
         onClick={() => (open ? close(false) : show())}
         onKeyDown={e => {
-          if (e.key === "ArrowDown") { e.preventDefault(); show(); }
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); show(); }
         }}
-        style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%", minHeight: 34, padding: "7px 10px", background: T.inputBg, border: "1px solid " + (open ? T.accent : T.inputBorder), borderRadius: 8, color: T.text, fontFamily: FONT_UI, fontSize: "0.75rem", fontWeight: 500, textAlign: "left", cursor: "pointer" }}
       >
         <span>{options[selected]?.label}</span>
-        <span aria-hidden="true" style={{ color: T.accent, transform: open ? "rotate(180deg)" : "none" }}>{"▾"}</span>
+        <Chevron className="" />
       </button>
       {open && (
-        <ul
-          ref={listRef}
-          id={listId}
-          role="listbox"
-          tabIndex={-1}
-          aria-label="Country"
-          aria-activedescendant={`${listId}-${active}`}
-          onKeyDown={onListKey}
-          style={{ position: "absolute", zIndex: 35, left: 0, right: 0, top: "calc(100% + 4px)", maxHeight: 260, overflowY: "auto", margin: 0, padding: 4, listStyle: "none", background: T.popover, border: "1px solid " + T.border3, borderRadius: 10, boxShadow: "0 10px 30px rgba(0,0,0,0.25)", outline: "none" }}
-        >
+        <ul className="ddpop" ref={listRef} id={listId} role="listbox" tabIndex={-1} aria-label="Country" aria-activedescendant={`${listId}-${active}`} onKeyDown={onListKey}>
           {options.map((o, i) => (
-            <li
-              key={o.value}
-              id={`${listId}-${i}`}
-              role="option"
-              aria-selected={i === selected}
-              onClick={() => choose(i)}
-              onPointerMove={() => setActive(i)}
-              style={{ display: "flex", justifyContent: "space-between", gap: 8, minHeight: 28, alignItems: "center", padding: "4px 8px", borderRadius: 6, fontFamily: FONT_UI, fontSize: "0.75rem", fontWeight: i === selected ? 700 : 500, color: i === selected ? T.accent : T.body, background: i === active ? T.accentBg : "transparent", cursor: "pointer" }}
-            >
+            <li key={o.value} id={`${listId}-${i}`} className={`ddi${i === active ? " act" : ""}`} role="option" aria-selected={i === selected} onClick={() => choose(i)} onPointerMove={() => setActive(i)}>
               <span>{o.label}</span>
-              <span style={{ fontSize: "0.6875rem", color: T.muted, fontWeight: 500 }}>{o.count}</span>
+              <em>{o.count}</em>
             </li>
           ))}
         </ul>

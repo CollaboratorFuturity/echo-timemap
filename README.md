@@ -56,22 +56,27 @@ echo-timemap/
 │   │   ├── features/timemap/
 │   │   │   ├── TimeMapPage.tsx  # Loads data + map chunk in parallel; loading and error screens
 │   │   │   ├── data.ts          # Fetches sources/records/basemap; exposes them as live module bindings
-│   │   │   ├── TimeMap.jsx      # The prototype component, reading its data from ./data
+│   │   │   ├── TimeMap.tsx      # The page: holds the state (filters, year, selection, journey) and composes the parts below
+│   │   │   ├── timemap.css      # All styles of the page, scoped under .tm; colors as CSS variables for light and dark
+│   │   │   ├── flatMap.js       # The map (Three.js): flat, top-down; markers, journey path, pointer and keyboard controls
+│   │   │   ├── flatMap.d.ts     # Types for flatMap.js
+│   │   │   ├── MapStage.tsx     # Mounts flatMap and keeps it in step with the page; stop label, hover label
+│   │   │   ├── records.ts       # Record type, heritage-layer colors, fact sentences
+│   │   │   ├── Header.tsx       # Brand, the collection in numbers, actions
+│   │   │   ├── SideMenu.tsx     # Journey stops, search and filters in folding sections
 │   │   │   ├── MenuSection.tsx  # A folding section of the side menu
 │   │   │   ├── CountrySelect.tsx # Country filter: dropdown with record counts
-│   │   │   ├── JourneyStops.tsx # The stops of the journey, listed in the side menu
-│   │   │   ├── Tutorial.tsx     # Four tips with a spotlight, shown with the first journey
-│   │   │   ├── focusTrap.ts     # Keeps Tab inside a modal dialog
-│   │   │   ├── journeys.ts      # Journey API calls and types
+│   │   │   ├── TimeBar.tsx      # Play, sweep year, eras, and the folding slider track
+│   │   │   ├── DetailsPanel.tsx # Journey introduction, stop, detour or a single place
+│   │   │   ├── Gallery.tsx      # Photos with crossfade, slow zoom, pause, author and license
 │   │   │   ├── JourneyStart.tsx # Welcome card: "What would you like to discover?", themes
-│   │   │   ├── JourneyBar.tsx   # Journey strip in the details panel: position, next stop, Previous / Play / Next
-│   │   │   ├── journeyPath.js   # The journey drawn in the 3D scene: line and numbered badges
-│   │   │   ├── panelTheme.ts    # Theme tokens the panel components read
-│   │   │   ├── recordExtras.ts  # Photos and related places of the open record (loaded on demand); sentence template
-│   │   │   ├── PhotoGallery.tsx # Photos in the details panel, with author and license
-│   │   │   ├── RelatedPlaces.tsx # "Did you know?" notes in the details panel
-│   │   │   ├── cameraRig.js     # Camera math: orbit state -> camera pose, grab-the-ground pan, keyboard steps
-│   │   │   └── TimeMap.d.ts     # Type declaration so TS can import the JSX component
+│   │   │   ├── Tutorial.tsx     # Four tips with a spotlight, shown with the first journey
+│   │   │   ├── HelpDialog.tsx   # "How to read this map"
+│   │   │   ├── SitesTable.tsx   # Text alternative to the map for screen readers and keyboards
+│   │   │   ├── journeys.ts      # Journey API calls and types
+│   │   │   ├── recordExtras.ts  # Photos and related places of the open record, loaded on demand
+│   │   │   ├── focusTrap.ts     # Keeps Tab inside a modal dialog
+│   │   │   └── Icons.tsx        # Inline icons and the "5D" mark
 │   │   ├── components/
 │   │   └── pages/
 │   ├── index.html
@@ -99,14 +104,14 @@ echo-timemap/
 
 ## Architecture Notes
 
-- **The map is one React component.** `frontend/src/features/timemap/TimeMap.jsx` is the data team's prototype (`5d-timemap-v2.jsx`) with its inline data arrays removed. It holds the UI and the Three.js scene. Fonts are imported in `main.tsx` from Fontsource packages.
+- **The page is a set of small components around one map module.** `TimeMap.tsx` holds the state and composes the header, side menu, map, time bar and details panel. The map is `flatMap.js`: an imperative Three.js module that knows nothing about React, panels or the API; `MapStage.tsx` creates it once and passes state changes to it. Styles are in `timemap.css`. The data team's prototype component (`TimeMap.jsx`, 3D columns) was replaced on 2026-11-24. Fonts are imported in `main.tsx`.
 - **Data source of truth:** the PostgreSQL tables. On first start, when `sources` is empty, the backend loads `backend/app/seed_data/*.json` (extracted from the prototype by `backend/scripts/extract_prototype_data.py`). `make seed-reset` wipes the TimeMap tables and reloads the seed files. The CSVs in `data/reference/` were exported separately and do not match the seed data (see TODO).
 - **Data loading in the frontend:** `TimeMapPage` fetches `/sources`, `/records` and `/basemap` and downloads the map chunk at the same time. It then calls `setTimemapData()` and renders `<TimeMap />`. `data.ts` exports `SOURCES`, `RECORDS`, `SITE_RECORDS`, `POINT_RECORDS`, `EU_MAP` and `INSETS` as `let` bindings; ES module exports are live, so `TimeMap.jsx` reads them exactly as it read the old inline constants. The data is set once, before the component mounts.
 - **Record shape:** the API returns records with the prototype's short keys (`n`, `c`, `la`, `sy` ...). `RECORD_FIELDS` in `backend/app/models/timemap.py` maps each short key to a named column. Null fields are left out of responses.
 - **Record ids** follow the prototype scheme `<src>-<index>` (`unesco-0`, `nemo-23`, `echo-14`); `seq` keeps the original display order.
 - **Source registry:** the `sources` table (label, kind `site` or `point`, marker shape, color, default on, panel order). Point sources without a color get one from the fallback palette in `data.ts`.
-- **Camera and pointer controls:** left-drag pans, right-drag rotates, the wheel zooms. The camera looks down at a fixed 45° and opens north-up, so only the compass direction (rotation) and the distance change. State and input handling live in `TimeMap.jsx`; the camera math is in `cameraRig.js`. Full behavior, limits and how it was verified: [timemap-frontend-deployment.md](docs/research/timemap-frontend-deployment.md#camera-and-pointer-controls).
-- **Time model:** `sy`/`ey` are start/end years, negative = BCE. Column height encodes origin age on a square-root curve between 5000 BCE and 2025 CE (`HMIN`, `HMAX`).
+- **Map view and controls:** the map is flat, seen from straight above, north up; it never tilts or turns. Drag moves it, the wheel zooms, a click on a marker selects it on release (a drag that starts on a marker moves the map instead). Keys with the map focused: arrows move, plus and minus zoom. The opening zoom fits the mainland and the block of overseas tiles to the element's shape.
+- **Time model:** `sy`/`ey` are start/end years, negative = BCE. On the map a marker is small and faded until its start year has arrived on the timeline, then full size; the start year is also in the details panel and the timeline histogram. Markers no longer encode age by height.
 - **No third-party requests at runtime.** The built site loads nothing from outside its own origin. External URLs (UNESCO listings, museum sites) are click-through links only.
 - **Backend pattern:** Routers -> Services -> Models. All routes under `/api/v1/`, health at `/health`. Public routes are read-only, rate-limited to 120 requests/minute per client IP, gzip-compressed, and sent with `Cache-Control: public, max-age=300`.
 - **Production traffic:** visitor -> Cloudflare tunnel -> frontend nginx (`127.0.0.1:8109` on medusa) -> static build; `/api/*` and `/uploads/*` proxied to `backend:8000` on the Docker network. Both published ports are bound to `127.0.0.1`.
@@ -135,7 +140,7 @@ See [docs/PROGRESS.md](docs/PROGRESS.md) for the full implementation checklist.
 - 🚧 **Phase 1 in progress** -- Live at https://5dtimemap.echoimmersive.eu with self-hosted fonts; security headers and the WCAG 2.2 AA re-audit are pending
 - ✅ **Phase 2 complete** -- Data in PostgreSQL, public read API, map loads from the API, museum coordinates corrected
 - 🚧 **Phase 4 in progress** -- Backend built, not yet on medusa: record photos (381 of 402 sites, 1,155 photos) and related links (1,589 links for 400 of 509 records). The detail view shows them as a photo gallery and "Did you know?" notes
-- 🚧 **Phase 5 in progress** -- Journey search backend and the journey interface on the current map are built (welcome card, numbered path, stop list, tutorial) with the Immersive ECHO look and the redesigned layout, not yet on medusa. WCAG 2.2 AA re-checked by measurement; a screen-reader pass is pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
+- 🚧 **Phase 5 in progress** -- Journey search backend and the journey interface on the current map are built (welcome card, numbered path, stop list, tutorial) on a flat map with the look of the agreed demo (2026-11-24), not yet on medusa. WCAG 2.2 AA re-checked by measurement; a screen-reader pass is pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
 
 <!--
   Keep this section as a quick snapshot. The full details live in PROGRESS.md.

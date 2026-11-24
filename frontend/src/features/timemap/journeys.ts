@@ -4,17 +4,18 @@
  */
 
 import { apiGet, apiPost } from "@/api/client";
-import type { MapRecord } from "./data";
-import type { RelatedRecord } from "./recordExtras";
+import type { RecordImage } from "./recordExtras";
+import type { LinkFacts, Rec } from "./records";
 
 export interface JourneyStop {
-  record: MapRecord;
-  next?: RelatedRecord; // facts linking this stop to the following one; absent on the last stop
+  record: Rec;
+  images: RecordImage[];
+  next?: LinkFacts; // facts linking this stop to the following one; absent on the last stop
 }
 
 export interface JourneyResult {
   query: string;
-  matches: number;
+  matches: number; // records that matched before the stops were chosen
   stops: JourneyStop[]; // empty when fewer than 3 records qualify
   themes: string[]; // preset themes to offer when there are no stops
 }
@@ -26,10 +27,10 @@ export interface JourneyFilters {
   country: string | null;
 }
 
-/** A journey being followed: its stops and the one the visitor is at. */
+/** A journey being followed. `index` is the stop the visitor is at; -1 is the introduction before the first stop. */
 export interface ActiveJourney {
   query: string;
-  matches: number; // records that matched before the stops were chosen
+  matches: number;
   stops: JourneyStop[];
   index: number;
 }

@@ -98,13 +98,14 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 - [x] Query trial (26 requests in 8 languages) and memory measured in the backend container: about 0.7 GB with the model loaded (results in the deployment document)
 
 ### Frontend
-- [x] Camera decision (2026-11-24): journeys are built on the current map (45° rig, column height = age); the flat top-down map of the mock-up is not adopted
+- [x] Camera decision: first built on the 45° map, then changed the same day (2026-11-24) to the flat top-down map of the mock-up; column height no longer shows age
 - [x] Welcome card (`JourneyStart.tsx`): "What would you like to discover?", free-text field, preset themes, skip to free exploration; opens once per browser session and from "Start a journey" in the header
 - [x] Journey mode: numbered path on the map (`journeyPath.js`), other markers faded, timeline moved to each stop's start year; journey strip in the details panel (`JourneyBar.tsx`) with stop list, "next stop" facts, Previous / Play / Next, detours and a way back
 - [x] Stop markers on the timeline track; stop list in the side menu under "Your journey" (`JourneyStops.tsx`)
 - [x] Four-tip tutorial with a spotlight (`Tutorial.tsx`), shown once per browser with the first journey (map, timeline, side menu, details panel); the timeline opens for it and closes after
 - [x] Redesign of the layout: three-band header (brand, the collection in numbers, actions), retractable side menu with folding sections (`MenuSection.tsx`), country dropdown with record counts (`CountrySelect.tsx`), All / None for layers, timeline track folded away until opened, light and dark themes
-- [ ] Not taken from the mock-up: flat top-down map and flat dot markers (the 45° map stays), inset tiles regrouped, crossfade with slow zoom in the gallery
+- [x] Page rebuilt to match the mock-up (2026-11-24): flat map module `flatMap.js` (white land, dotted sea, flat dots with a white rim, source shapes for institutions, inset tiles in one block, path that draws itself, numbered badges, stop label on the map), `timemap.css` in place of inline styles, hero welcome card, details panel with gallery (crossfade, slow zoom, pause), facts, "Did you know?" cards, next stop and controls; prototype `TimeMap.jsx` and `cameraRig.js` removed
+- [ ] Immersive ECHO logo file for the welcome card (the mock-up loaded it from echoimmersive.eu; the card shows a text wordmark)
 - [x] Montserrat (500 to 700) and Roboto (400, 500, 700) self-hosted through Fontsource; DM Sans and Playfair Display removed; no third-party requests
 - [x] Immersive ECHO colors in both themes (interface tokens, 3D scene, heritage-layer colors); light is the default theme
 - [x] WCAG 2.2 AA re-check of the redesigned component (2026-11-24): contrast, field borders, 24 px targets, page title, landmarks, focus handling in dialogs fixed; results in the audit addendum

@@ -230,9 +230,11 @@ Settled in the mock-up. It keeps the current organization of the page: side menu
 
 Tokens are in [STYLEGUIDE.md](../STYLEGUIDE.md) under "Planned redesign".
 
-**Conflicts with current rules, to resolve before building:**
+**Built 2026-11-24** as described in the table, including the flat map. Differences: institutions (museums, ECHO partners) keep their source shapes as flat markers; the welcome card shows a text wordmark, since the logo may not be loaded from another site; the photo slideshow has a pause button.
 
-- **Camera.** The camera was reworked on 2026-11-18 (left-drag pans, right-drag rotates, 45° elevation). The mock-up is flat and top-down with no rotation. One of the two has to be chosen.
+**Conflicts with the rules at the time, and how they were resolved:**
+
+- **Camera.** The camera was reworked on 2026-11-18 (left-drag pans, right-drag rotates, 45° elevation). The mock-up is flat and top-down with no rotation. Resolved: the flat map was chosen; the rotate control is gone.
 - **Age on the map.** Column height encodes origin age today. A flat map drops that; age is then read from the timeline and the details panel only.
 - **Fonts.** Montserrat and Roboto must be self-hosted through Fontsource like the current fonts. The mock-up loads them from Google.
 - **`TimeMap.jsx` is the delivered prototype.** This redesign replaces most of it, so the WCAG 2.2 AA items in `wcag-audit-5d-timemap.md` must be re-checked: keyboard map controls, the `role="slider"` timeline, the `aria-live` count, the screen-reader data table, focus rings, contrast, 24 px targets.

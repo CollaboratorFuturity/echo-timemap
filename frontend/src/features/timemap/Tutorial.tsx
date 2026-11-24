@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { trapTab } from "./focusTrap";
-import { FONT_UI, type PanelTheme } from "./panelTheme";
 
 export interface TutorialTip {
   target: string; // id of the element the tip points at
@@ -22,7 +21,7 @@ interface Layout {
  * Tips shown one at a time, each with a spotlight on the part of the page it explains.
  * Tips whose element is not on the page are left out. Escape or Skip ends the tutorial.
  */
-export default function Tutorial({ tips, onDone, T }: { tips: TutorialTip[]; onDone: () => void; T: PanelTheme }) {
+export default function Tutorial({ tips, onDone }: { tips: TutorialTip[]; onDone: () => void }) {
   // Decided after the first paint: the panels the tips point at are rendered together with this component.
   const [shown, setShown] = useState<TutorialTip[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -46,36 +45,36 @@ export default function Tutorial({ tips, onDone, T }: { tips: TutorialTip[]; onD
     });
   }, [tip]);
 
-  useLayoutEffect(place, [place]);
-  useEffect(() => {
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [place]);
   useLayoutEffect(() => {
     const present = tips.filter(t => document.getElementById(t.target));
     if (present.length) setShown(present);
     else onDone();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the tips are fixed for one run of the tutorial
+    // The tips are fixed for one run of the tutorial.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useLayoutEffect(place, [place]);
+  useEffect(() => {
+    window.addEventListener("resize", place);
+    const settle = window.setTimeout(place, 600); // the panels slide in; measure again once they have settled
+    return () => {
+      window.removeEventListener("resize", place);
+      window.clearTimeout(settle);
+    };
+  }, [place]);
   useEffect(() => {
     nextRef.current?.focus();
   }, [index, layout]);
 
   if (!tip || !shown) return null;
   const last = index === shown.length - 1;
-  const button: React.CSSProperties = { minHeight: 32, padding: "6px 14px", borderRadius: 16, border: "1px solid " + T.border3, background: T.btnBg, color: T.body, fontFamily: FONT_UI, fontSize: "0.75rem", fontWeight: 600, cursor: "pointer" };
 
   return (
     <>
-      <style>{`
-        .tm-spot,.tm-coach{transition:left .5s ease,top .5s ease,width .5s ease,height .5s ease}
-        @media (prefers-reduced-motion:reduce){.tm-spot,.tm-coach{transition:none}}
-      `}</style>
-      <div style={{ position: "fixed", inset: 0, zIndex: 59 }} />
-      {layout && <div className="tm-spot" aria-hidden="true" style={{ position: "fixed", zIndex: 60, borderRadius: 14, boxShadow: "0 0 0 9999px rgba(20,21,24,0.55)", pointerEvents: "none", ...layout.spot }} />}
+      <div className="block" />
+      {layout && <div className="spot" aria-hidden="true" style={layout.spot} />}
       <div
+        className="coach"
         ref={cardRef}
-        className="tm-coach"
         role="dialog"
         aria-modal="true"
         aria-labelledby="tm-tip-title"
@@ -84,20 +83,15 @@ export default function Tutorial({ tips, onDone, T }: { tips: TutorialTip[]; onD
           if (e.key === "Escape") onDone();
           trapTab(e);
         }}
-        style={{ position: "fixed", zIndex: 61, width: CARD_WIDTH, boxSizing: "border-box", padding: "16px 18px 14px", background: T.popover, border: "1px solid " + T.border3, borderRadius: 16, boxShadow: "0 12px 48px rgba(0,0,0,0.4)", visibility: layout ? "visible" : "hidden", ...(layout ? layout.card : { left: 0, top: 0 }) }}
+        style={{ visibility: layout ? "visible" : "hidden", ...(layout ? layout.card : { left: 0, top: 0 }) }}
       >
-        <div style={{ fontFamily: FONT_UI, fontSize: "0.625rem", fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: T.muted }}>{`Tip ${index + 1} of ${shown.length}`}</div>
-        <h2 id="tm-tip-title" style={{ margin: "6px 0", fontFamily: FONT_UI, fontSize: "1.0625rem", fontWeight: 700, lineHeight: 1.25, color: T.text }}>{tip.title}</h2>
-        <p id="tm-tip-text" style={{ margin: "0 0 12px", fontSize: "0.8125rem", lineHeight: 1.55, color: T.body }}>{tip.text}</p>
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-          {!last && (
-            <button type="button" onClick={onDone} style={button}>
-              Skip
-            </button>
-          )}
-          <button ref={nextRef} type="button" onClick={() => (last ? onDone() : setIndex(index + 1))} style={{ ...button, color: T.accent, borderColor: T.accent, background: T.accentBg }}>
-            {last ? "Start" : "Next"}
-          </button>
+        <div className="n">{`Tip ${index + 1} of ${shown.length}`}</div>
+        <h2 id="tm-tip-title">{tip.title}</h2>
+        <p id="tm-tip-text">{tip.text}</p>
+        <div className="cr">
+          <span className="dots" aria-hidden="true">{shown.map((t, i) => <i key={t.target} className={i === index ? "on" : ""} />)}</span>
+          {!last && <button className="btn" type="button" onClick={onDone}>Skip</button>}
+          <button className="btn go" type="button" ref={nextRef} onClick={() => (last ? onDone() : setIndex(index + 1))}>{last ? "Start" : "Next"}</button>
         </div>
       </div>
     </>
