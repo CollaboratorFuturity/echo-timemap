@@ -80,8 +80,8 @@ Design agreed 2026-11-23: [guided-discovery-analysis.md](research/guided-discove
 - [ ] Later: threads through Wikidata entities (type of place, architect, style) in `entities` and `record_entities`
 
 ### Frontend
-- [x] Photo gallery in the detail view (`PhotoGallery.tsx`), with author and license under each photo
-- [x] "Did you know?" notes in the detail view (`RelatedPlaces.tsx`), built from link facts by a template, each opening the related record
+- [x] Photo gallery in the details panel (`Gallery.tsx`): crossfade with a slow zoom, previous / next / pause, author and license on every photo; a colored band when a record has no photo
+- [x] "Did you know?" cards in the details panel (`DetailsPanel.tsx`), up to two, built from link facts by `relatedSentence` in `records.ts`, each with "Take a detour there"; the same site listed under another country is left out
 
 ---
 
@@ -99,18 +99,20 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 
 ### Frontend
 - [x] Camera decision: first built on the 45° map, then changed the same day (2026-11-24) to the flat top-down map of the mock-up; column height no longer shows age
-- [x] Welcome card (`JourneyStart.tsx`): "What would you like to discover?", free-text field, preset themes, skip to free exploration; opens once per browser session and from "Start a journey" in the header
-- [x] Journey mode: numbered path on the map (`journeyPath.js`), other markers faded, timeline moved to each stop's start year; journey strip in the details panel (`JourneyBar.tsx`) with stop list, "next stop" facts, Previous / Play / Next, detours and a way back
-- [x] Stop markers on the timeline track; stop list in the side menu under "Your journey" (`JourneyStops.tsx`)
+- [x] Welcome card (`JourneyStart.tsx`): "What would you like to discover?", free-text field, preset themes, skip to free exploration; opens once per browser session and from "Ask for a journey" in the header
+- [x] Journey mode: introduction with "Begin", a path that draws itself from stop to stop with numbered badges, a label on the stop reached (all in `flatMap.js`), other markers faded, timeline glided to each stop's start year; the details panel (`DetailsPanel.tsx`) shows the stop, the facts to the next stop, Previous / Play / Next, detours and a way back, and "Finish" on the last stop
+- [x] Stop markers on the timeline track (`TimeBar.tsx`); stop list in the side menu under "Your journey" (`SideMenu.tsx`)
 - [x] Four-tip tutorial with a spotlight (`Tutorial.tsx`), shown once per browser with the first journey (map, timeline, side menu, details panel); the timeline opens for it and closes after
-- [x] Redesign of the layout: three-band header (brand, the collection in numbers, actions), retractable side menu with folding sections (`MenuSection.tsx`), country dropdown with record counts (`CountrySelect.tsx`), All / None for layers, timeline track folded away until opened, light and dark themes
+- [x] Redesign of the layout: three-band header (brand, the collection in numbers, actions), side menu that slides away, with folding sections (`MenuSection.tsx`), country dropdown with record counts (`CountrySelect.tsx`), All / None for layers, timeline track folded away until opened, light and dark themes
 - [x] Page rebuilt to match the mock-up (2026-11-24): flat map module `flatMap.js` (white land, dotted sea, flat dots with a white rim, source shapes for institutions, inset tiles in one block, path that draws itself, numbered badges, stop label on the map), `timemap.css` in place of inline styles, hero welcome card, details panel with gallery (crossfade, slow zoom, pause), facts, "Did you know?" cards, next stop and controls; prototype `TimeMap.jsx` and `cameraRig.js` removed
 - [x] Frontend unit tests: Vitest 5 (`make test-frontend`), 19 tests for the sentence builders, colors, distance and the data split; frontend image on Node 22
 - [ ] Immersive ECHO logo file for the welcome card (the mock-up loaded it from echoimmersive.eu; the card shows a text wordmark)
 - [x] Montserrat (500 to 700) and Roboto (400, 500, 700) self-hosted through Fontsource; DM Sans and Playfair Display removed; no third-party requests
-- [x] Immersive ECHO colors in both themes (interface tokens, 3D scene, heritage-layer colors); light is the default theme
+- [x] Immersive ECHO colors in both themes (CSS variables in `timemap.css`, map colors in `flatMap.js`, heritage-layer colors in `records.ts`); light is the default theme
 - [x] WCAG 2.2 AA re-check of the redesigned component (2026-11-24): contrast, field borders, 24 px targets, page title, landmarks, focus handling in dialogs fixed; results in the audit addendum
 - [ ] Screen-reader pass (NVDA, VoiceOver) and a physical-keyboard pass of the redesigned page; 2.5.7 Dragging Movements is still not met
+- [ ] Review with Lynch (the flat map replaced the 45° map and its rotate control), then push the branches
+- [ ] Deploy Phases 4 and 5 to medusa: rebuild both images (the backend build downloads the 241 MB search model; the frontend builds on Node 22), check the log for `Search documents embedded: 509`, run `make images` (2,310 files, 325 MB), confirm about 0.7 GB of backend memory is acceptable
 
 ---
 

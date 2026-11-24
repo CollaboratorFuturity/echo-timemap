@@ -27,7 +27,7 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 ### Analysis Docs
 | File | Feature | Recommendation |
 |------|---------|----------------|
-| [guided-discovery-analysis.md](./guided-discovery-analysis.md) | Phases 4 and 5: photos from Wikimedia, related links, journey search across all sources, interface redesign | ✅ YES |
+| [guided-discovery-analysis.md](./guided-discovery-analysis.md) | Phases 4 and 5: photos from Wikimedia, related links, journey search across all sources, interface redesign | ✅ YES (built 2026-11-24, local only) |
 | [vitest-analysis.md](./vitest-analysis.md) | Frontend unit-test runner; frontend image moved to Node 22 for it | ✅ YES (built) |
 | [fastembed-analysis.md](./fastembed-analysis.md) | Embedding library and multilingual model for vector search (Phase 5) | ✅ YES (built) |
 
@@ -39,11 +39,11 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 ### Deployment Docs
 | File | Feature | Status |
 |------|---------|--------|
-| [timemap-frontend-deployment.md](./timemap-frontend-deployment.md) | Map component in the React frontend, data loading from the API, self-hosted fonts, server steps | Deployed 2026-11-09 |
-| [record-images-deployment.md](./record-images-deployment.md) | Record photos from Wikimedia Commons: lookup script, photo list in the seed data, downloader, endpoint | Backend built 2026-11-23, local only |
-| [record-links-deployment.md](./record-links-deployment.md) | Related links between records ("Did you know?"): rules, computation, endpoint | Backend built 2026-11-23, local only |
-| [journey-search-deployment.md](./journey-search-deployment.md) | Guided journeys: searchable text, keyword ranking, stop rules, endpoints | Backend built 2026-11-23, local only; keyword matching |
-| [vector-search-deployment.md](./vector-search-deployment.md) | Search by meaning for journeys: embedding model in the backend image, stored embeddings, merged ranking, memory and query trial | Backend built 2026-11-23, local only |
+| [timemap-frontend-deployment.md](./timemap-frontend-deployment.md) | Map component in the React frontend, data loading from the API, self-hosted fonts, server steps | Deployed 2026-11-09; the map component it describes was replaced locally on 2026-11-24 (see its opening note) |
+| [record-images-deployment.md](./record-images-deployment.md) | Record photos from Wikimedia Commons: lookup script, photo list in the seed data, downloader, endpoint, gallery | Built 2026-11-24 (backend and interface), local only |
+| [record-links-deployment.md](./record-links-deployment.md) | Related links between records ("Did you know?"): rules, computation, endpoint | Built 2026-11-24 (backend and interface), local only |
+| [journey-search-deployment.md](./journey-search-deployment.md) | Guided journeys: searchable text, keyword ranking, stop rules, endpoints | Built 2026-11-24 (backend and interface), local only |
+| [vector-search-deployment.md](./vector-search-deployment.md) | Search by meaning for journeys: embedding model in the backend image, stored embeddings, merged ranking, memory, query trial, quality check and the models and ideas tried and rejected | Built 2026-11-24, local only |
 | [timemap-api-deployment.md](./timemap-api-deployment.md) | PostgreSQL tables, seed data and provenance, public read API, operations | Deployed 2026-11-09 |
 
 <!--
@@ -54,7 +54,7 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 ### Prototype Reference
 | File | Content |
 |------|---------|
-| [wcag-audit-5d-timemap.md](./wcag-audit-5d-timemap.md) | WCAG 2.2 AA audit of the earlier `5d-timemap-a11y.jsx` build (2026-06-08) |
+| [wcag-audit-5d-timemap.md](./wcag-audit-5d-timemap.md) | WCAG 2.2 AA audit of the earlier `5d-timemap-a11y.jsx` build (2026-06-08), with addenda: controls of 2026-11-18, and two measured re-checks of the redesigned and rebuilt page (2026-11-24) |
 | [prototype-handoff-DEPLOYMENT.md](./prototype-handoff-DEPLOYMENT.md) | Data team's handoff notes for the single-file `5d-timemap-v2.html` (2026-11-02) |
 
 ---

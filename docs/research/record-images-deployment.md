@@ -1,6 +1,6 @@
 # Record Photos -- Deployment
 
-**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. The detail view shows them in a gallery (`frontend/src/features/timemap/PhotoGallery.tsx`): one photo at a time, 330 px or 960 px file chosen by the browser, previous/next buttons, and author, license and a link to the Commons page under each photo.
+**Status:** Built and verified on the local Docker stack (backend 2026-11-23, interface 2026-11-24); not yet on medusa. The details panel shows the photos in a gallery (`frontend/src/features/timemap/Gallery.tsx`): they crossfade with a slow zoom and advance every 4.6 s, with previous, next and pause; the browser picks the 330 px or 960 px file; author, license and a link to the Commons page are on every photo. The first photo of a journey stop is also its label on the map.
 **Design:** [guided-discovery-analysis.md](./guided-discovery-analysis.md) section 5.
 
 ## What it does

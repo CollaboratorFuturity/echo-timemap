@@ -1,6 +1,6 @@
 # Related Links -- Deployment
 
-**Status:** Backend built 2026-11-23, verified on the local Docker stack; not yet on medusa. The detail view shows up to 4 of them as "Did you know?" notes (`frontend/src/features/timemap/RelatedPlaces.tsx`); the sentence is built by `relatedSentence` in `recordExtras.ts`, for example "Only 19 km away and begun 2 years later."
+**Status:** Built and verified on the local Docker stack (backend 2026-11-23, interface 2026-11-24); not yet on medusa. The details panel (`frontend/src/features/timemap/DetailsPanel.tsx`) shows up to 2 of them as "Did you know?" cards; the sentence is built by `relatedSentence` in `records.ts`, for example "Only 19 km from here is The Maison Carrée of Nîmes (France), begun 2 years later." Stops of the current journey and the same site listed under another country are left out.
 **Design:** [guided-discovery-analysis.md](./guided-discovery-analysis.md) section 6.
 
 ## What it does
