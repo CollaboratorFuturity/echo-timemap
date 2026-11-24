@@ -1,20 +1,21 @@
 # echo-timemap
 
-Public 5D TimeMap for the ECHO project (deliverable D5.6): an interactive 3D map of Europe with 402 UNESCO World Heritage sites, 92 NE-MO museums and 15 ECHO consortium partners, browsable through time with a sweep timeline.
+Public 5D TimeMap for the ECHO project (deliverable D5.6): an interactive map of Europe with 402 UNESCO World Heritage sites, 92 NE-MO museums and 15 ECHO consortium partners, browsable through time with a sweep timeline.
 
 ## Tech Stack
 
 | Layer       | Technology                                              |
 | ----------- | ------------------------------------------------------- |
 | Backend     | FastAPI (Python 3.11) + SQLAlchemy 2 async + Alembic + PostgreSQL 16 |
-| Frontend    | React 18 + TypeScript + Vite 6; map component in plain JSX with Three.js r184 |
-| State       | React local state inside the TimeMap component; map data loaded once from the API into `features/timemap/data.ts` |
+| Frontend    | React 18 + TypeScript + Vite 6, built on Node 22; the map is a plain-JavaScript Three.js r184 module (`flatMap.js`) |
+| State       | React local state in `TimeMap.tsx`; map data loaded once from the API into `features/timemap/data.ts` |
 | Auth        | None for visitors (public, read-only). JWT helpers and `X-Admin-Key` admin auth are scaffolded for Phase 3 |
 | Data        | PostgreSQL 16 tables `sources`, `records`, `basemap_countries`, `basemap_insets`, `record_images`, `record_links`, `search_documents`; seeded from `backend/app/seed_data/*.json` on first start |
 | Photos      | Wikimedia Commons, found through Wikidata; photo list in the seed data, files copied into the `uploads` volume by `make images` |
 | Deploy      | Docker Compose (db + backend + frontend nginx). Live at https://5dtimemap.echoimmersive.eu on server medusa (127.0.0.1:8109/8110 behind a Cloudflare tunnel); local defaults 3000/8000 |
 | Fonts       | Montserrat + Roboto (the fonts echoimmersive.eu uses), self-hosted via Fontsource (bundled by Vite) |
 | Rate limit  | slowapi with Cloudflare-aware IP resolution             |
+| Tests       | Backend: pytest on sqlite (`make test`). Frontend: Vitest 5 unit tests, files `*.test.ts` next to the code (`make test-frontend`, runs in the Node 22 Docker image) |
 
 <!--
   Add rows as your stack grows. Examples:
@@ -62,6 +63,7 @@ echo-timemap/
 │   │   │   ├── flatMap.d.ts     # Types for flatMap.js
 │   │   │   ├── MapStage.tsx     # Mounts flatMap and keeps it in step with the page; stop label, hover label
 │   │   │   ├── records.ts       # Record type, heritage-layer colors, fact sentences
+│   │   │   ├── *.test.ts        # Vitest unit tests, next to the file they test
 │   │   │   ├── Header.tsx       # Brand, the collection in numbers, actions
 │   │   │   ├── SideMenu.tsx     # Journey stops, search and filters in folding sections
 │   │   │   ├── MenuSection.tsx  # A folding section of the side menu
@@ -82,7 +84,7 @@ echo-timemap/
 │   ├── index.html
 │   ├── nginx.conf               # Serves the build, proxies /api and /uploads to backend
 │   ├── .dockerignore            # Keeps local node_modules and dist out of the image
-│   └── Dockerfile
+│   └── Dockerfile               # Stages: deps, test (npm test), build, nginx
 ├── data/
 │   └── reference/               # sites.csv, institutions.csv as exported with the prototype (see TODO)
 ├── docs/

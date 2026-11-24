@@ -1,6 +1,6 @@
 # TimeMap Frontend -- Deployment
 
-> **Superseded in part (2026-11-24).** The prototype component `TimeMap.jsx` and `cameraRig.js` described below were replaced by a flat map (`flatMap.js`) and a set of components around it (`TimeMap.tsx`, `timemap.css`); see the README, "Architecture Notes". Data loading, fonts, nginx and the server steps below still apply.
+> **Superseded in part (2026-11-24).** The prototype component `TimeMap.jsx` and `cameraRig.js` described below were replaced by a flat map (`flatMap.js`) and a set of components around it (`TimeMap.tsx`, `timemap.css`); see the README, "Architecture Notes". Data loading, fonts, nginx and the server steps below still apply. The frontend image is built on Node 22 since the same day (Vitest 5 needs it; see `vitest-analysis.md`).
 
 **Status:** Deployed 2026-11-09. Live at https://5dtimemap.echoimmersive.eu on medusa. Security headers and the WCAG 2.2 AA re-audit are still open (see TODO).
 

@@ -28,6 +28,7 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 | File | Feature | Recommendation |
 |------|---------|----------------|
 | [guided-discovery-analysis.md](./guided-discovery-analysis.md) | Phases 4 and 5: photos from Wikimedia, related links, journey search across all sources, interface redesign | ✅ YES |
+| [vitest-analysis.md](./vitest-analysis.md) | Frontend unit-test runner; frontend image moved to Node 22 for it | ✅ YES (built) |
 | [fastembed-analysis.md](./fastembed-analysis.md) | Embedding library and multilingual model for vector search (Phase 5) | ✅ YES (built) |
 
 <!--
