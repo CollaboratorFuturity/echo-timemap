@@ -6,6 +6,7 @@
 #   make logs         → follow backend logs
 #   make check        → TypeScript type-check (catches errors before Docker build)
 #   make test         → run backend tests (sqlite, no docker)
+#   make test-frontend → run frontend unit tests (Vitest, in Docker)
 #   make seed-reset   → reload TimeMap data from backend/app/seed_data into the database
 #   make images       → download record photos that are not on disk yet
 #   make links        → recompute related links from the records table
@@ -14,7 +15,7 @@
 # Server:
 #   make deploy       → rebuild and start all 3 containers (frontend nginx, backend, db)
 
-.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test check seed-reset images links search search-check help
+.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test test-frontend check seed-reset images links search search-check help
 
 .DEFAULT_GOAL := dev
 
@@ -67,6 +68,10 @@ check:
 ## test: run backend pytest suite
 test:
 	cd backend && .venv/bin/python -m pytest
+
+## test-frontend: run the frontend unit tests (Vitest) in the Node image the build uses; needs no local Node
+test-frontend:
+	docker build --target test --progress plain frontend
 
 ## seed-reset: wipe TimeMap tables and reload backend/app/seed_data (db + backend must be up)
 seed-reset:
