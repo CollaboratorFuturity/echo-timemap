@@ -28,10 +28,21 @@ No matching by name is involved.
 
 1. A record's `unesco_url` ends in its World Heritage ID (`.../list/785`).
 2. Wikidata stores the same ID as property `P757`. The item's lead image (`P18`) comes first (`source` = `wikidata_p18`).
-3. Then the photos used in the item's Wikipedia article, English first, then German, French, Spanish, Italian (`source` = `wikipedia_article`).
+3. Then the photos used in the item's Wikipedia articles, English first, then German, French, Spanish, Italian, going on to the next language while there are fewer than 10 candidates (`source` = `wikipedia_article`).
 4. Wikimedia Commons supplies author, license and size.
 
 When the site itself has no Wikidata item, the items of its component parts are used (IDs such as `1363-090`).
+
+**Second try.** A record that gets no photo from the steps above is tried again, in this order:
+
+5. The lead images of the site's component items (`source` = `wikidata_part`).
+6. The files in the Commons category that the item or its components name with property `P373`, in the category's own order (`commons_category`).
+7. A Wikidata item chosen by hand for that World Heritage ID: its lead image, articles and category (`wikidata_related`).
+
+**Choices made by hand** are in `backend/scripts/image_items.json`, each with its reason:
+
+- `items`: World Heritage ID to Wikidata item, for four sites whose own item has nothing usable or does not exist (Banská Štiavnica, Visby, Eisinga Planetarium, Via Appia).
+- `skip`: file titles, or their beginnings, that are not photos of the place (a plaque, an old map, a ship's deck). Applied to every route.
 
 **Rules** (`choose` in `app/services/images.py`): JPEG; file name without map, flag, logo, plan, diagram and similar; original at least 960 px wide; width / height between 0.6 and 2.6; a license; at most 4 per record, in the order found.
 
@@ -71,13 +82,13 @@ The endpoint lists a photo only when both of its files are on disk, so the map w
 | Check | Result |
 |-------|--------|
 | Migration on PostgreSQL 16 | `record_images` created with its index, unique (`record_id`, `position`) and cascade delete; `alembic_version` = `7c2e9a41b6d5` |
-| Lookup | 402 records: 387 with at least one photo, 1,373 photos; 327 records with 3 or more; 3 records with no Wikidata item (2026-11-24; before the fix below: 381, 1,155 and 255) |
-| Sources | 430 from `wikidata_p18`, 725 from `wikipedia_article` |
+| Lookup | 402 records: 398 with at least one photo, 1,414 photos; 337 records with 3 or more; 3 records with no Wikidata item (2026-11-25; on 2026-11-23, before the fixes below: 381, 1,155 and 255). Two runs in a row gave the identical file |
+| Sources | 430 `wikidata_p18`, 943 `wikipedia_article`, 8 `wikidata_part`, 17 `commons_category`, 16 `wikidata_related` |
 | Licenses | CC BY-SA 4.0 (333), CC BY-SA 3.0 (320), public domain (162), other CC BY and CC0 variants |
-| Load into an already seeded database | First load: backend log `TimeMap seed loaded: {'images': 1155}`. Replacing the list after the fix: `make images-reload` printed `{'images': 1373}` |
+| Load into an already seeded database | First load: backend log `TimeMap seed loaded: {'images': 1155}`. Replacing the list: `make images-reload` printed `{'images': 1414}` |
 | Endpoint before download | `GET /api/v1/records/unesco-0/images` returns `[]`; unknown id returns 404 |
-| Download (`make images`) | First run `{'downloaded': 2310, 'already_present': 0, 'failed': 0}`; after the fix `{'downloaded': 436, 'already_present': 2310, 'failed': 0}`; 2,746 files, 382 MB, no partial files left |
-| Endpoint after download | All 387 records list their photos, 1,373 in total; `unesco-59` (Žatec), which had none, returns 4; `unesco-0` returns its photo with author and license; `/uploads/images/unesco-0/0-960.jpg` served through the frontend nginx as `image/jpeg` (202,752 bytes), the 330 px file 30,950 bytes |
+| Download (`make images`) | First run `{'downloaded': 2310, 'already_present': 0, 'failed': 0}`. After the last reload, which changed one photo: `{'downloaded': 2, 'already_present': 2826, 'failed': 0}`. 2,828 files, 392 MB, no partial files left |
+| Endpoint after download | All 398 records list their photos, 1,414 in total; `unesco-59` (Žatec), which had none, returns 4; `unesco-0` returns its photo with author and license; `/uploads/images/unesco-0/0-960.jpg` served through the frontend nginx as `image/jpeg` (202,752 bytes), the 330 px file 30,950 bytes |
 | pytest (sqlite) | 17 passed (8 existing, 9 new) |
 
 ## Lookup fix of 2026-11-24
@@ -87,9 +98,15 @@ A visitor-facing gap (Žatec had no photo although its German Wikipedia article 
 - **File names from other language editions were dropped.** Each Wikipedia names the file namespace in its own language ("Datei:", "Fichier:", "Archivo:"), and Commons only recognizes "File:". Titles are now converted before Commons is asked.
 - **Only the first language's article was read.** When it had few photos, the site kept one photo or none. The script now goes on through de, fr, es and it while there are fewer than 10 candidates.
 
-Result: 97 sites gained photos, 6 sites that had none now have some, none lost any, and 1,149 of the 1,155 earlier entries kept their place. 15 sites still have no photo; they are listed with their reasons in `docs/TODO.md`.
+Result of these two: 97 sites gained photos, 6 sites that had none now have some, none lost any.
 
-The database loads the photo list only when `record_images` is empty, so a new list needs `make images-reload` (`python -m app.services.seed --images`, then the download). Photo files already on disk are kept.
+Then, on 2026-11-25:
+
+- **Second try** for the 15 sites still without a photo (steps 5 to 7 above): 11 more covered. Every photo found this way was looked at; eight unsuitable files went into the `skip` list, and a hand-picked item for the Dacian frontier was dropped because it led to photos of Hadrian's Wall. 4 sites still have no photo; see `docs/TODO.md`.
+- **The list was not the same on every run.** Wikidata returns rows in no fixed order, so a site with several lead images could get them in another order. The query now asks for a fixed order.
+- **Reloading left old files in place.** Files are stored by record and position. When a site's list changed, the file of the earlier photo stayed and would have been shown under the new photo's author and license. `reload_images` now deletes the files of every place whose photo changed; `make images` then downloads the right ones.
+
+The database loads the photo list only when `record_images` is empty, so a new list needs `make images-reload` (`python -m app.services.seed --images`, then the download). Files of photos that kept their place are not downloaded again.
 
 ## Known issues
 

@@ -142,7 +142,7 @@ curl http://localhost:8000/api/v1/records/unesco-0/images
 ]
 ```
 
-`url` (960 px) and `thumb` (330 px) are served by this site. `author` can be null. `source` is `wikidata_p18` (the Wikidata item's lead image) or `wikipedia_article`. A photo is listed only once both of its files have been downloaded (`make images`). Author and license must be shown with every photo.
+`url` (960 px) and `thumb` (330 px) are served by this site. `author` can be null. `source` is `wikidata_p18` (the Wikidata item's lead image), `wikipedia_article`, or, for a site that got no photo that way, `wikidata_part` (lead image of a component site), `commons_category` (a file from the item's Commons category) or `wikidata_related` (from a Wikidata item chosen by hand). A photo is listed only once both of its files have been downloaded (`make images`). Author and license must be shown with every photo.
 
 **Example: related records**
 

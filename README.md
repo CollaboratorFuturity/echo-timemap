@@ -141,7 +141,7 @@ See [docs/PROGRESS.md](docs/PROGRESS.md) for the full implementation checklist.
 **Current status**:
 - 🚧 **Phase 1 in progress** -- Live at https://5dtimemap.echoimmersive.eu with self-hosted fonts; security headers and the WCAG 2.2 AA re-audit are pending
 - ✅ **Phase 2 complete** -- Data in PostgreSQL, public read API, map loads from the API, museum coordinates corrected
-- 🚧 **Phase 4 in progress** -- Built, not yet on medusa: record photos (387 of 402 sites, 1,373 photos) and related links (1,589 links for 400 of 509 records), shown in the details panel as a photo gallery and "Did you know?" cards
+- 🚧 **Phase 4 in progress** -- Built, not yet on medusa: record photos (398 of 402 sites, 1,414 photos) and related links (1,589 links for 400 of 509 records), shown in the details panel as a photo gallery and "Did you know?" cards
 - 🚧 **Phase 5 in progress** -- Journey search (keyword plus multilingual search by meaning) and the journey interface are built (welcome card, path with numbered stops, stop list, tutorial) on a flat map with the look of the agreed demo (2026-11-24), not yet on medusa. WCAG 2.2 AA re-checked by measurement; a screen-reader pass is pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
 
 <!--

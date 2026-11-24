@@ -54,7 +54,7 @@ class ImageOut(BaseModel):
     author: str | None = Field(None, description="Author credit, shown with the photo")
     license: str = Field(description="License short name, shown with the photo")
     page: str = Field(description="The file's page on Wikimedia Commons")
-    source: str = Field(description='"wikidata_p18" (the item\'s lead image) or "wikipedia_article"')
+    source: str = Field(description='How the photo was found: "wikidata_p18" (the item\'s lead image), "wikipedia_article", "wikidata_part", "commons_category" or "wikidata_related"')
 
 
 class RelatedOut(BaseModel):

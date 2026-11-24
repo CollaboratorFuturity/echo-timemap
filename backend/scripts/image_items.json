@@ -1,0 +1,19 @@
+{
+  "items": {
+    "618": {"item": "Q208110", "why": "Historic Town of Banská Štiavnica: the site's own Wikidata items have no image, article or category. Q208110 is the town of Banská Štiavnica."},
+    "731": {"item": "Q54757", "why": "Hanseatic Town of Visby: the site's own item has one photo under 960 px and no article. Q54757 is Visby."},
+    "1659": {"item": "Q601223", "why": "Eisinga Planetarium: no Wikidata item carries World Heritage ID 1659. Q601223 is the Eise Eisinga Planetarium in Franeker."},
+    "1706": {"item": "Q189417", "why": "Via Appia. Regina Viarum: no Wikidata item carries World Heritage ID 1706. Q189417 is the Appian Way."}
+  },
+  "skip": [
+    {"title": "File:Birka Gotland, Höga kusten", "why": "High Coast category: photos of a cruise ship's deck, not of the coast."},
+    {"title": "File:Colonne du Temple de Junon a Samos", "why": "Samos category: an 18th-century engraving, not a photo of the site."},
+    {"title": "File:Constantinople ancient and modern", "why": "Samos category: a book illustration, not a photo of the site."},
+    {"title": "File:Altenburg bis Seesbruecke", "why": "Bamberg category: an old map."},
+    {"title": "File:Weltkulturerbeauszeichnung", "why": "Bamberg category: the World Heritage plaque, not the town."},
+    {"title": "File:Mining and Forestry Academy Memorial Plaque", "why": "Banská Štiavnica: a memorial plaque."},
+    {"title": "File:Aggersborg 04 ies", "why": "Viking ring fortresses: an information board."},
+    {"title": "File:Aggersborg 05 ies", "why": "Viking ring fortresses: another information board."},
+    {"title": "File:Schemnitz in Danubius Pannonico-Mysicus", "why": "Banská Štiavnica: an engraving from 1726."}
+  ]
+}

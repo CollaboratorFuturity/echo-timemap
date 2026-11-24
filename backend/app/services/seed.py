@@ -11,8 +11,8 @@ table is empty, and can be run by hand:
 Photo metadata (seed_data/images.json, built by scripts/fetch_images.py) is loaded
 with the rest, and also on its own when the other tables are already seeded but
 record_images is empty, so an existing database picks it up without a reset.
-After fetch_images.py has been run again, --images replaces the list; photo files
-already downloaded stay where they are.
+After fetch_images.py has been run again, --images replaces the list and deletes the
+downloaded files of photos that changed place; the others stay.
 Related links are computed from the records (app/services/links.py) the same way:
 with the rest, or on their own when record_links is empty. Search documents
 (app/services/search.py) follow the same rule.
@@ -27,7 +27,9 @@ from pathlib import Path
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, RecordLink, SearchDocument, Source
+from app.services.images import WIDTHS, relative_path
 from app.services.links import build_links_if_empty
 from app.services.search import build_search_if_empty
 
@@ -67,10 +69,24 @@ async def seed_images(session: AsyncSession) -> int:
     return await _insert_images(session)
 
 
-async def reload_images(session: AsyncSession) -> int:
-    """Replace the photo list with the seed file's. Returns rows written. Downloaded files are not touched."""
+async def reload_images(session: AsyncSession, upload_dir: Path | None = None) -> int:
+    """Replace the photo list with the seed file's. Returns rows written.
+
+    Files are stored by record and position, so a file whose place now holds another photo (or none)
+    is deleted: left there, it would be shown under the new photo's author and license. Files of
+    photos that kept their place stay; `make images` downloads the rest.
+    """
+    upload_dir = Path(settings.UPLOAD_DIR) if upload_dir is None else upload_dir
+    place = lambda row: (row.record_id, row.position)  # noqa: E731
+    before = {place(row): row.remote_url for row in (await session.scalars(select(RecordImage))).all()}
     await session.execute(delete(RecordImage))
-    return await _insert_images(session)
+    count = await _insert_images(session)
+    now = {place(row): row.remote_url for row in (await session.scalars(select(RecordImage))).all()}
+    for (record_id, position), url in before.items():
+        if now.get((record_id, position)) != url:
+            for width in WIDTHS:
+                (upload_dir / relative_path(record_id, position, width)).unlink(missing_ok=True)
+    return count
 
 
 async def seed(session: AsyncSession, reset: bool = False) -> dict[str, int]:

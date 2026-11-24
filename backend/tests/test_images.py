@@ -104,6 +104,24 @@ async def test_reload_images_replaces_the_list_with_the_seed_file(session):
     assert await session.scalar(select(func.count()).select_from(RecordImage)) == total
 
 
+async def test_reload_images_deletes_the_files_of_photos_that_changed_place(session, tmp_path):
+    from sqlalchemy import select
+
+    from app.services.seed import reload_images, seed_images
+
+    await seed_images(session)
+    kept, changed = (await session.scalars(select(RecordImage).order_by(RecordImage.record_id, RecordImage.position).limit(2))).all()
+    _write_files(kept, tmp_path)
+    _write_files(changed, tmp_path)
+    changed.remote_url = "https://example.org/an-older-photo.jpg"            # the list on the server is out of date here
+    await session.commit()
+    path = lambda row, width: tmp_path / images.relative_path(row.record_id, row.position, width)  # noqa: E731
+
+    await reload_images(session, tmp_path)
+    assert all(path(kept, width).is_file() for width in images.WIDTHS)           # same photo, same place: file kept
+    assert not any(path(changed, width).exists() for width in images.WIDTHS)     # another photo now: old file gone
+
+
 async def test_images_endpoint_lists_only_downloaded_photos(client, session):
     first, second = _row(0), _row(1, author=None)
     session.add_all([first, second])

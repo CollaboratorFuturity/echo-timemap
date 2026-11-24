@@ -80,7 +80,7 @@ class RecordImage(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     record_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), index=True)
     position: Mapped[int] = mapped_column(Integer)  # display order, 0 first
-    source: Mapped[str] = mapped_column(String(30))  # "wikidata_p18" or "wikipedia_article"
+    source: Mapped[str] = mapped_column(String(30))  # how it was found: "wikidata_p18", "wikipedia_article", "wikidata_part", "commons_category", "wikidata_related"
     commons_title: Mapped[str] = mapped_column(String(300))  # "File:..."
     commons_url: Mapped[str] = mapped_column(String(600))  # the file's page on Commons
     author: Mapped[str | None] = mapped_column(String(300))
