@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { fetchTimemapData, setTimemapData } from "./data";
+import { FONT_BODY, FONT_UI } from "./panelTheme";
 
 // Three.js and the map component load as a separate chunk, in parallel with the data.
 const loadMap = () => import("./TimeMap");
@@ -7,15 +8,13 @@ const TimeMap = lazy(loadMap);
 
 type Status = "loading" | "ready" | "error";
 
-// Same theme choice as the map (stored key, else OS preference) so the loading screen matches it.
+// Same theme choice as the map (stored key, else light) so the loading screen matches it.
 function prefersLight(): boolean {
   try {
-    const s = localStorage.getItem("tm-theme");
-    if (s === "light" || s === "dark") return s === "light";
+    return localStorage.getItem("tm-theme") !== "dark";
   } catch {
-    /* storage unavailable */
+    return true; // storage unavailable
   }
-  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches;
 }
 
 function Screen({ children }: { children: React.ReactNode }) {
@@ -30,12 +29,12 @@ function Screen({ children }: { children: React.ReactNode }) {
         alignItems: "center",
         justifyContent: "center",
         gap: 16,
-        fontFamily: "'DM Sans',sans-serif",
-        background: light ? "#eef1f6" : "#070a12",
-        color: light ? "#19212e" : "#e8ecf2",
+        fontFamily: FONT_BODY,
+        background: light ? "#FBF9F2" : "#1E1F22",
+        color: light ? "#202124" : "#F7F3E0",
       }}
     >
-      <h1 style={{ fontFamily: "'Playfair Display',serif", fontSize: "1.45rem", fontWeight: 700, margin: 0 }}>5D TimeMap</h1>
+      <h1 style={{ fontFamily: FONT_UI, fontSize: "1.45rem", fontWeight: 700, margin: 0 }}>5D TimeMap</h1>
       {children}
     </main>
   );
@@ -78,7 +77,7 @@ export default function TimeMapPage() {
         </div>
         <button
           onClick={load}
-          style={{ minHeight: 32, padding: "6px 16px", borderRadius: 7, font: "inherit", fontSize: "0.875rem", cursor: "pointer" }}
+          style={{ minHeight: 32, padding: "6px 16px", borderRadius: 7, font: "inherit", fontFamily: FONT_UI, fontSize: "0.875rem", cursor: "pointer" }}
         >
           Try again
         </button>

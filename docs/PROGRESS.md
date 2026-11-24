@@ -104,7 +104,8 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 - [ ] Journey mode, remaining: stop markers on the timeline; stop list in the side menu (it is in the details panel)
 - [ ] Four-tip tutorial shown once (map, timeline, side menu, details panel)
 - [ ] Redesign: three-band header, retractable side menu with folding sections, custom country dropdown, All / None for layers, retractable timeline, light and dark themes
-- [ ] Montserrat and Roboto self-hosted through Fontsource; no third-party requests
+- [x] Montserrat (500 to 700) and Roboto (400, 500, 700) self-hosted through Fontsource; DM Sans and Playfair Display removed; no third-party requests
+- [x] Immersive ECHO colors in both themes (interface tokens, 3D scene, heritage-layer colors); light is the default theme
 - [ ] WCAG 2.2 AA re-check of the redesigned component (keyboard map controls, slider timeline, `aria-live` count, data table, focus rings, contrast, 24 px targets)
 
 ---

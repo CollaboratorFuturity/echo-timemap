@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ActiveJourney } from "./journeys";
-import type { PanelTheme } from "./panelTheme";
+import { FONT_UI, type PanelTheme } from "./panelTheme";
 import { relatedSentence } from "./recordExtras";
 
 const AUTO_ADVANCE_MS = 8000; // time on each stop while playing
@@ -35,14 +35,14 @@ export default function JourneyBar({ journey, onDetour, onGo, onEnd, T }: {
     return () => window.clearTimeout(timer);
   }, [playing, onDetour, index, last, onGo]);
 
-  const btn: React.CSSProperties = { flex: 1, minHeight: 30, padding: "6px 8px", borderRadius: 6, border: "1px solid " + T.border2, background: T.btnBg, color: T.body, font: "inherit", fontSize: "0.75rem", cursor: "pointer" };
+  const btn: React.CSSProperties = { flex: 1, minHeight: 30, padding: "6px 8px", borderRadius: 6, border: "1px solid " + T.border2, background: T.btnBg, color: T.body, font: "inherit", fontFamily: FONT_UI, fontSize: "0.75rem", cursor: "pointer" };
   const off: React.CSSProperties = { opacity: 0.45, cursor: "default" };
 
   return (
     <section aria-label={`Journey: ${journey.query}`} style={{ padding: "12px 20px 13px", background: T.accentBg, borderBottom: "1px solid " + T.border }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 10 }}>
         <div style={{ fontSize: "0.5625rem", textTransform: "uppercase", letterSpacing: "0.1em", color: T.muted }}>Journey</div>
-        <button type="button" onClick={onEnd} style={{ padding: 0, border: "none", background: "none", font: "inherit", fontSize: "0.6875rem", color: T.muted, textDecoration: "underline", cursor: "pointer" }}>
+        <button type="button" onClick={onEnd} style={{ padding: 0, border: "none", background: "none", font: "inherit", fontFamily: FONT_UI, fontSize: "0.6875rem", color: T.muted, textDecoration: "underline", cursor: "pointer" }}>
           End journey
         </button>
       </div>
@@ -85,7 +85,7 @@ export default function JourneyBar({ journey, onDetour, onGo, onEnd, T }: {
                 type="button"
                 onClick={() => onGo(i)}
                 aria-current={here ? "step" : undefined}
-                style={{ display: "flex", alignItems: "baseline", gap: 7, width: "100%", minHeight: 24, padding: "3px 6px", border: "none", borderRadius: 5, background: here ? T.btnBg : "none", font: "inherit", fontSize: "0.6875rem", lineHeight: 1.4, textAlign: "left", color: here ? T.text : T.muted, fontWeight: here ? 600 : 400, cursor: "pointer" }}
+                style={{ display: "flex", alignItems: "baseline", gap: 7, width: "100%", minHeight: 24, padding: "3px 6px", border: "none", borderRadius: 5, background: here ? T.btnBg : "none", font: "inherit", fontFamily: FONT_UI, fontSize: "0.6875rem", lineHeight: 1.4, textAlign: "left", color: here ? T.text : T.muted, fontWeight: here ? 600 : 400, cursor: "pointer" }}
               >
                 <span aria-hidden="true" style={{ flexShrink: 0, width: 14, color: T.accent, fontWeight: 700 }}>{i + 1}</span>
                 <span style={{ flex: 1 }}>{s.record.n as string}</span>

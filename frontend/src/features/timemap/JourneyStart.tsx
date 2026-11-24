@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createJourney, fetchThemes, type JourneyFilters, type JourneyResult } from "./journeys";
-import type { PanelTheme } from "./panelTheme";
+import { FONT_UI, type PanelTheme } from "./panelTheme";
 
 type Status = "idle" | "loading" | "none" | "error";
 
@@ -45,7 +45,7 @@ export default function JourneyStart({ filters, onStart, onClose, T }: {
       .catch(() => setStatus("error"));
   };
 
-  const chip: React.CSSProperties = { minHeight: 28, padding: "5px 12px", borderRadius: 14, border: "1px solid " + T.border3, background: T.btnBg, color: T.body, font: "inherit", fontSize: "0.75rem", cursor: "pointer" };
+  const chip: React.CSSProperties = { minHeight: 28, padding: "5px 12px", borderRadius: 14, border: "1px solid " + T.border3, background: T.btnBg, color: T.body, font: "inherit", fontFamily: FONT_UI, fontSize: "0.75rem", cursor: "pointer" };
 
   return (
     <div
@@ -59,7 +59,7 @@ export default function JourneyStart({ filters, onStart, onClose, T }: {
       style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 440, maxWidth: "calc(100% - 40px)", maxHeight: "calc(100% - 40px)", overflowY: "auto", background: T.popover, border: "1px solid " + T.accentDim, borderRadius: 12, padding: "20px 22px", zIndex: 25, boxShadow: "0 12px 48px rgba(0,0,0,0.5)", cursor: "auto" }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-        <h2 id="tm-journey-title" style={{ fontFamily: "'Playfair Display',serif", fontSize: "1.25rem", lineHeight: 1.25, margin: 0, color: T.text }}>
+        <h2 id="tm-journey-title" style={{ fontFamily: FONT_UI, fontSize: "1.25rem", lineHeight: 1.25, margin: 0, color: T.text }}>
           What would you like to discover?
         </h2>
         <button type="button" onClick={onClose} aria-label="Close and explore the map" style={{ background: "none", border: "none", color: T.strong, fontSize: "1.25rem", cursor: "pointer", minWidth: 28, minHeight: 28 }}>
@@ -86,9 +86,9 @@ export default function JourneyStart({ filters, onStart, onClose, T }: {
           maxLength={200}
           onChange={e => setText(e.target.value)}
           placeholder="Roman engineering, cathedrals, mining…"
-          style={{ flex: 1, minWidth: 0, padding: "8px 11px", background: T.inputBg, border: "1px solid " + T.inputBorder, borderRadius: 7, color: T.text, font: "inherit", fontSize: "0.8125rem" }}
+          style={{ flex: 1, minWidth: 0, padding: "8px 11px", background: T.inputBg, border: "1px solid " + T.inputBorder, borderRadius: 7, color: T.text, font: "inherit", fontFamily: FONT_UI, fontSize: "0.8125rem" }}
         />
-        <button type="submit" disabled={!text.trim() || status === "loading"} style={{ minHeight: 34, padding: "7px 16px", borderRadius: 7, border: "1px solid " + T.accent, background: T.accentBg, color: T.accent, font: "inherit", fontSize: "0.8125rem", fontWeight: 600, cursor: "pointer", opacity: !text.trim() || status === "loading" ? 0.6 : 1 }}>
+        <button type="submit" disabled={!text.trim() || status === "loading"} style={{ minHeight: 34, padding: "7px 16px", borderRadius: 7, border: "1px solid " + T.accent, background: T.accentBg, color: T.accent, font: "inherit", fontFamily: FONT_UI, fontSize: "0.8125rem", fontWeight: 600, cursor: "pointer", opacity: !text.trim() || status === "loading" ? 0.6 : 1 }}>
           Start
         </button>
       </form>
@@ -109,7 +109,7 @@ export default function JourneyStart({ filters, onStart, onClose, T }: {
         </div>
       )}
 
-      <button type="button" onClick={onClose} style={{ marginTop: 16, padding: 0, border: "none", background: "none", font: "inherit", fontSize: "0.75rem", color: T.muted, textDecoration: "underline", cursor: "pointer" }}>
+      <button type="button" onClick={onClose} style={{ marginTop: 16, padding: 0, border: "none", background: "none", font: "inherit", fontFamily: FONT_UI, fontSize: "0.75rem", color: T.muted, textDecoration: "underline", cursor: "pointer" }}>
         Explore the map on my own
       </button>
     </div>

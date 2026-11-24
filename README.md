@@ -13,7 +13,7 @@ Public 5D TimeMap for the ECHO project (deliverable D5.6): an interactive 3D map
 | Data        | PostgreSQL 16 tables `sources`, `records`, `basemap_countries`, `basemap_insets`, `record_images`, `record_links`, `search_documents`; seeded from `backend/app/seed_data/*.json` on first start |
 | Photos      | Wikimedia Commons, found through Wikidata; photo list in the seed data, files copied into the `uploads` volume by `make images` |
 | Deploy      | Docker Compose (db + backend + frontend nginx). Live at https://5dtimemap.echoimmersive.eu on server medusa (127.0.0.1:8109/8110 behind a Cloudflare tunnel); local defaults 3000/8000 |
-| Fonts       | DM Sans + Playfair Display, self-hosted via Fontsource (bundled by Vite) |
+| Fonts       | Montserrat + Roboto (the fonts echoimmersive.eu uses), self-hosted via Fontsource (bundled by Vite) |
 | Rate limit  | slowapi with Cloudflare-aware IP resolution             |
 
 <!--

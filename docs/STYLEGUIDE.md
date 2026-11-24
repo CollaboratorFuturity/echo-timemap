@@ -37,16 +37,25 @@ The visual language is defined by the `THEMES` object (`dark`, `light`) at the t
   - Grays (page bg, card borders, muted text, headings)
 -->
 
-### Prototype theme tokens (current, from `THEMES`)
-| Token    | Dark       | Light      | Use                                  |
-|----------|------------|------------|--------------------------------------|
-| bg       | `#070a12`  | `#eef1f6`  | Page and 3D scene background         |
-| text     | `#e8ecf2`  | `#19212e`  | Primary text                         |
-| body     | `#c2cad8`  | `#2c3645`  | Body text                            |
-| muted    | `#9aa3b4`  | `#4a5568`  | Sub-labels (raised to ≥4.5:1 in audit) |
-| accent   | `#6ec6ff`  | `#0c63b8`  | Focus ring, links, active states     |
-| hot      | `#FF6B3D`  | `#b3400f`  | Active era, play button gradient start |
-| danger   | `#E84855`  | `#b01c28`  | Errors                               |
+### Theme tokens (current, from `THEMES`)
+
+Immersive ECHO palette since 2026-11-24. Brand colors: charcoal `#202124`, cream `#F7F3E0`, lilac `#DA80FF`, purple `#8843A3`. Light is the default theme; the visitor's choice is stored under `tm-theme`.
+
+| Token | Light | Dark | Use |
+|-------|-------|------|-----|
+| bg | `#FBF9F2` | `#1E1F22` | Page background |
+| header, footer, panel, panelSolid | `#FFFFFF` | `#26272B` | Surfaces |
+| popover, tooltip | `#FFFFFF` | `#2C2D32` | Dialogs, tooltips |
+| text | `#202124` | `#F7F3E0` | Primary text |
+| body | `#33353A` | `#DDD9C8` | Body text |
+| muted | `#5A5C63` | `#A9A69A` | Sub-labels (5.9:1 or more on every surface) |
+| accent | `#8843A3` | `#DA80FF` | Focus ring, links, active states, journey path |
+| accentBg | `#F7EFFC` | `#33263D` | Tinted band (journey strip) |
+| highlight | `#EAD7F7` | `#4B2F60` | Focus ring of side-menu fields |
+| chipBg, barBg | `#F6F7FA` | `#2C2D32` | Chips, photo placeholder |
+| danger | `#b01c28` | `#F2787F` | Errors |
+
+3D scene (`THEMES.*.scene`): sea `#EFE9F7` / `#1B1C1F`, land `#FFFEFA` / `#35363D`, coast `#A796BD` / `#7D6C97`, sweep plane in the accent color.
 
 ### Grays
 | Usage                | Token        |
@@ -62,12 +71,12 @@ The visual language is defined by the `THEMES` object (`dark`, `light`) at the t
 
 ## Typography
 
-**Font stack:**
-```
-"DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
-```
+| Use | Font | Constant |
+|-----|------|----------|
+| Titles, buttons, chips, small uppercase labels, side-menu rows, inputs | Montserrat 500 to 700 | `FONT_UI` |
+| Body text, paragraphs | Roboto 400, 500, 700 | `FONT_BODY` |
 
-Headings and the title use `"Playfair Display"` (500, 700). Body uses DM Sans (300-700). Both self-hosted via Fontsource; never load fonts from a third-party CDN.
+Both constants are in `frontend/src/features/timemap/panelTheme.ts`. The fonts are the ones echoimmersive.eu uses, self-hosted via Fontsource; never load fonts from a third-party CDN.
 
 | Element              | Size    | Weight     | Color       |
 |----------------------|---------|------------|-------------|
@@ -210,7 +219,7 @@ Headings and the title use `"Playfair Display"` (500, 700). Body uses DM Sans (3
 
 ## Planned redesign (Phase 5)
 
-Not built. Agreed in the mock-up of 2026-11-23; full description in [guided-discovery-analysis.md](research/guided-discovery-analysis.md) section 9. The sections above describe the live map.
+Fonts and colors are built (2026-11-24) and described in the sections above; the layout changes and the flat markers are not. Agreed in the mock-up of 2026-11-23; full description in [guided-discovery-analysis.md](research/guided-discovery-analysis.md) section 9. The sections above describe the live map.
 
 **Typography** (the fonts echoimmersive.eu uses; self-host through Fontsource):
 
@@ -235,7 +244,7 @@ Not built. Agreed in the mock-up of 2026-11-23; full description in [guided-disc
 | Land shadow | `#E7DEF1` | `#0F1012` |
 | Borders and coast | `#A796BD` | `#7D6C97` |
 
-**Heritage-layer tints** (chips and filter rows; markers use the same hue with saturation +0.3 and lightness -0.17):
+**Heritage-layer tints** (built: `LC_TINT` is the layer text color on dark panels, `LC` the marker colors derived from it; on light panels text uses the marker color darkened. Markers use the same hue with saturation +0.3 and lightness -0.17; military and other stay neutral gray; music text on dark is `#D48CB3` for contrast):
 
 | Layer | Tint | Layer | Tint |
 |-------|------|-------|------|

@@ -4,6 +4,7 @@ import { SOURCES, RECORDS, SITE_RECORDS, POINT_RECORDS, EU_MAP, INSETS } from ".
 import JourneyBar from "./JourneyBar";
 import JourneyStart from "./JourneyStart";
 import { buildJourneyPath, disposeJourneyPath } from "./journeyPath";
+import { FONT_BODY, FONT_UI } from "./panelTheme";
 import PhotoGallery from "./PhotoGallery";
 import RelatedPlaces from "./RelatedPlaces";
 import { useRecordExtras } from "./recordExtras";
@@ -35,8 +36,12 @@ const SHAPE_GEO = {
   ring: () => new THREE.TorusGeometry(0.26, 0.1, 8, 16),
 };
 
-// Heritage-layer marker colors (used for 3D markers in both themes)
-const LC = { architecture: "#FF6B3D", art: "#B968D9", commerce: "#F5C518", "food/agriculture": "#3FBF6F", language: "#4AA3E0", military: "#94A0AE", music: "#FF5C8A", "politics/government": "#E84855", religion: "#9B6DD6", technology: "#3E9BD6", urban: "#2DC4A8", natural: "#5FD08A", other: "#A0A6B0" };
+// Heritage-layer colors, Immersive ECHO palette (docs/STYLEGUIDE.md).
+// LC: the 3D markers, in both themes. Each is its layer's tint with saturation +0.3 and lightness -0.17;
+// military and other stay neutral gray.
+const LC = { architecture: "#FF824C", art: "#F456DF", commerce: "#FFD646", "food/agriculture": "#E7AB4C", language: "#4B8EFF", military: "#94A0AE", music: "#A42468", "politics/government": "#FF4A42", religion: "#775FF9", technology: "#CAF23D", urban: "#41E4EF", natural: "#5FE953", other: "#A0A6B0" };
+// LC_TINT: layer-colored text on dark panels. Music is lightened from its tint (#B56A92) to keep 4.5:1.
+const LC_TINT = { architecture: "#F4C3AE", art: "#EBB5E4", commerce: "#F4E3A8", "food/agriculture": "#E0CBAA", language: "#AFC8F2", military: "#CCD2DB", music: "#D48CB3", "politics/government": "#F2A9A6", religion: "#C6BEF0", technology: "#D6E5A0", urban: "#A3E0E4", natural: "#B4E3B0", other: "#D5D7DC" };
 // Darkened variants so layer-colored TEXT keeps >=4.5:1 contrast on light panels
 function darkenForLight(hex) {
   const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
@@ -52,28 +57,28 @@ const LI = { architecture: "\u{1F3DB}️", art: "\u{1F3A8}", commerce: "\u{1F4B0
    when the theme switches. */
 const THEMES = {
   dark: {
-    bg: "#070a12", header: "rgba(7,10,18,0.95)", footer: "rgba(5,7,13,0.9)",
-    panel: "rgba(9,12,21,0.6)", panelSolid: "rgba(8,11,19,0.96)", popover: "rgba(8,11,19,0.98)", tooltip: "rgba(10,14,24,0.94)",
-    text: "#e8ecf2", body: "#c2cad8", strong: "#aeb6c4", muted: "#9aa3b4", muted2: "#8a93a5", faint: "#7a8498", off: "#6b7488",
-    border: "rgba(255,255,255,0.07)", border2: "rgba(255,255,255,0.09)", borderRow: "rgba(255,255,255,0.08)", border3: "rgba(255,255,255,0.12)",
-    inputBg: "rgba(255,255,255,0.04)", inputBorder: "rgba(255,255,255,0.32)", btnBg: "rgba(255,255,255,0.05)", chipBg: "rgba(255,255,255,0.06)", barBg: "rgba(255,255,255,0.04)",
-    accent: "#6ec6ff", accentDim: "#6ec6ff55", accentBg: "rgba(110,198,255,0.1)", hot: "#FF6B3D", hotBorder: "rgba(255,107,61,0.35)", danger: "#E84855",
-    histA: "rgba(110,198,255,0.35)", histB: "rgba(185,104,217,0.25)", thumbBorder: "#fff", optionBg: "#10141f",
-    titleGrad: "linear-gradient(90deg,#FF6B3D,#B968D9,#4AA3E0)", playGrad: "linear-gradient(135deg,#FF6B3D,#B968D9)",
-    lc: LC, srcAccent: "#7a9fd4",
-    scene: { bg: 0x070a12, ocean: 0x0c1322, gridA: 0x111a30, gridB: 0x0c1322, gridOp: 0.45, land: 0x35496e, coast: 0x6f8bc0, tile: 0x35496e, frame: 0x6f86ad, insetOutline: 0x8fa6cc, label: "#cdd9ec", labelBg: "rgba(16,24,42,0.92)", plane: 0x6ec6ff, amb: 0x6a7a9c, ambI: 1.15, fog: 0.0062 },
+    bg: "#1E1F22", header: "#26272B", footer: "#26272B",
+    panel: "#26272B", panelSolid: "#26272B", popover: "#2C2D32", tooltip: "#2C2D32",
+    text: "#F7F3E0", body: "#DDD9C8", strong: "#C9C5B6", muted: "#A9A69A", muted2: "#9C998E", faint: "#9C998E", off: "#77756D",
+    border: "rgba(247,243,224,0.09)", border2: "rgba(247,243,224,0.12)", borderRow: "rgba(247,243,224,0.09)", border3: "rgba(247,243,224,0.18)",
+    inputBg: "rgba(247,243,224,0.05)", inputBorder: "rgba(247,243,224,0.38)", btnBg: "rgba(247,243,224,0.06)", chipBg: "#2C2D32", barBg: "#2C2D32",
+    accent: "#DA80FF", accentDim: "#DA80FF66", accentBg: "#33263D", highlight: "#4B2F60", hot: "#DA80FF", hotBorder: "rgba(218,128,255,0.4)", danger: "#F2787F",
+    histA: "rgba(218,128,255,0.4)", histB: "rgba(136,67,163,0.3)", thumbBorder: "#F7F3E0", optionBg: "#26272B",
+    titleGrad: "linear-gradient(90deg,#F7F3E0,#DA80FF)", playGrad: "linear-gradient(135deg,#8843A3,#DA80FF)",
+    lc: LC_TINT, srcAccent: "#DA80FF",
+    scene: { bg: 0x161719, ocean: 0x1b1c1f, gridA: 0x2c2d32, gridB: 0x26272b, gridOp: 0.5, land: 0x35363d, coast: 0x7d6c97, tile: 0x35363d, frame: 0x7d6c97, insetOutline: 0x9a88b5, label: "#F7F3E0", labelBg: "rgba(38,39,43,0.92)", plane: 0xda80ff, planeOp: 0.06, amb: 0x8f8c96, ambI: 1.2, fog: 0.0062 },
   },
   light: {
-    bg: "#eef1f6", header: "rgba(248,250,253,0.96)", footer: "rgba(244,246,250,0.95)",
-    panel: "rgba(248,250,253,0.85)", panelSolid: "rgba(250,251,253,0.98)", popover: "rgba(252,253,255,0.99)", tooltip: "rgba(250,251,253,0.97)",
-    text: "#19212e", body: "#2c3645", strong: "#374253", muted: "#4a5568", muted2: "#525e72", faint: "#5a6678", off: "#6b7488",
-    border: "rgba(15,25,45,0.1)", border2: "rgba(15,25,45,0.13)", borderRow: "rgba(15,25,45,0.1)", border3: "rgba(15,25,45,0.18)",
-    inputBg: "rgba(15,25,45,0.03)", inputBorder: "rgba(15,25,45,0.35)", btnBg: "rgba(15,25,45,0.04)", chipBg: "rgba(15,25,45,0.06)", barBg: "rgba(15,25,45,0.05)",
-    accent: "#0c63b8", accentDim: "#0c63b855", accentBg: "rgba(12,99,184,0.08)", hot: "#b3400f", hotBorder: "rgba(179,64,15,0.4)", danger: "#b01c28",
-    histA: "rgba(12,99,184,0.3)", histB: "rgba(122,63,176,0.22)", thumbBorder: "#19212e", optionBg: "#f4f6fa",
-    titleGrad: "linear-gradient(90deg,#b3400f,#7a3fb0,#0c63b8)", playGrad: "linear-gradient(135deg,#c4501f,#8b3fb0)",
-    lc: LC_LIGHT, srcAccent: "#3a5d8f",
-    scene: { bg: 0xeef1f6, ocean: 0xd3deea, gridA: 0xdbe2ec, gridB: 0xe5eaf1, gridOp: 0.18, land: 0xb5c2d4, coast: 0x6d83a3, tile: 0xf7f9fc, frame: 0x4f637f, insetOutline: 0x44597a, label: "#243348", labelBg: "rgba(255,255,255,0.94)", plane: 0x0c63b8, amb: 0xa8b4c8, ambI: 1.5, fog: 0.0045 },
+    bg: "#FBF9F2", header: "#FFFFFF", footer: "#FFFFFF",
+    panel: "#FFFFFF", panelSolid: "#FFFFFF", popover: "#FFFFFF", tooltip: "#FFFFFF",
+    text: "#202124", body: "#33353A", strong: "#3C3E44", muted: "#5A5C63", muted2: "#62646B", faint: "#62646B", off: "#8A8C93",
+    border: "rgba(32,33,36,0.1)", border2: "rgba(32,33,36,0.14)", borderRow: "rgba(32,33,36,0.1)", border3: "rgba(32,33,36,0.2)",
+    inputBg: "#FFFFFF", inputBorder: "rgba(32,33,36,0.42)", btnBg: "rgba(32,33,36,0.04)", chipBg: "#F6F7FA", barBg: "#F6F7FA",
+    accent: "#8843A3", accentDim: "#8843A366", accentBg: "#F7EFFC", highlight: "#EAD7F7", hot: "#8843A3", hotBorder: "rgba(136,67,163,0.4)", danger: "#b01c28",
+    histA: "rgba(136,67,163,0.38)", histB: "rgba(218,128,255,0.28)", thumbBorder: "#202124", optionBg: "#FFFFFF",
+    titleGrad: "linear-gradient(90deg,#202124,#8843A3)", playGrad: "linear-gradient(135deg,#8843A3,#DA80FF)",
+    lc: LC_LIGHT, srcAccent: "#8843A3",
+    scene: { bg: 0xf4f0fa, ocean: 0xefe9f7, gridA: 0xe1d7ee, gridB: 0xe1d7ee, gridOp: 0.6, land: 0xfffefa, coast: 0xa796bd, tile: 0xfffefa, frame: 0x8a78a3, insetOutline: 0x8a78a3, label: "#202124", labelBg: "rgba(255,255,255,0.94)", plane: 0x8843a3, planeOp: 0.025, amb: 0xffffff, ambI: 2.1, fog: 0.003 },
   },
 };
 
@@ -127,8 +132,8 @@ function initWelcome() {
 }
 
 function initTheme() {
-  try { const s = localStorage.getItem("tm-theme"); if (s === "light" || s === "dark") return s; } catch (e) { }
-  return (typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+  try { if (localStorage.getItem("tm-theme") === "dark") return "dark"; } catch (e) { }
+  return "light";
 }
 
 export default function TimeMap() {
@@ -264,7 +269,7 @@ export default function TimeMap() {
     });
 
     const planeGeo = new THREE.PlaneGeometry(170, 150);
-    const planeMat = new THREE.MeshBasicMaterial({ color: sc.plane, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false });
+    const planeMat = new THREE.MeshBasicMaterial({ color: sc.plane, transparent: true, opacity: sc.planeOp, side: THREE.DoubleSide, depthWrite: false });
     const plane = new THREE.Mesh(planeGeo, planeMat);
     plane.rotation.x = -Math.PI / 2; plane.position.set(CX, yToH(2025), CZ); scene.add(plane);
     const edgeMat = new THREE.LineBasicMaterial({ color: sc.plane, transparent: true, opacity: 0.4 });
@@ -345,7 +350,7 @@ export default function TimeMap() {
     R.tileMats.forEach(m => m.color.set(sc.tile));
     R.frameMats.forEach(m => m.color.set(sc.frame));
     R.outlineMats.forEach(m => m.color.set(sc.insetOutline));
-    R.planeMat.color.set(sc.plane); R.edgeMat.color.set(sc.plane);
+    R.planeMat.color.set(sc.plane); R.planeMat.opacity = sc.planeOp; R.edgeMat.color.set(sc.plane);
     R.labels.forEach(L => { drawInsetLabel(L.ctx, L.label, sc); L.tex.needsUpdate = true; });
     const old = R.grid;
     const g = new THREE.GridHelper(220, 55, sc.gridA, sc.gridB); g.position.copy(old.position);
@@ -545,9 +550,9 @@ export default function TimeMap() {
   const relatedHere = useMemo(() => { const ids = new Set(RECORDS.map(r => r.id)); return extras.related.filter(r => ids.has(r.id)); }, [extras]);
   const openRecord = useCallback(id => { const r = RECORDS.find(x => x.id === id); if (r) setSel(r); }, []);
   const S = {
-    lbl: { display: "block", fontSize: rem(10), textTransform: "uppercase", letterSpacing: "0.13em", color: T.muted, marginBottom: 7, fontWeight: 600 },
-    inp: { width: "100%", padding: "7px 10px", background: T.inputBg, border: "1px solid " + T.inputBorder, borderRadius: 6, color: T.text, fontSize: rem(12), fontFamily: "inherit", boxSizing: "border-box" },
-    btn: { background: T.btnBg, border: "1px solid " + T.border2, borderRadius: 4, color: T.muted, fontSize: rem(10), cursor: "pointer", fontFamily: "inherit" }
+    lbl: { display: "block", fontSize: rem(10), fontFamily: FONT_UI, textTransform: "uppercase", letterSpacing: "0.13em", color: T.muted, marginBottom: 7, fontWeight: 600 },
+    inp: { width: "100%", padding: "7px 10px", background: T.inputBg, border: "1px solid " + T.inputBorder, borderRadius: 6, color: T.text, fontSize: rem(12), fontFamily: FONT_UI, boxSizing: "border-box" },
+    btn: { background: T.btnBg, border: "1px solid " + T.border2, borderRadius: 4, color: T.muted, fontSize: rem(10), cursor: "pointer", fontFamily: FONT_UI }
   };
   const shapeGlyph = (shape, color, on) => {
     const base = { width: 9, height: 9, boxSizing: "border-box", flexShrink: 0, background: on ? color : "transparent", border: "1.5px solid " + (on ? color : T.off) };
@@ -585,11 +590,12 @@ export default function TimeMap() {
   }, []);
 
   return (
-    <div className="tm-root" lang="en" style={{ fontFamily: "'DM Sans',sans-serif", background: T.bg, color: T.text, height: "100vh", display: "flex", flexDirection: "column", overflow: "hidden", colorScheme: theme }}>
+    <div className="tm-root" lang="en" style={{ fontFamily: FONT_BODY, background: T.bg, color: T.text, height: "100vh", display: "flex", flexDirection: "column", overflow: "hidden", colorScheme: theme }}>
       <style>{`
         .tm-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
         .tm-root :focus-visible{outline:2px solid ${T.accent};outline-offset:2px;border-radius:4px;}
         .tm-root a:focus-visible,.tm-root button:focus-visible,.tm-root [role="slider"]:focus-visible,.tm-root input:focus-visible,.tm-root select:focus-visible{outline:2px solid ${T.accent};outline-offset:2px;}
+        .tm-root .tm-filters input:focus-visible,.tm-root .tm-filters select:focus-visible{outline:none;border-color:${T.accent};box-shadow:0 0 0 3px ${T.highlight};}
         .tm-sites:focus-within{position:absolute;left:14px;top:14px;bottom:14px;width:360px;max-width:calc(100% - 28px);height:auto;clip:auto;overflow:auto;white-space:normal;background:${T.popover};border:1px solid ${T.accent};border-radius:9px;padding:14px;z-index:40;}
         .tm-sites table{width:100%;border-collapse:collapse;font-size:0.75rem;color:${T.body};}
         .tm-sites caption{text-align:left;color:${T.strong};font-size:0.75rem;margin-bottom:8px;}
@@ -614,7 +620,7 @@ export default function TimeMap() {
       <div style={{ padding: "12px 22px", borderBottom: "1px solid " + T.border, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexShrink: 0, background: T.header, zIndex: 5, flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <button onClick={() => setPanelOpen(v => !v)} aria-expanded={panelOpen} aria-controls="tm-filters" style={{ ...S.btn, minHeight: 30, minWidth: 30, padding: "4px 9px", fontSize: rem(13), borderRadius: 6 }} aria-label={panelOpen ? "Hide filters panel" : "Show filters panel"}><span aria-hidden="true">{"☰"}</span></button>
-          <h1 style={{ fontFamily: "'Playfair Display',serif", fontSize: rem(23), fontWeight: 700, margin: 0, letterSpacing: "-0.02em", background: T.titleGrad, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>5D TimeMap</h1>
+          <h1 style={{ fontFamily: FONT_UI, fontSize: rem(23), fontWeight: 700, margin: 0, letterSpacing: "-0.02em", backgroundImage: T.titleGrad, WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent" }}>5D TimeMap</h1>
           <span className="tm-hint" style={{ fontSize: rem(12), color: T.muted, fontWeight: 300 }}>{SITE_RECORDS.length} sites {String.fromCharCode(183)} {POINT_RECORDS.length} institutions {String.fromCharCode(183)} real coordinates</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: rem(12), color: T.muted }}>
@@ -646,7 +652,7 @@ export default function TimeMap() {
               const accent = def.kind === "point" ? (theme === "light" ? darkenForLight(def.color) : def.color) : T.srcAccent;
               const markerColor = def.color || T.srcAccent;
               return (
-                <button key={id} onClick={() => tSrc(id)} aria-pressed={on} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minHeight: 30, padding: "7px 9px", background: on ? accent + "18" : "transparent", border: "1px solid " + (on ? accent + "40" : T.border2), borderRadius: 6, cursor: "pointer", color: on ? accent : T.strong, fontSize: rem(11.5), fontFamily: "inherit", textAlign: "left" }}>
+                <button key={id} onClick={() => tSrc(id)} aria-pressed={on} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minHeight: 30, padding: "7px 9px", background: on ? accent + "18" : "transparent", border: "1px solid " + (on ? accent + "40" : T.border2), borderRadius: 6, cursor: "pointer", color: on ? accent : T.strong, fontSize: rem(11.5), fontFamily: FONT_UI, textAlign: "left" }}>
                   {shapeGlyph(def.shape, markerColor, on)}
                   <span style={{ flex: 1 }}>{def.label}</span><span style={{ fontSize: rem(10), opacity: 0.7 }}>{srcCounts[id]}</span>
                 </button>
@@ -659,7 +665,7 @@ export default function TimeMap() {
             {Object.entries(LC).map(([l, markerColor]) => {
               const textColor = TLC[l];
               return (
-                <button key={l} onClick={() => tl(l)} aria-pressed={ly.has(l)} style={{ display: "flex", alignItems: "center", gap: 7, minHeight: 26, padding: "5px 8px", background: ly.has(l) ? textColor + "14" : "transparent", border: "1px solid " + (ly.has(l) ? textColor + "33" : T.border), borderRadius: 5, cursor: "pointer", color: ly.has(l) ? textColor : T.strong, fontSize: rem(11), textAlign: "left", fontFamily: "inherit" }}>
+                <button key={l} onClick={() => tl(l)} aria-pressed={ly.has(l)} style={{ display: "flex", alignItems: "center", gap: 7, minHeight: 26, padding: "5px 8px", background: ly.has(l) ? textColor + "14" : "transparent", border: "1px solid " + (ly.has(l) ? textColor + "33" : T.border), borderRadius: 5, cursor: "pointer", color: ly.has(l) ? textColor : T.strong, fontSize: rem(11), textAlign: "left", fontFamily: FONT_UI }}>
                   <span aria-hidden="true" style={{ width: 9, height: 9, borderRadius: "50%", background: ly.has(l) ? markerColor : "transparent", border: "1.5px solid " + (ly.has(l) ? markerColor : T.off), boxSizing: "border-box", flexShrink: 0 }} /><span style={{ flex: 1 }}>{l}</span><span style={{ fontSize: rem(10), opacity: 0.7 }}>{lc[l] || 0}</span>
                 </button>
               );
@@ -744,7 +750,7 @@ export default function TimeMap() {
                 onKeyDown={e => { if (e.key === "Escape") setHelpOpen(false); }}
                 style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%,-50%)", width: 420, maxWidth: "calc(100% - 40px)", maxHeight: "calc(100% - 40px)", overflowY: "auto", background: T.popover, border: "1px solid " + T.accentDim, borderRadius: 12, padding: "20px 24px", zIndex: 50, boxShadow: "0 12px 48px rgba(0,0,0,0.4)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
-                  <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: rem(18), margin: 0, color: T.text }}>How to read this map</h2>
+                  <h2 style={{ fontFamily: FONT_UI, fontSize: rem(18), margin: 0, color: T.text }}>How to read this map</h2>
                   <button onClick={() => setHelpOpen(false)} aria-label="Close help" style={{ background: "none", border: "none", color: T.strong, fontSize: rem(20), cursor: "pointer", minWidth: 28, minHeight: 28 }}><span aria-hidden="true">{String.fromCharCode(215)}</span></button>
                 </div>
                 <div style={{ fontSize: rem(12.5), color: T.body, lineHeight: 1.7 }}>
@@ -763,8 +769,8 @@ export default function TimeMap() {
             <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 9, flexWrap: "wrap" }}>
               <button onClick={() => setPlaying(p => !p)} aria-pressed={playing} aria-label={playing ? "Pause the time sweep" : "Play the time sweep"} style={{ width: 40, height: 40, borderRadius: "50%", border: "none", background: playing ? T.danger : T.playGrad, color: "#fff", fontSize: rem(15), cursor: "pointer", flexShrink: 0 }}><span aria-hidden="true">{playing ? String.fromCharCode(10074, 10074) : String.fromCharCode(9654)}</span></button>
               <div style={{ flexShrink: 0, minWidth: 128 }}>
-                <div style={{ fontFamily: "'Playfair Display',serif", fontSize: rem(24), fontWeight: 700, lineHeight: 1, color: T.text }}>{fy(year)}</div>
-                <div style={{ fontSize: rem(10), color: T.muted, marginTop: 2, textTransform: "uppercase", letterSpacing: "0.1em" }}>Sweep year</div>
+                <div style={{ fontFamily: FONT_UI, fontSize: rem(24), fontWeight: 700, lineHeight: 1, color: T.text }}>{fy(year)}</div>
+                <div style={{ fontSize: rem(10), color: T.muted, marginTop: 2, fontFamily: FONT_UI, textTransform: "uppercase", letterSpacing: "0.1em" }}>Sweep year</div>
               </div>
               <button onClick={() => setFocusMode(f => !f)} aria-pressed={focusMode} style={{ ...S.btn, minHeight: 28, padding: "6px 12px", borderRadius: 16, color: focusMode ? T.accent : T.muted, borderColor: focusMode ? T.accentDim : T.border2, background: focusMode ? T.accentBg : T.btnBg }}>Spotlight active</button>
               <div style={{ flex: 1 }} />
@@ -804,7 +810,7 @@ export default function TimeMap() {
                 <div aria-hidden="true" style={{ width: 40, height: 40, borderRadius: 10, background: selAccent + "1c", display: "flex", alignItems: "center", justifyContent: "center", fontSize: rem(20) }}>{isPt ? "\u{1F3DB}️" : (LI[sel.ht] || "\u{1F4CD}")}</div>
                 <button onClick={() => setSel(null)} aria-label="Close details panel" style={{ background: "none", border: "none", color: T.strong, fontSize: rem(21), cursor: "pointer", minWidth: 28, minHeight: 28, padding: "0 4px" }}><span aria-hidden="true">{String.fromCharCode(215)}</span></button>
               </div>
-              <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: rem(19), fontWeight: 700, margin: "10px 0 8px", lineHeight: 1.3, color: T.text }}>{sel.n}</h2>
+              <h2 style={{ fontFamily: FONT_UI, fontSize: rem(19), fontWeight: 700, margin: "10px 0 8px", lineHeight: 1.3, color: T.text }}>{sel.n}</h2>
               <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                 {isPt
                   ? <><span style={{ padding: "2px 9px", borderRadius: 14, fontSize: rem(10.5), fontWeight: 500, background: selAccent + "1c", color: theme === "light" ? darkenForLight(selDef.color) : selDef.color }}>{sel.ot}</span>
@@ -822,7 +828,7 @@ export default function TimeMap() {
                       ? [["City", sel.ci], ["Country", sel.c], ["Role", sel.role], ["Network", sel.net], ["Source", selDef.label]]
                       : [["City", sel.ci], ["Country", sel.c], ["Type", sel.ot], ["Founded", sel.sy != null ? fy(sel.sy) : "no data"], ["Network", sel.net], ["Source", selDef.label]]
                     ).filter(x => x[1]).map(([l, v]) => (
-                      <div key={l}><div style={{ fontSize: rem(9), textTransform: "uppercase", letterSpacing: "0.1em", color: T.muted, marginBottom: 2 }}>{l}</div><div style={{ fontSize: rem(12), color: T.body }}>{v || "N/A"}</div></div>
+                      <div key={l}><div style={{ fontSize: rem(9), fontFamily: FONT_UI, textTransform: "uppercase", letterSpacing: "0.1em", color: T.muted, marginBottom: 2 }}>{l}</div><div style={{ fontSize: rem(12), color: T.body }}>{v || "N/A"}</div></div>
                     ))}
                   </div>
                   {sel.net && <div style={{ fontSize: rem(10.5), color: theme === "light" ? darkenForLight(selDef.color) : selDef.color, marginBottom: 12, padding: "5px 10px", background: selDef.color + "18", border: "1px solid " + selDef.color + "33", borderRadius: 6, display: "inline-block" }}>Also part of: {sel.net}</div>}
@@ -834,14 +840,14 @@ export default function TimeMap() {
                   <p style={{ fontSize: rem(12.5), color: T.muted, lineHeight: 1.65, margin: "0 0 18px" }}>{sel.d}</p>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 13, marginBottom: 18 }}>
                     {[["Country", sel.c], ["City", sel.ci], ["Period", (sel.ap || "undated") + (sel.og ? " (ongoing)" : "")], ["Inscribed", sel.yi], ["UNESCO criteria", sel.cr], ["Source", selDef.label], ["Note", sel.ov ? "overseas territory (shown on inset tile)" : null]].filter(x => x[1] != null).map(([l, v]) => (
-                      <div key={l}><div style={{ fontSize: rem(9), textTransform: "uppercase", letterSpacing: "0.1em", color: T.muted, marginBottom: 2 }}>{l}</div><div style={{ fontSize: rem(12), color: T.body }}>{v || "N/A"}</div></div>
+                      <div key={l}><div style={{ fontSize: rem(9), fontFamily: FONT_UI, textTransform: "uppercase", letterSpacing: "0.1em", color: T.muted, marginBottom: 2 }}>{l}</div><div style={{ fontSize: rem(12), color: T.body }}>{v || "N/A"}</div></div>
                     ))}
                   </div>
                   {(sel.natural_top || sel.ht === "natural") ? (
                     <div style={{ fontSize: rem(11), color: T.muted, lineHeight: 1.6, marginBottom: 18 }}>Natural site: a landscape or formation with no human start date. It sits at the top of the time axis and reads as always present.</div>
                   ) : sel.sy != null ? (
                     <>
-                      <div style={{ fontSize: rem(9), textTransform: "uppercase", letterSpacing: "0.1em", color: T.muted, marginBottom: 6 }}>Period of creation / use{sel.fl === "geological" ? " (geological, approximate)" : ""}{sel.sy < -3000 ? " (begins before the timeline range)" : ""}</div>
+                      <div style={{ fontSize: rem(9), fontFamily: FONT_UI, textTransform: "uppercase", letterSpacing: "0.1em", color: T.muted, marginBottom: 6 }}>Period of creation / use{sel.fl === "geological" ? " (geological, approximate)" : ""}{sel.sy < -3000 ? " (begins before the timeline range)" : ""}</div>
                       <div style={{ position: "relative", height: 26, background: T.barBg, borderRadius: 5, overflow: "hidden", marginBottom: 6 }}>
                         <div style={{ position: "absolute", height: "100%", borderRadius: 5, left: Math.max(0, (sel.sy + 3000) / 5025 * 100) + "%", width: Math.min(100, Math.max(1.5, ((sel.og ? 2025 : sel.ey) - Math.max(sel.sy, -3000)) / 5025 * 100)) + "%", background: "linear-gradient(90deg," + LC[sel.ht] + "66," + LC[sel.ht] + "28)" }} />
                         <span style={{ position: "absolute", left: 6, top: 6, fontSize: rem(10), color: T.muted2 }}>{fy(sel.sy)}</span>
