@@ -76,9 +76,9 @@ Memory is higher than the 0.3 to 0.5 GB estimated in the analysis.
 
 ## Measuring search quality
 
-`make search-check` sends 34 fixed queries (8 languages, 4 of them nonsense; 28 until 2026-11-25) to the running backend. Each query lists places that belong in its journey and how many a good journey should contain. The output gives, per query, the expected places found and the other stops, then totals. The expected lists are not complete, so "other" stops are not all wrong: "ancient greek temples" also returns the Heraion of Samos, which is correct. A query can also name the place its journey must start with. Stops the server marks as related are counted apart.
+`make search-check` sends 39 fixed queries (8 languages, 4 of them nonsense; 28 until 2026-11-25) to the running backend. Each query lists places that belong in its journey and how many a good journey should contain. The output gives, per query, the expected places found and the other stops, then totals. The expected lists are not complete, so "other" stops are not all wrong: "ancient greek temples" also returns the Heraion of Samos, which is correct. A query can also name the place its journey must start with. Stops the server marks as related are counted apart.
 
-**Current (2026-11-25): 27 of 34 queries pass, 107 expected stops, 63 other stops.** As first built: 21 of 28. The six queries added on 2026-11-25 are narrow topics ("Gaudí architecture", "Gaudí", "Le Corbusier", "windmills") and two controls; before the relevance fix described in [journey-search-deployment.md](./journey-search-deployment.md), four of them failed and the total was 22 of 33. The same seven older queries fail before and after. Run the check before and after any change to search.
+**Current (2026-11-25): 32 of 39 queries pass, 111 expected stops, 59 other stops.** As first built: 21 of 28. The eleven queries added on 2026-11-25 are narrow topics and named places ("Gaudí architecture", "gaudí work", "works of gaudi", "Le Corbusier", "visby", "tokaj wine", "salt mines", "windmills") and controls; all eleven pass with the two relevance rules described in [journey-search-deployment.md](./journey-search-deployment.md). The seven queries that fail are the same seven that failed when search was first built, all in other languages. Run the check before and after any change to search.
 
 ## Experiments that did not help (2026-11-23)
 
@@ -97,7 +97,9 @@ Each was measured with the check above. None is in the code.
 | Threshold 0.40 instead of 0.5 | 22/28 | 97 / 66 | One more query, 11 more unexpected stops, and "zzzz qqqq" (0.45) would count as a match. Not adopted |
 | Keyword matches must also reach a minimum similarity (0.15 to 0.35) | 21/28 | 94 / 54 at best | No real change |
 | 2026-11-25, with the anchor rule in place: compare by meaning only the anchor words of the query | 24/33 | 90 / 60 | Worse. A foreign word that happens to be in one record becomes the whole query ("arte" in "arte rupestre prehistórico" returned art museums). Dropping only the generic words is what was kept |
-| 2026-11-25: similarity threshold 0.6 instead of 0.5 when the query has anchors | 25/34 | 101 / 63 | Worse: "monasteries" and "Bergwerke und Industrie" lose stops. Not adopted |
+| 2026-11-25: similarity threshold 0.6 instead of 0.5 when the query has anchors | 25/34 | 101 / 63 | Worse: "monasteries" and "Bergwerke und Industrie" lose stops. Not adopted for anchors in general; adopted later only for queries that name a place |
+| 2026-11-25, for "gaudí work": keep keyword matches scoring at least 40 to 60% of the best one | 26 to 27 of 37 | 103 / 77 to 83 | Worse: "monasteries" and "châteaux de la Renaissance" lose stops, and "gaudí work" keeps an unrelated stop |
+| 2026-11-25, for "gaudí work": a record must cover at least 40 to 60% of the anchors by rarity | 26/37 | 96 to 100 / 81 to 90 | Worse: an incidental rare word takes over ("rivers" in "castles on rivers" returns no castle) |
 
 **Cost of the larger model**, measured in the same way as the current one:
 
@@ -116,7 +118,7 @@ Each was measured with the check above. None is in the code.
 - **Italian is weaker.** "castelli medievali" mixes castles with Reims cathedral and Arles; "città del Rinascimento" includes Arles and Reims. Similarities are high (about 0.7) for loosely related records.
 - **Keyword noise from foreign words.** "arte rupestre prehistórico" ends with Centro de Arte Oliva (2013) because "arte" matches its name.
 - **Narrow topics** (windmills, Gaudí: one or two matching records) now give a journey that starts with the match and goes on to related places, labeled as such (2026-11-25).
-- **A weak match by meaning still counts as a match.** With all sources switched on, "Gaudí" also returns a museum at a similarity just above 0.5. With the default sources it does not.
+- **A weak match by meaning still counts as a match** when the query names no place: a record just above 0.5 is treated like a strong one. For queries that name a place the threshold is 0.6.
 - **A generic word in another language is not recognized as generic.** "Gaudí arquitectura" is compared by meaning as a whole, so architecture sites can come back as matches.
 - **`lang` is still ignored.** The model handles languages itself; the field is kept for a future use (for example answering in the visitor's language).
 - **One process.** The embedder is loaded once per backend process; running several workers multiplies the memory.

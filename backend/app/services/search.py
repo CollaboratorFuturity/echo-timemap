@@ -19,6 +19,7 @@ import math
 import re
 import unicodedata
 from collections import Counter
+from dataclasses import dataclass
 from collections.abc import Iterable
 
 import numpy as np
@@ -37,10 +38,15 @@ NAME_WEIGHT = 3.0  # a query word found in the name counts this many times a wor
 PREFIX_MIN_LENGTH = 6  # "industr..." may match by prefix; short words must match whole
 # A query word found in more than this share of all records says little on its own ("architecture", "France").
 GENERIC_SHARE = 0.1
+# A query word that is part of a place's name and found in at most this many records names that place ("gaudi", "visby").
+NAMED_MAX = 3
 
 # Cosine similarity below this is not "about the same thing". Measured 2026-11-23 with the multilingual MiniLM
 # model: real queries put their best records at 0.59 to 0.87, nonsense ("zzzz qqqq", "pizza recipe") at 0.45 or less.
 MIN_SIMILARITY = 0.5
+# When the query names a place, keyword search finds it, and the model knows little about proper names:
+# a record then counts as a match by meaning only when it is clearly close. Measured with scripts/search_queries.json.
+STRICT_SIMILARITY = 0.6
 SIMILAR_CANDIDATES = 30
 FUSION_K = 60  # reciprocal rank fusion constant; the usual value
 
@@ -76,20 +82,44 @@ def _matches(term: str, words: Iterable[str]) -> bool:
     return term in words
 
 
-def split_terms(terms: list[str], texts: list[str]) -> tuple[list[str], list[str]]:
-    """Sort the query words by what they tell: (anchors, generic).
+@dataclass(frozen=True)
+class QueryWords:
+    """The words of a query, sorted by what they tell (see split_terms)."""
 
-    An anchor singles out records: it is found in at least one record and in no more than GENERIC_SHARE
-    of them. A generic word is in more than that. In "Gaudí architecture", "gaudi" is the anchor and
-    "architecture" is generic. Words found in no record (another language, a typo) are neither.
+    anchors: list[str]
+    generic: list[str]
+    named: list[str]
 
-    When a query has anchors, they decide what matches by keyword: a record that only shares a generic
-    word with the query is not about the same thing.
+    @property
+    def required(self) -> list[str] | None:
+        """The words of which a record must contain at least one to match by keyword; None = any query word."""
+        return self.named or self.anchors or None
+
+
+def split_terms(terms: list[str], documents: list[tuple[str, str]]) -> QueryWords:
+    """Sort the query words by what they tell. `documents` are (record name, searchable text) of every record.
+
+    generic   found in more than GENERIC_SHARE of the records ("architecture", "France"): says little.
+    anchors   found in at least one record and in no more than that share ("cathedral", "work", "gaudi").
+    named     anchors that are a whole word of a record's name and in at most NAMED_MAX records
+              ("gaudi", "visby"): the visitor is asking for that place.
+    Words found in no record (another language, a typo) are in none of the three.
+
+    These decide what matches by keyword. When the query names a place, a record must contain that
+    name: "gaudí work" is about Gaudí, not about everything with "Works" in its name. Otherwise a
+    record must contain an anchor, when there are any: one that only shares a generic word with the
+    query is not about the same thing.
     """
-    words = [set(tokens(text)) for text in texts]
+    words = [set(tokens(text)) for _name, text in documents]
+    names = [set(tokens(name)) for name, _text in documents]
     limit = GENERIC_SHARE * len(words)
     count = {term: sum(_matches(term, w) for w in words) for term in dict.fromkeys(terms)}
-    return [t for t, n in count.items() if 0 < n <= limit], [t for t, n in count.items() if n > limit]
+    anchors = [t for t, n in count.items() if 0 < n <= limit]
+    return QueryWords(
+        anchors=anchors,
+        generic=[t for t, n in count.items() if n > limit],
+        named=[t for t in anchors if count[t] <= NAMED_MAX and any(t in name for name in names)],
+    )
 
 
 def without_generic(query: str, generic: list[str]) -> str:
@@ -128,7 +158,7 @@ def pack(vector: list[float]) -> bytes:
     return np.asarray(vector, dtype=np.float32).tobytes()
 
 
-def similar(query_vector: list[float], embedded: list[tuple[Record, bytes]]) -> list[tuple[Record, float]]:
+def similar(query_vector: list[float], embedded: list[tuple[Record, bytes]], minimum: float = MIN_SIMILARITY) -> list[tuple[Record, float]]:
     """Records whose text means something close to the query, closest first."""
     if not embedded:
         return []
@@ -137,7 +167,7 @@ def similar(query_vector: list[float], embedded: list[tuple[Record, bytes]]) -> 
     lengths = np.linalg.norm(matrix, axis=1) * np.linalg.norm(query)
     scores = np.divide(matrix @ query, lengths, out=np.zeros(len(embedded), dtype=np.float32), where=lengths > 0)
     best = np.argsort(-scores, kind="stable")[:SIMILAR_CANDIDATES]
-    return [(embedded[i][0], float(scores[i])) for i in best if scores[i] >= MIN_SIMILARITY]
+    return [(embedded[i][0], float(scores[i])) for i in best if scores[i] >= minimum]
 
 
 def fuse(*rankings: list[tuple[Record, float]]) -> list[tuple[Record, float]]:

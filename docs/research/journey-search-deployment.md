@@ -24,6 +24,8 @@
 
 **0. The words that single out records decide what matches** (`split_terms` in `search.py`). Each query word is counted across all records. A word found in at least one record and in no more than a tenth of them is an *anchor* ("gaudi", "cathedral"); a word in more than a tenth is *generic* ("architecture", "France"); a word in no record is neither. When the query has anchors, a record must contain one of them to match by keyword, and the generic words are left out of the text that is compared by meaning. So "Gaudí architecture" no longer matches every record about architecture. A query with no anchors (only generic words, or another language) is searched whole, as before.
 
+**A named place must be matched.** An anchor that is a whole word of a record's name and is found in at most 3 records (`NAMED_MAX`) *names* that place: "gaudi", "visby", "tokaj", "corbusier". When the query has one, a record must contain it to match by keyword, and a record counts as a match by meaning only at a similarity of 0.6 or more (`STRICT_SIMILARITY`) instead of 0.5, because the model knows little about proper names. So "gaudí work" is about Gaudí and no longer returns every site with "Works" in its name ("Venetian Works of Defence"). The rare word must be in a *name*: "rivers" in "castles on rivers" is rare too, but it is only in descriptions, so it does not take over the query.
+
 **1. Search ranks the candidates.** The request's filters (`sources`, `layers`, `country`) are applied first, so only allowed records can be ranked. Each remaining record is scored against the query words; the best 30 go forward.
 
 **2. Rules pick the stops**, going down the list from the best match:
@@ -89,6 +91,7 @@ They depend only on the `records` table: on first start, on startup when `search
 
 ## Known issues
 
+- **A foreign word that happens to be a word of one record's name is taken for a named place.** "arte" in "arte rupestre prehistórico" is a word of "Centro de Arte Oliva". That query already failed before the rule and still does.
 - **Why this was added (2026-11-25).** "Gaudí architecture" returned one Gaudí site and six places that only shared the word "architecture" (it is also a heritage layer, in 78 records). The merge of the two rankings looks at positions only, so the Gaudí record's much higher keyword score did not keep it first, and the journey always filled up to 7 stops.
 - **Articles and prepositions of French, German, Spanish, Italian, Dutch and Portuguese are stopwords**, so "Le Corbusier" does not match every name with "Le".
 - **Keyword matching is literal.** On its own it finds nothing for a query in another language; search by meaning now covers that (see `vector-search-deployment.md`). A word in the name still wins even when incidental: "gothic cathedrals in France" also returns Mont-Saint-Michel and the Santiago routes, whose names or text contain "France".

@@ -97,7 +97,7 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 - [x] `GET /api/v1/journeys/themes`: the six preset themes, stored as searches
 - [x] Vector search: FastEmbed with `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, one embedding per record in `search_documents`, merged with the keyword ranking; model baked into the backend image so the server makes no download at run time
 - [x] Repeatable quality check, `make search-check`: 28 fixed queries with expected places; baseline 21 pass. Wikipedia context and a larger model were tried against it and rejected
-- [x] Relevance fix (2026-11-25): the query words that single out records decide what matches, so "Gaudí architecture" no longer returns every architecture site; a journey with one or two matches starts with them and is completed with related places, marked `via: related` and labeled in the interface. Quality check: 27 of 34 (the 28 original queries unchanged at 21)
+- [x] Relevance fix (2026-11-25): the query words that single out records decide what matches, so "Gaudí architecture" no longer returns every architecture site; a journey with one or two matches starts with them and is completed with related places, marked `via: related` and labeled in the interface. A query that names a place ("gaudí work", "visby") must match that name, so other records with "Works" in their name are kept out. Quality check: 32 of 39 (the 28 original queries unchanged at 21)
 - [x] Query trial (26 requests in 8 languages) and memory measured in the backend container: about 0.7 GB with the model loaded (results in the deployment document)
 
 ### Frontend

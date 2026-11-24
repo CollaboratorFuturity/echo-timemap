@@ -151,10 +151,23 @@ async def test_query_is_validated(client, seeded):
 def test_split_terms_tells_anchors_from_generic_words():
     texts = ["Works of Antoni Gaudí architecture", "Mudejar Architecture of Aragon architecture", "Roman architecture",
              "Old town urban", "Vineyard food", "Cathedral religion", "Mine technology", "Castle military", "Cave art", "Bridge technology", "Canal technology"]
-    anchors, generic = search.split_terms(["gaudi", "architecture", "zzzz"], texts)
-    assert anchors == ["gaudi"]                 # in one record of eleven
-    assert generic == ["architecture"]          # in three of eleven: more than a tenth
-    # "zzzz" is in no record: neither an anchor nor generic
+    words = search.split_terms(["gaudi", "architecture", "zzzz"], [(t, t) for t in texts])
+    assert words.anchors == ["gaudi"]           # in one record of eleven
+    assert words.generic == ["architecture"]    # in three of eleven: more than a tenth
+    assert words.named == ["gaudi"]             # a whole word of a record's name, in very few records
+    assert words.required == ["gaudi"]
+    # "zzzz" is in no record: in none of the three
+
+
+def test_a_word_names_a_place_only_when_it_is_rare_and_in_a_name():
+    documents = [("Works of Antoni Gaudí", "Works of Antoni Gaudí"), ("Venetian Works of Defence", "Venetian Works of Defence"),
+                 ("The works of Jože Plečnik", "The works of Jože Plečnik"), ("Architectural Work of Le Corbusier", "Architectural Work of Le Corbusier"),
+                 ("Semmering Railway", "Semmering Railway feat of civil engineering")] + [(f"Town {i}", f"Town {i} urban") for i in range(40)]
+    words = search.split_terms(["gaudi", "work", "engineering"], documents)
+    assert words.named == ["gaudi"]             # "work" is in four names: too many; "engineering" is in no name
+    assert words.anchors == ["gaudi", "work", "engineering"]
+    assert search.split_terms(["work"], documents).required == ["work"]      # without a named place, any anchor will do
+    assert search.split_terms(["zzzz"], documents).required is None
 
 
 def test_rank_with_must_ignores_records_that_only_share_a_generic_word():
@@ -186,6 +199,13 @@ async def test_one_match_starts_the_journey_and_related_places_complete_it(clien
     assert {s["record"]["id"] for s in stops[1:]} <= {x["id"] for x in related}     # and each comes from its links
     years = [s["record"]["sy"] for s in stops[1:]]
     assert years == sorted(years)
+
+
+async def test_naming_a_place_keeps_out_records_that_share_another_word(client, seeded):
+    for query in ("gaudí work", "works of Gaudi"):
+        stops = (await client.post("/api/v1/journeys", json={"q": query})).json()["stops"]
+        assert [s["record"]["n"] for s in stops if s["via"] == "match"] == ["Works of Antoni Gaudí"], query
+        assert len(stops) >= journeys.MIN_STOPS                                # completed with related places
 
 
 async def test_a_journey_with_enough_matches_has_no_related_stops(client, seeded):

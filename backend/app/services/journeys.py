@@ -25,7 +25,7 @@ from app.models.timemap import Record, RecordImage, RecordLink, SearchDocument
 from app.services.embeddings import Embedder
 from app.services.images import image_to_api, is_downloaded
 from app.services.links import describe, link_to_api
-from app.services.search import fuse, rank, similar, split_terms, tokens, without_generic
+from app.services.search import MIN_SIMILARITY, STRICT_SIMILARITY, fuse, rank, similar, split_terms, tokens, without_generic
 
 CANDIDATES = 30
 MAX_STOPS = 7
@@ -136,13 +136,14 @@ async def build_journey(
 
     # Which query words single out records is judged against every record, not only those the filters allow.
     terms = search_terms(query)
-    anchors, generic = split_terms(terms, list((await session.scalars(select(SearchDocument.text))).all()))
-    ranked = rank(terms, [(record, text) for record, text, _vector, _model in rows], must=anchors or None)
+    everything = (await session.execute(select(Record.name, SearchDocument.text).join(SearchDocument, SearchDocument.record_id == Record.id))).all()
+    words = split_terms(terms, [(name, text) for name, text in everything])
+    ranked = rank(terms, [(record, text) for record, text, _vector, _model in rows], must=words.required)
     if embedder is not None:
         embedded = [(record, vector) for record, _text, vector, model in rows if vector and model == embedder.model_name]
         if embedded:
-            query_vector = (await asyncio.to_thread(embedder.embed, [meaning_query(query, generic)]))[0]
-            ranked = fuse(ranked, similar(query_vector, embedded))
+            query_vector = (await asyncio.to_thread(embedder.embed, [meaning_query(query, words.generic)]))[0]
+            ranked = fuse(ranked, similar(query_vector, embedded, STRICT_SIMILARITY if words.named else MIN_SIMILARITY))
 
     spread = country is None
     matched = pick_stops(ranked, spread=spread)
