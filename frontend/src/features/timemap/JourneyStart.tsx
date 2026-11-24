@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { trapTab } from "./focusTrap";
+// The Immersive ECHO logo for dark backgrounds, copied from the project's website repository
+// (echoimmersive_web, public/logos/logo-horizontal-light.png) so it is served from this origin.
+import logo from "./immersive-echo-logo.png";
 import { createJourney, fetchThemes, type JourneyFilters, type JourneyResult } from "./journeys";
 
 type Status = "idle" | "loading" | "none" | "error";
@@ -65,7 +68,7 @@ export default function JourneyStart({ filters, onStart, onClose }: {
         <div className="askhero">
           <button className="askclose" type="button" onClick={onClose} aria-label="Close and explore the map"><span aria-hidden="true">×</span></button>
           <div className="top">
-            <span className="wordmark">Immersive<br />ECHO</span>
+            <img src={logo} alt="Immersive ECHO" width={165} height={30} />
             <span className="tag">5D TimeMap</span>
           </div>
           <h2 id="tm-ask-title">What would you like to <em>discover?</em></h2>

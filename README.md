@@ -72,6 +72,7 @@ echo-timemap/
 │   │   │   ├── DetailsPanel.tsx # Journey introduction, stop, detour or a single place
 │   │   │   ├── Gallery.tsx      # Photos with crossfade, slow zoom, pause, author and license
 │   │   │   ├── JourneyStart.tsx # Welcome card: "What would you like to discover?", themes
+│   │   │   ├── immersive-echo-logo.png # Logo for dark backgrounds, from the echoimmersive_web repository
 │   │   │   ├── Tutorial.tsx     # Four tips with a spotlight, shown with the first journey
 │   │   │   ├── HelpDialog.tsx   # "How to read this map"
 │   │   │   ├── SitesTable.tsx   # Text alternative to the map for screen readers and keyboards

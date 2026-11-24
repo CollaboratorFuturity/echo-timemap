@@ -230,7 +230,7 @@ Settled in the mock-up. It keeps the current organization of the page: side menu
 
 Tokens are in [STYLEGUIDE.md](../STYLEGUIDE.md) under "Planned redesign".
 
-**Built 2026-11-24** as described in the table, including the flat map. Differences: institutions (museums, ECHO partners) keep their source shapes as flat markers; the welcome card shows a text wordmark, since the logo may not be loaded from another site; the photo slideshow has a pause button.
+**Built 2026-11-24** as described in the table, including the flat map. Differences: institutions (museums, ECHO partners) keep their source shapes as flat markers; the welcome card shows the logo from a file in this repository (added 2026-11-25), since it may not be loaded from another site; the photo slideshow has a pause button.
 
 **Conflicts with the rules at the time, and how they were resolved:**
 
