@@ -29,6 +29,7 @@ export interface JourneyFilters {
 /** A journey being followed: its stops and the one the visitor is at. */
 export interface ActiveJourney {
   query: string;
+  matches: number; // records that matched before the stops were chosen
   stops: JourneyStop[];
   index: number;
 }

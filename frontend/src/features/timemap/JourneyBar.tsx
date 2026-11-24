@@ -5,11 +5,9 @@ import { relatedSentence } from "./recordExtras";
 
 const AUTO_ADVANCE_MS = 8000; // time on each stop while playing
 
-const year = (y: unknown) => (typeof y !== "number" ? "" : y < 0 ? `${-y} BCE` : `${y} CE`);
-
 /**
  * The journey strip at the top of the details panel: where the visitor is on the path,
- * what links this stop to the next, Previous / Play / Next, and the list of stops.
+ * what links this stop to the next, and Previous / Play / Next. The list of stops is in the side menu.
  * `onDetour` is true while the panel shows a place that is not the current stop.
  */
 export default function JourneyBar({ journey, onDetour, onGo, onEnd, T }: {
@@ -76,25 +74,6 @@ export default function JourneyBar({ journey, onDetour, onGo, onEnd, T }: {
         </>
       )}
 
-      <ol style={{ listStyle: "none", margin: "10px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: 2 }}>
-        {stops.map((s, i) => {
-          const here = i === index && !onDetour;
-          return (
-            <li key={s.record.id}>
-              <button
-                type="button"
-                onClick={() => onGo(i)}
-                aria-current={here ? "step" : undefined}
-                style={{ display: "flex", alignItems: "baseline", gap: 7, width: "100%", minHeight: 24, padding: "3px 6px", border: "none", borderRadius: 5, background: here ? T.btnBg : "none", font: "inherit", fontFamily: FONT_UI, fontSize: "0.6875rem", lineHeight: 1.4, textAlign: "left", color: here ? T.text : T.muted, fontWeight: here ? 600 : 400, cursor: "pointer" }}
-              >
-                <span aria-hidden="true" style={{ flexShrink: 0, width: 14, color: T.accent, fontWeight: 700 }}>{i + 1}</span>
-                <span style={{ flex: 1 }}>{s.record.n as string}</span>
-                <span style={{ flexShrink: 0 }}>{year(s.record.sy)}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
     </section>
   );
 }

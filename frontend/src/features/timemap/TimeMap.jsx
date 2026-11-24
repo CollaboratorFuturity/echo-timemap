@@ -1,8 +1,12 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import * as THREE from "three";
 import { SOURCES, RECORDS, SITE_RECORDS, POINT_RECORDS, EU_MAP, INSETS } from "./data";
+import CountrySelect from "./CountrySelect";
 import JourneyBar from "./JourneyBar";
 import JourneyStart from "./JourneyStart";
+import JourneyStops from "./JourneyStops";
+import MenuSection from "./MenuSection";
+import Tutorial from "./Tutorial";
 import { buildJourneyPath, disposeJourneyPath } from "./journeyPath";
 import { FONT_BODY, FONT_UI } from "./panelTheme";
 import PhotoGallery from "./PhotoGallery";
@@ -125,6 +129,12 @@ function sceneXZ(s) { if (s.ov) { const k = insetFor(s.la, s.lo); if (k) return 
 const ERAS = [["Antiquity", -3000], ["Classical", -500], ["Medieval", 1000], ["Renaissance", 1500], ["Industrial", 1850], ["Now", 2025]];
 const AXIS_TICKS = [-5000, -3000, -1000, 0, 1000, 2025].map(y => [y <= -5000 ? "5000+ BCE" : fy(y), (1 - ageH(y) / MAXH) * 86]);
 
+// The tutorial runs with a visitor's first journey, once per browser.
+const TUTORIAL_KEY = "tm-tutorial";
+function tutorialSeen() {
+  try { return localStorage.getItem(TUTORIAL_KEY) === "seen"; } catch (e) { return false; }
+}
+
 // The welcome card opens on arrival, once per browser session.
 const WELCOME_KEY = "tm-journey-welcome";
 function initWelcome() {
@@ -163,6 +173,8 @@ export default function TimeMap() {
   const [theme, setTheme] = useState(initTheme);
   const [journey, setJourney] = useState(null);   // the journey being followed: { query, stops, index }
   const [startOpen, setStartOpen] = useState(initWelcome);
+  const [timeOpen, setTimeOpen] = useState(false);   // the timeline track is folded away until asked for
+  const [tutorial, setTutorial] = useState(false);
   const journeyRef = useRef(null), journeyIds = useRef(null), pathRef = useRef(null);
   const seekRef = useRef(null), seekDrag = useRef(false);
   const helpRef = useRef(null), helpBtnRef = useRef(null);
@@ -442,7 +454,28 @@ export default function TimeMap() {
     setJourney({ ...j, index: i }); setSel(rec);
     if (rec.sy != null) { const y = Math.max(-3000, Math.min(2025, rec.sy)); setPlaying(false); setYear(y); yearRef.current = y; }
   }, []);
-  const startJourney = useCallback(result => { closeStart(); showStop({ query: result.query, stops: result.stops, index: 0 }, 0); }, [closeStart, showStop]);
+  const startJourney = useCallback(result => {
+    closeStart();
+    showStop({ query: result.query, matches: result.matches, stops: result.stops, index: 0 }, 0);
+    if (!tutorialSeen()) {   // the tutorial points at the side menu and the timeline, so both are opened for it
+      try { localStorage.setItem(TUTORIAL_KEY, "seen"); } catch (e) { }
+      setPanelOpen(true); setTimeOpen(true); setTutorial(true);
+    }
+  }, [closeStart, showStop]);
+  const endTutorial = useCallback(() => { setTutorial(false); setTimeOpen(false); }, []);
+  const tutorialTips = useMemo(() => !journey ? [] : [
+    { target: "tm-map", side: "center", title: "Your journey is on the map", text: `We found ${journey.matches} places for “${journey.query}” and picked ${journey.stops.length}. The numbered path is the order you will visit them, oldest first. The map still works as always: click any pin, drag to move, right-drag to rotate, scroll to zoom.` },
+    { target: "tm-time", side: "top", title: "Time travels with you", text: "The time bar moves to the year each place began. The small markers are your stops. Open the timeline whenever you like to see what existed when." },
+    { target: "tm-filters", side: "right", title: "Your stops and the usual filters", text: "Your stops are listed at the top of the side menu. Search and filters still work if you want to wander off the path." },
+    { target: "tm-details", side: "left", title: "A story at every stop", text: "Photos, a short description, a few facts and the reason the next stop follows. Use Previous and Next, or let it play by itself." },
+  ], [journey && journey.query, journey && journey.stops]);
+  // Countries with how many records each has in the sources that are switched on.
+  const countryOptions = useMemo(() => {
+    const counts = {}; let total = 0;
+    RECORDS.forEach(r => { if (srcOn.has(r.src)) { counts[r.c] = (counts[r.c] || 0) + 1; total++; } });
+    return cs.filter(c => c === "All" || counts[c] || c === co)   // a country with nothing to show is left out, unless it is the one chosen
+      .map(c => c === "All" ? { value: c, label: "All countries", count: total } : { value: c, label: c, count: counts[c] || 0 });
+  }, [cs, srcOn, co]);
   const goToStop = useCallback(i => { if (journeyRef.current) showStop(journeyRef.current, i); }, [showStop]);
   const endJourney = useCallback(() => setJourney(null), []);
   useEffect(() => {
@@ -602,7 +635,12 @@ export default function TimeMap() {
         .tm-sites th,.tm-sites td{text-align:left;padding:4px 6px;border-bottom:1px solid ${T.borderRow};vertical-align:top;}
         .tm-sites thead th{color:${T.muted};font-weight:600;}
         .tm-sites button{background:${T.btnBg};border:1px solid ${T.border3};border-radius:5px;color:${T.text};font:inherit;font-size:0.75rem;padding:4px 8px;cursor:pointer;text-align:left;}
-        .tm-filters{width:222px;flex-shrink:0;border-right:1px solid ${T.border};overflow-y:auto;padding:14px;background:${T.panel};}
+        .tm-filters{width:240px;flex-shrink:0;border-right:1px solid ${T.border};overflow-y:auto;background:${T.panel};}
+        .tm-hdr{display:flex;align-items:stretch;flex-shrink:0;background:${T.header};border-bottom:1px solid ${T.border2};z-index:5;}
+        .tm-hbrand{display:flex;align-items:center;gap:12px;padding:10px 20px 10px 14px;min-width:240px;box-sizing:border-box;border-right:1px solid ${T.border2};}
+        .tm-hdata{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:4px 22px;background:${T.barBg};overflow:hidden;white-space:nowrap;}
+        .tm-hact{display:flex;align-items:center;gap:10px;padding:10px 18px;border-left:1px solid ${T.border2};}
+        .tm-maphint{position:absolute;right:14px;bottom:14px;padding:5px 11px;border-radius:14px;background:${T.popover};border:1px solid ${T.border3};font-size:0.6875rem;color:${T.muted};pointer-events:none;}
         .tm-details{width:312px;flex-shrink:0;border-left:1px solid ${T.border};overflow-y:auto;background:${T.panelSolid};}
         .tm-legend{position:absolute;left:14px;bottom:14px;background:${T.popover};border:1px solid ${T.border3};border-radius:9px;padding:10px 13px;font-size:0.6875rem;color:${T.strong};line-height:1.7;pointer-events:none;backdrop-filter:blur(6px);max-width:240px;}
         .tm-hint{display:inline;}
@@ -610,6 +648,8 @@ export default function TimeMap() {
           .tm-filters{position:absolute;left:0;top:0;bottom:0;z-index:30;background:${T.panelSolid};box-shadow:4px 0 24px rgba(0,0,0,0.35);}
           .tm-details{position:absolute;right:0;top:0;bottom:0;z-index:30;box-shadow:-4px 0 24px rgba(0,0,0,0.35);}
           .tm-hint{display:none;}
+          .tm-hdata,.tm-maphint{display:none;}
+          .tm-hbrand{min-width:0;border-right:none;flex:1;}
         }
         @media (max-width:560px){
           .tm-details{width:100%;}
@@ -617,36 +657,41 @@ export default function TimeMap() {
         }
       `}</style>
       <div className="tm-sr" aria-live="polite">{`${activeCount} of ${fl.length} shown sites had begun by ${fy(year)}`}</div>
-      <div style={{ padding: "12px 22px", borderBottom: "1px solid " + T.border, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexShrink: 0, background: T.header, zIndex: 5, flexWrap: "wrap" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button onClick={() => setPanelOpen(v => !v)} aria-expanded={panelOpen} aria-controls="tm-filters" style={{ ...S.btn, minHeight: 30, minWidth: 30, padding: "4px 9px", fontSize: rem(13), borderRadius: 6 }} aria-label={panelOpen ? "Hide filters panel" : "Show filters panel"}><span aria-hidden="true">{"☰"}</span></button>
-          <h1 style={{ fontFamily: FONT_UI, fontSize: rem(23), fontWeight: 700, margin: 0, letterSpacing: "-0.02em", backgroundImage: T.titleGrad, WebkitBackgroundClip: "text", backgroundClip: "text", WebkitTextFillColor: "transparent" }}>5D TimeMap</h1>
-          <span className="tm-hint" style={{ fontSize: rem(12), color: T.muted, fontWeight: 300 }}>{SITE_RECORDS.length} sites {String.fromCharCode(183)} {POINT_RECORDS.length} institutions {String.fromCharCode(183)} real coordinates</span>
+      <header className="tm-hdr">
+        <div className="tm-hbrand">
+          <button onClick={() => setPanelOpen(v => !v)} aria-expanded={panelOpen} aria-controls="tm-filters" aria-label={panelOpen ? "Hide the side menu" : "Show the side menu"} style={{ ...S.btn, minHeight: 34, minWidth: 34, padding: "4px 9px", fontSize: rem(14), borderRadius: 8 }}><span aria-hidden="true">{String.fromCharCode(9776)}</span></button>
+          <span aria-hidden="true" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 36, height: 36, borderRadius: 10, backgroundImage: T.playGrad, color: "#fff", fontFamily: FONT_UI, fontSize: rem(14), fontWeight: 700, flexShrink: 0 }}>5D</span>
+          <div style={{ minWidth: 0 }}>
+            <h1 style={{ fontFamily: FONT_UI, fontSize: rem(18), fontWeight: 700, margin: 0, lineHeight: 1.15, letterSpacing: "-0.01em", color: T.text }}><span className="tm-sr">5D </span>TimeMap</h1>
+            <div style={{ fontFamily: FONT_UI, fontSize: rem(10), fontWeight: 500, color: T.muted, whiteSpace: "nowrap" }}>Immersive ECHO {String.fromCharCode(183)} Creative Europe</div>
+          </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: rem(12), color: T.muted }}>
-          <span><b style={{ color: T.strong }}>{fl.length}</b> sites</span>
-          {flPts.length > 0 && <span><b style={{ color: isPtColor(T, theme) }}>{flPts.length}</b> institutions</span>}
-          <span><b style={{ color: T.accent }}>{activeCount}</b> present in {fy(year)}</span>
-          <span className="tm-hint" style={{ color: T.muted }}>drag pan {String.fromCharCode(183)} right-drag rotate {String.fromCharCode(183)} scroll zoom</span>
-          <button onClick={() => setStartOpen(true)} aria-haspopup="dialog" style={{ ...S.btn, minHeight: 28, padding: "5px 12px", borderRadius: 14, color: T.accent, borderColor: T.accentDim }}>Start a journey</button>
-          <button onClick={() => setTheme(t => t === "dark" ? "light" : "dark")} aria-pressed={theme === "light"} style={{ ...S.btn, minHeight: 28, padding: "5px 11px", borderRadius: 14, display: "flex", alignItems: "center", gap: 6 }} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
-            <span aria-hidden="true">{theme === "dark" ? "☀️" : "\u{1F319}"}</span>{theme === "dark" ? "Light" : "Dark"}
-          </button>
-          <button ref={helpBtnRef} onClick={() => setHelpOpen(v => !v)} aria-expanded={helpOpen} style={{ ...S.btn, minWidth: 28, minHeight: 28, borderRadius: "50%", fontSize: rem(13), fontWeight: 700, color: T.accent, borderColor: T.accentDim }} aria-label="How to read this map">?</button>
+        <div className="tm-hdata">
+          <span style={{ fontFamily: FONT_UI, fontSize: rem(9), fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: T.accent }}>The collection</span>
+          <span style={{ fontFamily: FONT_UI, fontSize: rem(12), fontWeight: 500, color: T.body }}><b style={{ color: T.text, fontWeight: 700 }}>{SITE_RECORDS.length}</b> sites {String.fromCharCode(183)} <b style={{ color: T.text, fontWeight: 700 }}>{POINT_RECORDS.length}</b> institutions {String.fromCharCode(183)} real coordinates</span>
         </div>
-      </div>
+        <div className="tm-hact">
+          <button onClick={() => setTheme(t => t === "dark" ? "light" : "dark")} aria-pressed={theme === "dark"} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} style={{ ...S.btn, width: 36, height: 36, borderRadius: "50%", fontSize: rem(15) }}><span aria-hidden="true">{theme === "dark" ? "☀️" : "\u{1F319}"}</span></button>
+          <button ref={helpBtnRef} onClick={() => setHelpOpen(v => !v)} aria-expanded={helpOpen} aria-label="How to read this map" style={{ ...S.btn, width: 36, height: 36, borderRadius: "50%", fontSize: rem(14), fontWeight: 700, color: T.accent, borderColor: T.accentDim }}>?</button>
+          <button onClick={() => setStartOpen(true)} aria-haspopup="dialog" style={{ minHeight: 36, padding: "7px 16px", borderRadius: 18, border: "none", backgroundImage: T.playGrad, color: "#fff", fontFamily: FONT_UI, fontSize: rem(12), fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" }}>Ask for a journey</button>
+        </div>
+      </header>
 
       <div style={{ flex: 1, display: "flex", overflow: "hidden", position: "relative" }}>
         {panelOpen && <div id="tm-filters" className="tm-filters">
-          <label htmlFor="tm-search" style={S.lbl}>Search</label>
-          <input id="tm-search" type="search" value={sq} onChange={e => setSq(e.target.value)} placeholder="Search sites, countries..." style={{ ...S.inp, marginBottom: 13 }} />
-          <label htmlFor="tm-country" style={S.lbl}>Country</label>
-          <select id="tm-country" value={co} onChange={e => setCo(e.target.value)} style={{ ...S.inp, marginBottom: 15, padding: "6px 8px" }}>
-            {cs.map(c => <option key={c} value={c} style={{ background: T.optionBg }}>{c}</option>)}
-          </select>
+          {journey && <MenuSection title="Your journey" T={T}>
+            <JourneyStops journey={journey} onDetour={!sel || sel.id !== journey.stops[journey.index].record.id} onGo={goToStop} T={T} />
+          </MenuSection>}
+          <MenuSection title="Search" T={T}>
+          <label htmlFor="tm-search" className="tm-sr">Search sites and countries</label>
+          <input id="tm-search" type="search" value={sq} onChange={e => setSq(e.target.value)} placeholder="Search sites, countries..." style={S.inp} />
+          </MenuSection>
+          <MenuSection title="Country" T={T}>
+            <CountrySelect value={co} options={countryOptions} onChange={setCo} T={T} />
+          </MenuSection>
 
-          <div id="tm-src-label" style={S.lbl}>Data sources</div>
-          <div role="group" aria-labelledby="tm-src-label" style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 15 }}>
+          <MenuSection title="Data sources" T={T}>
+          <div role="group" aria-label="Data sources" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             {Object.entries(SOURCES).map(([id, def]) => {
               const on = srcOn.has(id);
               const accent = def.kind === "point" ? (theme === "light" ? darkenForLight(def.color) : def.color) : T.srcAccent;
@@ -660,8 +705,9 @@ export default function TimeMap() {
             })}
           </div>
 
-          <div id="tm-layer-label" style={S.lbl}>Heritage Layer (5th D)</div>
-          <div role="group" aria-labelledby="tm-layer-label" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          </MenuSection>
+          <MenuSection title="Heritage layer (5th D)" T={T}>
+          <div role="group" aria-label="Heritage layer" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
             {Object.entries(LC).map(([l, markerColor]) => {
               const textColor = TLC[l];
               return (
@@ -676,7 +722,8 @@ export default function TimeMap() {
             <button onClick={() => setLy(new Set())} aria-label="Hide all heritage layers" style={{ ...S.btn, flex: 1, minHeight: 28, padding: "6px 4px" }}>None</button>
           </div>
 
-          <div style={{ ...S.lbl, marginTop: 18 }}>Vertical Axis</div>
+          </MenuSection>
+          <MenuSection title="Vertical axis" T={T}>
           <div style={{ position: "relative", height: 118, marginLeft: 6, marginTop: 2 }}>
             <div style={{ position: "absolute", left: 0, top: 0, bottom: 16, width: 3, borderRadius: 2, background: T.titleGrad.replace("90deg", "180deg") }} />
             {AXIS_TICKS.map(([l, p]) => (
@@ -684,10 +731,11 @@ export default function TimeMap() {
             ))}
             <div style={{ position: "absolute", left: 0, bottom: -2, fontSize: rem(9), color: T.muted, fontStyle: "italic" }}>older is taller {String.fromCharCode(183)} natural sites pinned to top</div>
           </div>
+          </MenuSection>
         </div>}
 
         <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", position: "relative", minWidth: 0 }}>
-          <div ref={wrapRef} tabIndex={0} role="application"
+          <div ref={wrapRef} id="tm-map" tabIndex={0} role="application"
             aria-roledescription="Interactive 3D time map"
             aria-label={`3D map of ${fl.length} UNESCO heritage sites${flPts.length ? ` and ${flPts.length} institutions` : ""}, ${activeCount} already begun by ${fy(year)}. Each site's column rises from the map to its origin year, so older sites are taller. Arrow keys pan the view, Shift plus left or right arrow rotates it, plus and minus keys zoom. Tab to the sites list that follows for a text version you can browse and select.`}
             onKeyDown={onCanvasKey}
@@ -727,6 +775,7 @@ export default function TimeMap() {
                 </table>
               )}
             </div>
+            <div className="tm-maphint" aria-hidden="true">click a pin {String.fromCharCode(183)} drag to move {String.fromCharCode(183)} right-drag to rotate {String.fromCharCode(183)} scroll to zoom</div>
             <div className="tm-legend" aria-hidden="true">
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 9, height: 9, borderRadius: "50%", background: LC.architecture, flexShrink: 0 }} /><span>dated site {String.fromCharCode(183)} color = heritage layer</span></div>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ width: 9, height: 9, borderRadius: "50%", border: "1.5px dashed " + T.muted, boxSizing: "border-box", flexShrink: 0 }} /><span>wireframe = period not yet standardized</span></div>
@@ -765,14 +814,15 @@ export default function TimeMap() {
             )}
           </div>
 
-          <div style={{ padding: "12px 22px 15px", borderTop: "1px solid " + T.border, background: T.footer, flexShrink: 0 }}>
+          <div id="tm-time" style={{ padding: timeOpen ? "12px 22px 15px" : "10px 22px 1px", borderTop: "1px solid " + T.border, background: T.footer, flexShrink: 0 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 9, flexWrap: "wrap" }}>
               <button onClick={() => setPlaying(p => !p)} aria-pressed={playing} aria-label={playing ? "Pause the time sweep" : "Play the time sweep"} style={{ width: 40, height: 40, borderRadius: "50%", border: "none", background: playing ? T.danger : T.playGrad, color: "#fff", fontSize: rem(15), cursor: "pointer", flexShrink: 0 }}><span aria-hidden="true">{playing ? String.fromCharCode(10074, 10074) : String.fromCharCode(9654)}</span></button>
               <div style={{ flexShrink: 0, minWidth: 128 }}>
                 <div style={{ fontFamily: FONT_UI, fontSize: rem(24), fontWeight: 700, lineHeight: 1, color: T.text }}>{fy(year)}</div>
-                <div style={{ fontSize: rem(10), color: T.muted, marginTop: 2, fontFamily: FONT_UI, textTransform: "uppercase", letterSpacing: "0.1em" }}>Sweep year</div>
+                <div style={{ fontSize: rem(10), color: T.muted, marginTop: 2, fontFamily: FONT_UI, textTransform: "uppercase", letterSpacing: "0.1em" }}>Sweep year {String.fromCharCode(183)} {activeCount} of {fl.length} sites begun</div>
               </div>
               <button onClick={() => setFocusMode(f => !f)} aria-pressed={focusMode} style={{ ...S.btn, minHeight: 28, padding: "6px 12px", borderRadius: 16, color: focusMode ? T.accent : T.muted, borderColor: focusMode ? T.accentDim : T.border2, background: focusMode ? T.accentBg : T.btnBg }}>Spotlight active</button>
+              <button onClick={() => setTimeOpen(o => !o)} aria-expanded={timeOpen} aria-controls="tm-track" style={{ ...S.btn, minHeight: 28, padding: "6px 12px", borderRadius: 16, color: timeOpen ? T.accent : T.muted, borderColor: timeOpen ? T.accentDim : T.border2 }}>Timeline <span aria-hidden="true">{String.fromCharCode(timeOpen ? 9652 : 9662)}</span></button>
               <div style={{ flex: 1 }} />
               <div role="group" aria-label="Jump to era" style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                 {ERAS.map(([label, y]) => {
@@ -782,7 +832,7 @@ export default function TimeMap() {
                 })}
               </div>
             </div>
-            <div ref={seekRef} role="slider" tabIndex={0}
+            {timeOpen && <div ref={seekRef} id="tm-track" role="slider" tabIndex={0}
               aria-label="Timeline year"
               aria-valuemin={-3000} aria-valuemax={2025} aria-valuenow={year} aria-valuetext={fy(year)}
               onKeyDown={onSeekKey}
@@ -794,16 +844,20 @@ export default function TimeMap() {
               <div style={{ position: "absolute", bottom: 14, left: 0, right: 0, height: 1, background: T.border3 }} />
               <div style={{ position: "absolute", top: 0, bottom: 8, left: seekPct + "%", width: 2, background: T.accent, boxShadow: "0 0 8px " + T.accent, transform: "translateX(-50%)", pointerEvents: "none" }} />
               <div style={{ position: "absolute", top: -2, left: seekPct + "%", width: 11, height: 11, borderRadius: "50%", background: T.accent, border: "2px solid " + T.thumbBorder, transform: "translateX(-50%)", pointerEvents: "none", boxShadow: "0 0 8px " + T.accent }} />
+              {journey && journey.stops.map((s, i) => s.record.sy != null && (
+                <div key={s.record.id} aria-hidden="true" style={{ position: "absolute", bottom: 9, left: (Math.max(0, Math.min(1, (s.record.sy + 3000) / 5025)) * 100) + "%", width: 10, height: 10, boxSizing: "border-box", borderRadius: "50%", transform: "translateX(-50%)", background: i === journey.index ? T.accent : T.popover, border: "2px solid " + T.accent, pointerEvents: "none" }} />
+              ))}
               {[[-3000, "3000BCE"], [-1000, "1000BCE"], [0, "0"], [1000, "1000"], [1500, "1500"], [2000, "2000"]].map(([y, l]) => (
                 <div key={y} style={{ position: "absolute", bottom: 0, left: ((y + 3000) / 5025 * 100) + "%", fontSize: rem(9), color: T.muted2, transform: "translateX(-50%)", pointerEvents: "none" }}>{l}</div>
               ))}
             </div>
-            {undatedCount > 0 && <div style={{ fontSize: rem(10), color: T.muted, marginTop: 4 }}>{undatedCount} site{undatedCount > 1 ? "s" : ""} undated (shown as wireframe markers, period needs standardizing)</div>}
+            }
+            {timeOpen && undatedCount > 0 && <div style={{ fontSize: rem(10), color: T.muted, marginTop: 4 }}>{undatedCount} site{undatedCount > 1 ? "s" : ""} undated (shown as wireframe markers, period needs standardizing)</div>}
           </div>
         </div>
 
         {sel && (
-          <div role="region" aria-label={`Details: ${sel.n}`} className="tm-details">
+          <div role="region" aria-label={`Details: ${sel.n}`} id="tm-details" className="tm-details">
             {journey && <JourneyBar journey={journey} onDetour={sel.id !== journey.stops[journey.index].record.id} onGo={goToStop} onEnd={endJourney} T={T} />}
             <div style={{ padding: "18px 20px 14px", borderBottom: "1px solid " + T.border }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -867,8 +921,7 @@ export default function TimeMap() {
           </div>
         )}
       </div>
+      {tutorial && journey && <Tutorial tips={tutorialTips} onDone={endTutorial} T={T} />}
     </div>
   );
 }
-
-function isPtColor(T, theme) { return theme === "light" ? darkenForLight("#E0A93B") : "#E0A93B"; }

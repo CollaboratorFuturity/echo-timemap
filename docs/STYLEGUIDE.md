@@ -219,7 +219,7 @@ Both constants are in `frontend/src/features/timemap/panelTheme.ts`. The fonts a
 
 ## Planned redesign (Phase 5)
 
-Fonts and colors are built (2026-11-24) and described in the sections above; the layout changes and the flat markers are not. Agreed in the mock-up of 2026-11-23; full description in [guided-discovery-analysis.md](research/guided-discovery-analysis.md) section 9. The sections above describe the live map.
+Fonts, colors and the layout (header bands, folding side menu, country dropdown, folded timeline, tutorial) are built (2026-11-24); the flat map and flat markers are not, because journeys were built on the 45° map. Agreed in the mock-up of 2026-11-23; full description in [guided-discovery-analysis.md](research/guided-discovery-analysis.md) section 9. The sections above describe the live map.
 
 **Typography** (the fonts echoimmersive.eu uses; self-host through Fontsource):
 

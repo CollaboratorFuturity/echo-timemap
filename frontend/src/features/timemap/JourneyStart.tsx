@@ -67,7 +67,7 @@ export default function JourneyStart({ filters, onStart, onClose, T }: {
         </button>
       </div>
       <p style={{ margin: "8px 0 14px", fontSize: "0.8125rem", lineHeight: 1.6, color: T.muted }}>
-        Type an interest, in any language, and follow a path of up to 7 places through time.
+        Name a theme, a period or a kind of place, in any language. The map picks up to 7 stops and walks you through them in order of time.
       </p>
       <form
         onSubmit={e => {
@@ -89,7 +89,7 @@ export default function JourneyStart({ filters, onStart, onClose, T }: {
           style={{ flex: 1, minWidth: 0, padding: "8px 11px", background: T.inputBg, border: "1px solid " + T.inputBorder, borderRadius: 7, color: T.text, font: "inherit", fontFamily: FONT_UI, fontSize: "0.8125rem" }}
         />
         <button type="submit" disabled={!text.trim() || status === "loading"} style={{ minHeight: 34, padding: "7px 16px", borderRadius: 7, border: "1px solid " + T.accent, background: T.accentBg, color: T.accent, font: "inherit", fontFamily: FONT_UI, fontSize: "0.8125rem", fontWeight: 600, cursor: "pointer", opacity: !text.trim() || status === "loading" ? 0.6 : 1 }}>
-          Start
+          Let's go
         </button>
       </form>
 
@@ -110,7 +110,7 @@ export default function JourneyStart({ filters, onStart, onClose, T }: {
       )}
 
       <button type="button" onClick={onClose} style={{ marginTop: 16, padding: 0, border: "none", background: "none", font: "inherit", fontFamily: FONT_UI, fontSize: "0.75rem", color: T.muted, textDecoration: "underline", cursor: "pointer" }}>
-        Explore the map on my own
+        or explore the map freely
       </button>
     </div>
   );

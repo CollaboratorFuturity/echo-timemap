@@ -101,9 +101,10 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 - [x] Camera decision (2026-11-24): journeys are built on the current map (45° rig, column height = age); the flat top-down map of the mock-up is not adopted
 - [x] Welcome card (`JourneyStart.tsx`): "What would you like to discover?", free-text field, preset themes, skip to free exploration; opens once per browser session and from "Start a journey" in the header
 - [x] Journey mode: numbered path on the map (`journeyPath.js`), other markers faded, timeline moved to each stop's start year; journey strip in the details panel (`JourneyBar.tsx`) with stop list, "next stop" facts, Previous / Play / Next, detours and a way back
-- [ ] Journey mode, remaining: stop markers on the timeline; stop list in the side menu (it is in the details panel)
-- [ ] Four-tip tutorial shown once (map, timeline, side menu, details panel)
-- [ ] Redesign: three-band header, retractable side menu with folding sections, custom country dropdown, All / None for layers, retractable timeline, light and dark themes
+- [x] Stop markers on the timeline track; stop list in the side menu under "Your journey" (`JourneyStops.tsx`)
+- [x] Four-tip tutorial with a spotlight (`Tutorial.tsx`), shown once per browser with the first journey (map, timeline, side menu, details panel); the timeline opens for it and closes after
+- [x] Redesign of the layout: three-band header (brand, the collection in numbers, actions), retractable side menu with folding sections (`MenuSection.tsx`), country dropdown with record counts (`CountrySelect.tsx`), All / None for layers, timeline track folded away until opened, light and dark themes
+- [ ] Not taken from the mock-up: flat top-down map and flat dot markers (the 45° map stays), inset tiles regrouped, crossfade with slow zoom in the gallery
 - [x] Montserrat (500 to 700) and Roboto (400, 500, 700) self-hosted through Fontsource; DM Sans and Playfair Display removed; no third-party requests
 - [x] Immersive ECHO colors in both themes (interface tokens, 3D scene, heritage-layer colors); light is the default theme
 - [ ] WCAG 2.2 AA re-check of the redesigned component (keyboard map controls, slider timeline, `aria-live` count, data table, focus rings, contrast, 24 px targets)
