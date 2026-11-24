@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { SourceDef } from "./data";
 import Gallery from "./Gallery";
+import { External } from "./Icons";
 import type { ActiveJourney } from "./journeys";
 import { useRecordExtras } from "./recordExtras";
 import { fy, layerTint, nextStopSentence, relatedSentence, siteFacts, type Rec } from "./records";
@@ -113,9 +114,9 @@ export default function DetailsPanel({ record, source, journey, museums, known, 
         })}
         {(record.up || record.ow || record.w) && (
           <div className="links">
-            {record.up && <a href={record.up} target="_blank" rel="noopener noreferrer">UNESCO listing →</a>}
-            {record.ow && <a href={record.ow} target="_blank" rel="noopener noreferrer">Official site →</a>}
-            {record.w && <a href={record.w} target="_blank" rel="noopener noreferrer">Visit website →</a>}
+            {record.up && <a href={record.up} target="_blank" rel="noopener noreferrer">UNESCO listing<External /></a>}
+            {record.ow && <a href={record.ow} target="_blank" rel="noopener noreferrer">Official site<External /></a>}
+            {record.w && <a href={record.w} target="_blank" rel="noopener noreferrer">Visit website<External /></a>}
           </div>
         )}
         {atStop && stop && (

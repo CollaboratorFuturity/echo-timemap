@@ -6,6 +6,16 @@ export const Chevron = ({ className = "chev" }: { className?: string }) => (
   </svg>
 );
 
+/** Marks a link that opens another site in a new tab; it also says so to screen readers. */
+export const External = () => (
+  <>
+    <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5" />
+    </svg>
+    <span className="sr"> (opens in a new tab)</span>
+  </>
+);
+
 export const Sun = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
     <circle cx="12" cy="12" r="4.2" />
