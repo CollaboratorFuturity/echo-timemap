@@ -251,21 +251,12 @@ export function createFlatMap(wrap, data, on) {
   wrap.addEventListener("wheel", wheel, { passive: false }); wrap.addEventListener("keydown", key); wrap.addEventListener("contextmenu", menu);
   wrap.style.cursor = "grab";
 
-  // The opening zoom depends on the shape of the element, so the mainland and the inset block always fit.
-  const resize = new ResizeObserver(() => {
-    const w = wrap.clientWidth, h = wrap.clientHeight; if (w < 2 || h < 2) return;
-    rndr.setSize(w, h); aspect = w / h;
-    home.dist = Math.max(37, 63 / aspect) / VIEW_H; limit.max = home.dist * 1.06;
-    if (!moved && !fly) view.dist = home.dist;
-  });
-  resize.observe(wrap);
 
   // ---- frame loop ----
   const v3 = new THREE.Vector3();
   let raf = 0, last = performance.now(), dtN = 1;
   const ease = k => 1 - Math.pow(1 - k, dtN);   // factors are per 60 fps frame, rescaled to the real frame time
-  const frame = now => {
-    raf = requestAnimationFrame(frame);
+  const draw = now => {
     dtN = clamp((now - last) / 16.67, 0.2, 12); last = now;
     if (fly) {
       const k = ease(0.07);
@@ -299,7 +290,20 @@ export function createFlatMap(wrap, data, on) {
     }
     rndr.render(scene, cam);
   };
+  const frame = now => { raf = requestAnimationFrame(frame); draw(now); };
   raf = requestAnimationFrame(frame);
+
+  // The opening zoom depends on the shape of the element, so the mainland and the inset block always fit.
+  const resize = new ResizeObserver(() => {
+    const w = wrap.clientWidth, h = wrap.clientHeight; if (w < 2 || h < 2) return;
+    rndr.setSize(w, h); aspect = w / h;
+    home.dist = Math.max(37, 63 / aspect) / VIEW_H; limit.max = home.dist * 1.06;
+    if (!moved && !fly) view.dist = home.dist;
+    // Resizing the canvas clears it, and the browser may paint before the next frame: the map would blink
+    // (opening the timeline resizes it many times). So it is drawn again here, before that paint.
+    draw(performance.now());
+  });
+  resize.observe(wrap);
 
   return {
     /** Which records the filters allow. Journey stops and the selected record are always shown. */
