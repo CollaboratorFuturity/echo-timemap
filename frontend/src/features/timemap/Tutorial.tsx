@@ -11,6 +11,8 @@ export interface TutorialTip {
 const CARD_WIDTH = 310;
 const GAP = 16;
 const PAD = 6; // the spotlight sits this far inside the element's edges
+const SETTLE_MS = 180; // the page counts as settled when the first element has kept its place this long
+const SETTLE_MAX_MS = 1500; // never wait longer than this
 
 interface Layout {
   spot: { left: number; top: number; width: number; height: number };
@@ -52,15 +54,33 @@ export default function Tutorial({ tips, onDone }: { tips: TutorialTip[]; onDone
     // The tips are fixed for one run of the tutorial.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useLayoutEffect(place, [place]);
+  // The tutorial opens while the side menu, the timeline and the details panel are still sliding into
+  // place. The spotlight waits until the first tip's element has stopped moving, then closes in on it
+  // once, instead of following every intermediate size.
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
-    window.addEventListener("resize", place);
-    const settle = window.setTimeout(place, 600); // the panels slide in; measure again once they have settled
-    return () => {
-      window.removeEventListener("resize", place);
-      window.clearTimeout(settle);
+    const el = shown && document.getElementById(shown[0].target);
+    if (!el) return;
+    let frame = 0, lastRect = "", stableSince = performance.now();
+    const started = stableSince;
+    const check = (now: number) => {
+      const r = el.getBoundingClientRect(), rect = `${r.left},${r.top},${r.width},${r.height}`;
+      if (rect !== lastRect) { lastRect = rect; stableSince = now; }
+      if (now - stableSince >= SETTLE_MS || now - started >= SETTLE_MAX_MS) setSettled(true);
+      else frame = requestAnimationFrame(check);
     };
-  }, [place]);
+    frame = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(frame);
+  }, [shown]);
+
+  useLayoutEffect(() => {
+    if (settled) place();
+  }, [settled, place]);
+  useEffect(() => {
+    if (!settled) return;
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [settled, place]);
   useEffect(() => {
     nextRef.current?.focus();
   }, [index, layout]);
@@ -71,7 +91,8 @@ export default function Tutorial({ tips, onDone }: { tips: TutorialTip[]; onDone
   return (
     <>
       <div className="block" />
-      {layout && <div className="spot" aria-hidden="true" style={layout.spot} />}
+      {/* Until the page has settled the spotlight covers the whole window (nothing is dimmed); then it closes in. */}
+      <div className="spot" aria-hidden="true" style={layout ? layout.spot : { left: 0, top: 0, width: "100vw", height: "100vh" }} />
       <div
         className="coach"
         ref={cardRef}
