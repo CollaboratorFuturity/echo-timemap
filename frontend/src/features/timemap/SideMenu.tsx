@@ -7,7 +7,8 @@ import { fy, LAYERS } from "./records";
 const LAYER_NAMES = Object.keys(LAYERS).filter(l => l !== "other");
 
 /** The side menu: the journey's stops, then search and the filters, each in a folding section. */
-export default function SideMenu({ journey, onDetour, onGoToStop, search, onSearch, country, countries, onCountry, sources, sourcesOn, sourceCounts, onToggleSource, layersOn, layerCounts, onToggleLayer, onAllLayers }: {
+export default function SideMenu({ open, journey, onDetour, onGoToStop, search, onSearch, country, countries, onCountry, sources, sourcesOn, sourceCounts, onToggleSource, layersOn, layerCounts, onToggleLayer, onAllLayers }: {
+  open: boolean; // closed, the menu slides away; it stays in the page so it can slide back
   journey: ActiveJourney | null;
   onDetour: boolean; // the details panel shows a place that is not the current stop
   onGoToStop: (index: number) => void;
@@ -26,7 +27,7 @@ export default function SideMenu({ journey, onDetour, onGoToStop, search, onSear
   onAllLayers: (on: boolean) => void;
 }) {
   return (
-    <nav className="side" id="tm-side" aria-label="Search and filters">
+    <nav className={`side${open ? "" : " shut"}`} id="tm-side" aria-label="Search and filters">
       {journey && (
         <MenuSection title="Your journey" className="journey">
           <div className="jname">{journey.query}</div>

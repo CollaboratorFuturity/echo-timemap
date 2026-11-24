@@ -216,15 +216,13 @@ export default function TimeMap() {
         onToggleHelp={() => setHelpOpen(o => !o)} onAsk={() => setStartOpen(true)}
       />
       <div className="main">
-        {sideOpen && (
-          <SideMenu
-            journey={journey} onDetour={!atStop} onGoToStop={goToStop}
+        <SideMenu
+            open={sideOpen} journey={journey} onDetour={!atStop} onGoToStop={goToStop}
             search={search} onSearch={setSearch}
             country={country} countries={countries} onCountry={setCountry}
             sources={SOURCES} sourcesOn={sourcesOn} sourceCounts={sourceCounts} onToggleSource={id => setSourcesOn(s => toggle(s, id))}
             layersOn={layersOn} layerCounts={layerCounts} onToggleLayer={l => setLayersOn(s => toggle(s, l))} onAllLayers={on => setLayersOn(new Set(on ? ALL_LAYERS : []))}
-          />
-        )}
+        />
         <main className="center">
           <MapStage
             records={RECORDS as Rec[]} visible={visible} year={year} selected={selected?.id ?? null} focus={selected}
