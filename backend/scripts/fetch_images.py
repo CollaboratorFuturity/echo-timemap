@@ -10,7 +10,8 @@ which photos to use and their credits. The files are fetched later by
 How a photo is found, with no matching by name:
   1. A record's UNESCO URL ends in its World Heritage ID.
   2. Wikidata stores the same ID as property P757. The item's lead image (P18) comes first.
-  3. Then the photos used in the item's Wikipedia article (English first, then de/fr/es/it).
+  3. Then the photos used in the item's Wikipedia articles (English first, then de/fr/es/it), going on to
+     the next language while there are fewer than 10 candidates.
   4. Wikimedia Commons gives author, license and size for each file.
 
 Only those two curated places are used. Requests are sequential and retried when
@@ -95,7 +96,9 @@ def article_photos(client: httpx.Client, lang: str, page: str) -> list[str]:
     # The page name is already percent-encoded, except that a "/" inside it must not read as a path separator.
     name = page.replace("/", "%2F")
     data = get_json(client, f"https://{lang}.wikipedia.org/api/rest_v1/page/media-list/{name}", missing_ok=True)
-    return [it["title"].replace("_", " ") for it in (data or {}).get("items", []) if it.get("type") == "image"]
+    # Each Wikipedia names the file namespace in its own language ("Datei:", "Fichier:", "Archivo:"); Commons knows only "File:".
+    titles = [it.get("title", "") for it in (data or {}).get("items", []) if it.get("type") == "image"]
+    return ["File:" + title.partition(":")[2].replace("_", " ") for title in titles if ":" in title]
 
 
 def commons_info(client: httpx.Client, titles: list[str]) -> dict[str, dict]:
@@ -138,10 +141,13 @@ def main() -> None:
             picks: list[tuple[str, str]] = []
             if entry:
                 picks += [(t, "wikidata_p18") for t in entry["images"] if is_photo_title(t)]
-                lang = next((code for code in LANGUAGES if code in entry["articles"]), None)
-                if lang:
+                # Articles in order of language preference, until there are enough candidates: a short article
+                # in the first language no longer leaves a site with one photo or none.
+                for lang in LANGUAGES:
+                    if lang not in entry["articles"] or len(picks) >= CANDIDATES_PER_RECORD:
+                        continue
                     seen = {t for t, _ in picks}
-                    picks += [(t, "wikipedia_article") for t in article_photos(client, lang, entry["articles"][lang])
+                    picks += [(t, "wikipedia_article") for t in dict.fromkeys(article_photos(client, lang, entry["articles"][lang]))
                               if is_photo_title(t) and t not in seen]
                     time.sleep(0.2)
             wanted[rec["id"]] = picks[:CANDIDATES_PER_RECORD]

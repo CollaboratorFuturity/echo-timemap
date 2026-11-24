@@ -136,7 +136,7 @@ Each new table gets an Alembic migration and follows the existing models -> sche
 
 A first collection run on 2026-11-20 reached only 261 sites because rate-limited requests were skipped. The script must retry until each request succeeds or is confirmed empty.
 
-**As built (2026-11-23):** 381 sites have at least one photo that passes the filters, 1,155 photos in total. See [record-images-deployment.md](./record-images-deployment.md).
+**As built:** 387 sites have at least one photo that passes the filters, 1,373 photos in total (2026-11-24, after a fix to the lookup; 381 and 1,155 on 2026-11-23). See [record-images-deployment.md](./record-images-deployment.md).
 
 **Museums and partners** have no World Heritage ID. 90 of 92 museums have a `website`, which could be matched against Wikidata `P856`; untested. Until then they have no photos.
 

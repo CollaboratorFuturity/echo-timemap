@@ -40,7 +40,7 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 | File | Feature | Status |
 |------|---------|--------|
 | [timemap-frontend-deployment.md](./timemap-frontend-deployment.md) | Map component in the React frontend, data loading from the API, self-hosted fonts, server steps | Deployed 2026-11-09; the map component it describes was replaced locally on 2026-11-24 (see its opening note) |
-| [record-images-deployment.md](./record-images-deployment.md) | Record photos from Wikimedia Commons: lookup script, photo list in the seed data, downloader, endpoint, gallery | Built 2026-11-24 (backend and interface), local only |
+| [record-images-deployment.md](./record-images-deployment.md) | Record photos from Wikimedia Commons: lookup script, photo list in the seed data, downloader, endpoint, gallery | Built 2026-11-24 (backend and interface; lookup fixed the same day), local only |
 | [record-links-deployment.md](./record-links-deployment.md) | Related links between records ("Did you know?"): rules, computation, endpoint | Built 2026-11-24 (backend and interface), local only |
 | [journey-search-deployment.md](./journey-search-deployment.md) | Guided journeys: searchable text, keyword ranking, stop rules, endpoints | Built 2026-11-24 (backend and interface), local only |
 | [vector-search-deployment.md](./vector-search-deployment.md) | Search by meaning for journeys: embedding model in the backend image, stored embeddings, merged ranking, memory, query trial, quality check and the models and ideas tried and rejected | Built 2026-11-24, local only |

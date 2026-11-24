@@ -71,14 +71,25 @@ The endpoint lists a photo only when both of its files are on disk, so the map w
 | Check | Result |
 |-------|--------|
 | Migration on PostgreSQL 16 | `record_images` created with its index, unique (`record_id`, `position`) and cascade delete; `alembic_version` = `7c2e9a41b6d5` |
-| Lookup | 402 records: 381 with at least one photo, 1,155 photos; 255 records with 3 or more; 3 records with no Wikidata item; 0 retries |
+| Lookup | 402 records: 387 with at least one photo, 1,373 photos; 327 records with 3 or more; 3 records with no Wikidata item (2026-11-24; before the fix below: 381, 1,155 and 255) |
 | Sources | 430 from `wikidata_p18`, 725 from `wikipedia_article` |
 | Licenses | CC BY-SA 4.0 (333), CC BY-SA 3.0 (320), public domain (162), other CC BY and CC0 variants |
-| Load into an already seeded database | Backend log `TimeMap seed loaded: {'images': 1155}`; 1,155 rows for 381 records |
+| Load into an already seeded database | First load: backend log `TimeMap seed loaded: {'images': 1155}`. Replacing the list after the fix: `make images-reload` printed `{'images': 1373}` |
 | Endpoint before download | `GET /api/v1/records/unesco-0/images` returns `[]`; unknown id returns 404 |
-| Download (`make images`) | `{'downloaded': 2310, 'already_present': 0, 'failed': 0}`; 381 folders, 325 MB, no partial files left |
-| Endpoint after download | All 381 records list their photos, 1,155 in total; `unesco-0` returns its photo with author and license; `/uploads/images/unesco-0/0-960.jpg` served through the frontend nginx as `image/jpeg` (202,752 bytes), the 330 px file 30,950 bytes |
+| Download (`make images`) | First run `{'downloaded': 2310, 'already_present': 0, 'failed': 0}`; after the fix `{'downloaded': 436, 'already_present': 2310, 'failed': 0}`; 2,746 files, 382 MB, no partial files left |
+| Endpoint after download | All 387 records list their photos, 1,373 in total; `unesco-59` (Žatec), which had none, returns 4; `unesco-0` returns its photo with author and license; `/uploads/images/unesco-0/0-960.jpg` served through the frontend nginx as `image/jpeg` (202,752 bytes), the 330 px file 30,950 bytes |
 | pytest (sqlite) | 17 passed (8 existing, 9 new) |
+
+## Lookup fix of 2026-11-24
+
+A visitor-facing gap (Žatec had no photo although its German Wikipedia article has six) led to two defects in `scripts/fetch_images.py`:
+
+- **File names from other language editions were dropped.** Each Wikipedia names the file namespace in its own language ("Datei:", "Fichier:", "Archivo:"), and Commons only recognizes "File:". Titles are now converted before Commons is asked.
+- **Only the first language's article was read.** When it had few photos, the site kept one photo or none. The script now goes on through de, fr, es and it while there are fewer than 10 candidates.
+
+Result: 97 sites gained photos, 6 sites that had none now have some, none lost any, and 1,149 of the 1,155 earlier entries kept their place. 15 sites still have no photo; they are listed with their reasons in `docs/TODO.md`.
+
+The database loads the photo list only when `record_images` is empty, so a new list needs `make images-reload` (`python -m app.services.seed --images`, then the download). Photo files already on disk are kept.
 
 ## Known issues
 

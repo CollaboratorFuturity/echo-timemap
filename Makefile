@@ -9,13 +9,14 @@
 #   make test-frontend → run frontend unit tests (Vitest, in Docker)
 #   make seed-reset   → reload TimeMap data from backend/app/seed_data into the database
 #   make images       → download record photos that are not on disk yet
+#   make images-reload → load a new photo list from the seed data, then download what is missing
 #   make links        → recompute related links from the records table
 #   make search       → rebuild the search documents from the records table and embed them
 #
 # Server:
 #   make deploy       → rebuild and start all 3 containers (frontend nginx, backend, db)
 
-.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test test-frontend check seed-reset images links search search-check help
+.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test test-frontend check seed-reset images images-reload links search search-check help
 
 .DEFAULT_GOAL := dev
 
@@ -79,6 +80,11 @@ seed-reset:
 
 ## images: download record photos listed in record_images into the uploads volume (db + backend must be up; safe to re-run)
 images:
+	docker compose exec backend python -m app.services.images
+
+## images-reload: replace the photo list with backend/app/seed_data/images.json (after scripts/fetch_images.py was re-run), then download what is missing
+images-reload:
+	docker compose exec backend python -m app.services.seed --images
 	docker compose exec backend python -m app.services.images
 
 ## links: recompute every related link from the records table (db + backend must be up; safe to re-run)

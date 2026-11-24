@@ -6,10 +6,13 @@ table is empty, and can be run by hand:
 
     python -m app.services.seed           # seed only if empty
     python -m app.services.seed --reset   # delete all TimeMap data, then seed
+    python -m app.services.seed --images  # replace the photo list with seed_data/images.json
 
 Photo metadata (seed_data/images.json, built by scripts/fetch_images.py) is loaded
 with the rest, and also on its own when the other tables are already seeded but
 record_images is empty, so an existing database picks it up without a reset.
+After fetch_images.py has been run again, --images replaces the list; photo files
+already downloaded stay where they are.
 Related links are computed from the records (app/services/links.py) the same way:
 with the rest, or on their own when record_links is empty. Search documents
 (app/services/search.py) follow the same rule.
@@ -49,16 +52,25 @@ async def is_seeded(session: AsyncSession) -> bool:
     return (await session.scalar(select(func.count()).select_from(Source))) > 0
 
 
-async def seed_images(session: AsyncSession) -> int:
-    """Load photo metadata if the table is empty. Returns rows added."""
-    path = SEED_DIR / "images.json"
-    if not path.exists() or (await session.scalar(select(func.count()).select_from(RecordImage))) > 0:
-        return 0
+async def _insert_images(session: AsyncSession) -> int:
     known = set((await session.scalars(select(Record.id))).all())
     rows = [RecordImage(**row) for row in _load("images") if row["record_id"] in known]
     session.add_all(rows)
     await session.commit()
     return len(rows)
+
+
+async def seed_images(session: AsyncSession) -> int:
+    """Load photo metadata if the table is empty. Returns rows added."""
+    if not (SEED_DIR / "images.json").exists() or (await session.scalar(select(func.count()).select_from(RecordImage))) > 0:
+        return 0
+    return await _insert_images(session)
+
+
+async def reload_images(session: AsyncSession) -> int:
+    """Replace the photo list with the seed file's. Returns rows written. Downloaded files are not touched."""
+    await session.execute(delete(RecordImage))
+    return await _insert_images(session)
 
 
 async def seed(session: AsyncSession, reset: bool = False) -> dict[str, int]:
@@ -91,14 +103,14 @@ async def seed(session: AsyncSession, reset: bool = False) -> dict[str, int]:
     return counts
 
 
-async def _main(reset: bool) -> None:
+async def _main(reset: bool, images: bool) -> None:
     from app.core.database import async_session
 
     async with async_session() as session:
-        counts = await seed(session, reset=reset)
+        counts = {"images": await reload_images(session)} if images else await seed(session, reset=reset)
     print(counts or "already seeded, nothing done (use --reset to reload)")
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    asyncio.run(_main(reset="--reset" in sys.argv))
+    asyncio.run(_main(reset="--reset" in sys.argv, images="--images" in sys.argv))

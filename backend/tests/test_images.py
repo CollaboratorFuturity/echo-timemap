@@ -90,6 +90,20 @@ def test_paths_and_rendition_urls():
 
 # ---- API ----
 
+async def test_reload_images_replaces_the_list_with_the_seed_file(session):
+    from sqlalchemy import func, select
+
+    from app.services.seed import reload_images, seed_images
+
+    total = await seed_images(session)                                             # the fixture starts with no photos
+    assert total > 0
+    await session.execute(delete(RecordImage).where(RecordImage.position > 0))   # a list that is out of date
+    await session.commit()
+    assert await seed_images(session) == 0                                         # not empty: left alone
+    assert await reload_images(session) == total
+    assert await session.scalar(select(func.count()).select_from(RecordImage)) == total
+
+
 async def test_images_endpoint_lists_only_downloaded_photos(client, session):
     first, second = _row(0), _row(1, author=None)
     session.add_all([first, second])

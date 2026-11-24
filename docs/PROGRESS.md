@@ -71,10 +71,11 @@ Multi-phase build plan for echo-timemap. Each phase produces a runnable incremen
 Design agreed 2026-11-23: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). Photos: [record-images-deployment.md](research/record-images-deployment.md). Links: [record-links-deployment.md](research/record-links-deployment.md). The follow-a-path mode planned here earlier is now Phase 5.
 
 ### Backend
-- [x] `record_images` model and migration (`7c2e9a41b6d5`); `scripts/fetch_images.py` matches each record's World Heritage ID to Wikidata (`P757`), takes the lead image (`P18`) then the Wikipedia article photos, and writes `app/seed_data/images.json` (381 of 402 sites, 1,155 photos); the seeder loads it, also into an already seeded database
+- [x] `record_images` model and migration (`7c2e9a41b6d5`); `scripts/fetch_images.py` matches each record's World Heritage ID to Wikidata (`P757`), takes the lead image (`P18`) then the Wikipedia article photos, and writes `app/seed_data/images.json` (387 of 402 sites, 1,373 photos since the lookup fix of 2026-11-24; 381 and 1,155 before); the seeder loads it, also into an already seeded database
 - [x] `make images` downloads two sizes (960 and 330 px) into `uploads`; re-runnable, retries rate-limited requests
 - [x] `GET /api/v1/records/{id}/images` lists the photos whose files are on the server, with author and license (`make test`, 17 passed)
-- [ ] Run `make images` on medusa after deploying (325 MB when run locally)
+- [x] Lookup fixed (2026-11-24): photos from German, French and Spanish articles were being dropped (their file names start with "Datei:", "Fichier:", "Archivo:"), and only the first language's article was read; 97 sites gained photos. `make images-reload` replaces the photo list in a database that already has one
+- [ ] Run `make images` on medusa after deploying (2,746 files, 382 MB when run locally)
 - [x] `record_links` model and migration (`b84d1f7a3c20`); `app/services/links.py` scores every pair of records (same heritage layer 2, within 150 km 2, start years within 50 = 1), requires a score of 3 so two reasons always hold, keeps the top 8 per record; runs with seeding, on startup when the table is empty, and with `make links` (1,589 links for 400 of 509 records)
 - [x] `GET /api/v1/records/{id}/related` returning link facts (distance, signed year gap, shared layer, shared criteria), strongest first (`make test`, 32 passed)
 - [ ] Later: threads through Wikidata entities (type of place, architect, style) in `entities` and `record_entities`
@@ -112,7 +113,7 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 - [x] WCAG 2.2 AA re-check of the redesigned component (2026-11-24): contrast, field borders, 24 px targets, page title, landmarks, focus handling in dialogs fixed; results in the audit addendum
 - [ ] Screen-reader pass (NVDA, VoiceOver) and a physical-keyboard pass of the redesigned page; 2.5.7 Dragging Movements is still not met
 - [ ] Review with Lynch (the flat map replaced the 45° map and its rotate control), then push the branches
-- [ ] Deploy Phases 4 and 5 to medusa: rebuild both images (the backend build downloads the 241 MB search model; the frontend builds on Node 22), check the log for `Search documents embedded: 509`, run `make images` (2,310 files, 325 MB), confirm about 0.7 GB of backend memory is acceptable
+- [ ] Deploy Phases 4 and 5 to medusa: rebuild both images (the backend build downloads the 241 MB search model; the frontend builds on Node 22), check the log for `Search documents embedded: 509`, run `make images` (2,746 files, 382 MB), confirm about 0.7 GB of backend memory is acceptable
 
 ---
 
