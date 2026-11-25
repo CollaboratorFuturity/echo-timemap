@@ -15,7 +15,7 @@ class StubEmbedder:
     """Three made-up dimensions: churches, industry, water. Knows a few words in several languages."""
 
     CONCEPTS = [
-        ("cathedral", "church", "abbey", "cathedrale", "kirche", "iglesia"),
+        ("cathedral", "church", "abbey", "cathedrale", "kirkko", "iglesia"),
         ("mine", "mining", "railway", "factory", "bergwerk", "ferrocarril"),
         ("canal", "aqueduct", "bridge", "harbour", "aqueduc", "brucke"),
     ]
@@ -108,7 +108,7 @@ async def _journey(client, **body):
 
 async def test_a_query_in_another_language_finds_stops_by_meaning(client, session, stub):
     await search.embed_missing(session, stub)
-    data = await _journey(client, q="kirche")                        # German; no record contains this word
+    data = await _journey(client, q="kirkko")                        # Finnish; no record or search word contains it
     assert len(data["stops"]) >= journeys.MIN_STOPS
     text = " ".join(s["record"]["n"] + " " + s["record"].get("d", "") for s in data["stops"]).lower()
     assert any(word in text for word in ("cathedral", "church", "abbey"))
@@ -117,16 +117,22 @@ async def test_a_query_in_another_language_finds_stops_by_meaning(client, sessio
 
 
 async def test_without_embeddings_search_stays_keyword_only(client, session, stub):
-    data = await _journey(client, q="kirche")                        # embedder present, but nothing embedded yet
+    data = await _journey(client, q="kirkko")                        # embedder present, but nothing embedded yet
     assert data["stops"] == [] and data["themes"] == list(journeys.THEMES)
 
 
 async def test_filters_also_apply_to_search_by_meaning(client, session, stub):
     await search.embed_missing(session, stub)
-    data = await _journey(client, q="kirche", country="Spain")
+    data = await _journey(client, q="kirkko", country="Spain")
     assert data["stops"] and all(s["record"]["c"] == "Spain" for s in data["stops"])
 
 
 def test_a_theme_is_embedded_with_its_name_and_words():
     assert journeys.meaning_query(" Gothic cathedrals ") == "Gothic cathedrals: gothic cathedral"
     assert journeys.meaning_query("castles on rivers") == "castles on rivers"
+
+
+async def test_a_query_that_names_a_place_is_not_matched_by_meaning(client, session, stub):
+    await search.embed_missing(session, stub)
+    stops = (await _journey(client, q="visby church"))["stops"]      # by meaning, "church" would bring in churches
+    assert [s["record"]["n"] for s in stops if s["via"] == "match"] == ["Hanseatic Town of Visby"]

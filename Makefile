@@ -91,7 +91,8 @@ images-reload:
 links:
 	docker compose exec backend python -m app.services.links
 
-## search: rebuild every search document from the records table and embed it (db + backend must be up; safe to re-run)
+## search: rebuild every search document from the records table, with its hidden search words
+##         (seed_data/search_glossary.json, search_names.json), and embed it (db + backend must be up; safe to re-run)
 search:
 	docker compose exec backend python -m app.services.search
 

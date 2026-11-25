@@ -211,3 +211,52 @@ async def test_naming_a_place_keeps_out_records_that_share_another_word(client, 
 async def test_a_journey_with_enough_matches_has_no_related_stops(client, seeded):
     stops = (await client.post("/api/v1/journeys", json={"q": "Gothic cathedrals"})).json()["stops"]
     assert stops and all(s["via"] == "match" for s in stops)
+
+
+# ---- hidden search words: topics in other languages, and other names ----
+
+def test_the_glossary_gives_a_record_its_topics_in_other_languages(tmp_path):
+    path = tmp_path / "glossary.json"
+    path.write_text('{"about": "", "concepts": [{"en": ["monastery", "abbey"], "fr": ["monastère"], "de": ["Kloster"]},'
+                    ' {"en": ["rock art"], "es": ["arte rupestre"]}]}', encoding="utf-8")
+    glossary = search.load_glossary(path)
+    assert search.keywords_for("The Abbey of Lorsch", glossary) == "monastère Kloster"
+    assert search.keywords_for("Prehistoric Rock Art Sites", glossary) == "arte rupestre"
+    assert search.keywords_for("Art on a rock", glossary) == "arte rupestre"          # every word of a phrase, in any order
+    assert search.keywords_for("Rock Drawings", glossary) is None                     # one word of a phrase is not enough
+    assert search.load_glossary(tmp_path / "absent.json") == []
+
+
+def test_other_names_are_loaded_per_record_and_searched_like_the_name(tmp_path):
+    path = tmp_path / "names.json"
+    path.write_text('[{"record_id": "a", "names": ["Kölner Dom", "Cathédrale de Cologne"]}]', encoding="utf-8")
+    names = search.load_names(path)
+    assert names == {"a": "Kölner Dom Cathédrale de Cologne"}
+    assert search.load_names(tmp_path / "absent.json") == {}
+    assert search.searchable("text", None, None) == "text"
+    assert search.searchable("text", "Kloster", "Kölner Dom") == "text Kloster Kölner Dom"
+    assert search.all_names("Cologne Cathedral", None) == "Cologne Cathedral"
+
+    docs = [(Rec("a", "Cologne Cathedral"), "Cologne Cathedral gothic Kölner Dom"), (Rec("b", "Speyer Cathedral", seq=1), "Speyer Cathedral Dom")]
+    plain = dict((r.id, s) for r, s in search.rank(["dom"], docs))
+    named = dict((r.id, s) for r, s in search.rank(["dom"], docs, names={"a": search.all_names("Cologne Cathedral", names["a"])}))
+    assert plain["a"] == plain["b"] and named["a"] > named["b"]                       # "Dom" is in a name of "a" only
+
+    others = [(f"Town {n}", f"Town {n} medieval") for n in range(20)]                 # enough records for one to be rare
+    words = search.split_terms(["kolner"], [(search.all_names("Cologne Cathedral", names["a"]), docs[0][1]), ("Speyer Cathedral", docs[1][1])] + others)
+    assert words.named == ["kolner"]                                                  # a name in another language names the place
+
+
+async def test_a_topic_in_another_language_finds_the_same_places(client, seeded):
+    english = {s["record"]["id"] for s in (await _journey(client, q="monasteries"))["stops"]}
+    for query in ("monastères", "Klöster", "monasterios"):
+        stops = (await _journey(client, q=query))["stops"]
+        assert stops and all(s["via"] == "match" for s in stops), query
+        assert english & {s["record"]["id"] for s in stops}, query
+
+
+async def test_a_place_can_be_asked_for_by_its_name_in_another_language(client, seeded):
+    stops = (await _journey(client, q="Kölner Dom"))["stops"]
+    matches = [s["record"]["n"] for s in stops if s["via"] == "match"]
+    assert matches == ["Cologne Cathedral"]
+    assert len(stops) >= journeys.MIN_STOPS                                           # related places complete the journey

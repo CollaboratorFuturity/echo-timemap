@@ -116,6 +116,11 @@ class SearchDocument(Base):
 
     record_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), primary_key=True)
     text: Mapped[str] = mapped_column(Text)
+    # Words a visitor may search with that are not in the record: its topics in other languages
+    # (seed_data/search_glossary.json). Used by keyword search only; never shown and not embedded.
+    keywords: Mapped[str | None] = mapped_column(Text)
+    # The record's name in other languages (seed_data/search_names.json, from Wikidata). Searched like the name.
+    other_names: Mapped[str | None] = mapped_column(Text)
     embedding: Mapped[bytes | None] = mapped_column(LargeBinary)  # the text as float32 numbers, for search by meaning
     embedding_model: Mapped[str | None] = mapped_column(String(120))  # which model produced it
 

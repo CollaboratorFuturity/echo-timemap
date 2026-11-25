@@ -25,7 +25,9 @@ from app.models.timemap import Record, RecordImage, RecordLink, SearchDocument
 from app.services.embeddings import Embedder
 from app.services.images import image_to_api, is_downloaded
 from app.services.links import describe, link_to_api
-from app.services.search import MIN_SIMILARITY, STRICT_SIMILARITY, fuse, rank, similar, split_terms, tokens, without_generic
+from app.services.search import (
+    all_names, fuse, rank, searchable, similar, split_terms, tokens, without_generic,
+)
 
 CANDIDATES = 30
 MAX_STOPS = 7
@@ -124,8 +126,7 @@ async def build_journey(
     embedder: Embedder | None = None,
 ) -> dict:
     """The journey for a query, or the themes when too few records match."""
-    stmt = select(Record, SearchDocument.text, SearchDocument.embedding, SearchDocument.embedding_model).join(
-        SearchDocument, SearchDocument.record_id == Record.id)
+    stmt = select(Record, SearchDocument).join(SearchDocument, SearchDocument.record_id == Record.id)
     if sources:
         stmt = stmt.where(Record.src.in_(sources))
     if layers:
@@ -136,14 +137,19 @@ async def build_journey(
 
     # Which query words single out records is judged against every record, not only those the filters allow.
     terms = search_terms(query)
-    everything = (await session.execute(select(Record.name, SearchDocument.text).join(SearchDocument, SearchDocument.record_id == Record.id))).all()
-    words = split_terms(terms, [(name, text) for name, text in everything])
-    ranked = rank(terms, [(record, text) for record, text, _vector, _model in rows], must=words.required)
-    if embedder is not None:
-        embedded = [(record, vector) for record, _text, vector, model in rows if vector and model == embedder.model_name]
+    everything = (await session.execute(
+        select(Record.name, SearchDocument.text, SearchDocument.keywords, SearchDocument.other_names)
+        .join(SearchDocument, SearchDocument.record_id == Record.id))).all()
+    words = split_terms(terms, [(all_names(name, other), searchable(text, keywords, other)) for name, text, keywords, other in everything])
+    ranked = rank(terms, [(record, searchable(doc.text, doc.keywords, doc.other_names)) for record, doc in rows], must=words.required,
+                  names={record.id: all_names(record.name, doc.other_names) for record, doc in rows})
+    # A query that names a place is answered by keyword alone: the name finds it, and the model, which
+    # knows little about proper names, would add places that are only about the query's other words.
+    if embedder is not None and not words.named:
+        embedded = [(record, doc.embedding) for record, doc in rows if doc.embedding and doc.embedding_model == embedder.model_name]
         if embedded:
             query_vector = (await asyncio.to_thread(embedder.embed, [meaning_query(query, words.generic)]))[0]
-            ranked = fuse(ranked, similar(query_vector, embedded, STRICT_SIMILARITY if words.named else MIN_SIMILARITY))
+            ranked = fuse(ranked, similar(query_vector, embedded))
 
     spread = country is None
     matched = pick_stops(ranked, spread=spread)
@@ -151,7 +157,7 @@ async def build_journey(
     if 0 < len(matched) < MIN_STOPS:
         # Too few places are about what was asked: the journey starts with them and goes on to places
         # related to them. Each stop says which it is, so the interface never presents one as the other.
-        stops += await related_stops(session, matched, {record.id: record for record, *_rest in rows}, spread)
+        stops += await related_stops(session, matched, {row[0].id: row[0] for row in rows}, spread)
     if len(stops) < MIN_STOPS:
         return {"query": query, "matches": len(ranked), "stops": [], "themes": list(THEMES)}
     matched_ids = {record.id for record in matched}

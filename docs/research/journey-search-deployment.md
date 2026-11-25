@@ -24,7 +24,7 @@
 
 **0. The words that single out records decide what matches** (`split_terms` in `search.py`). Each query word is counted across all records. A word found in at least one record and in no more than a tenth of them is an *anchor* ("gaudi", "cathedral"); a word in more than a tenth is *generic* ("architecture", "France"); a word in no record is neither. When the query has anchors, a record must contain one of them to match by keyword, and the generic words are left out of the text that is compared by meaning. So "Gaudí architecture" no longer matches every record about architecture. A query with no anchors (only generic words, or another language) is searched whole, as before.
 
-**A named place must be matched.** An anchor that is a whole word of a record's name and is found in at most 3 records (`NAMED_MAX`) *names* that place: "gaudi", "visby", "tokaj", "corbusier". When the query has one, a record must contain it to match by keyword, and a record counts as a match by meaning only at a similarity of 0.6 or more (`STRICT_SIMILARITY`) instead of 0.5, because the model knows little about proper names. So "gaudí work" is about Gaudí and no longer returns every site with "Works" in its name ("Venetian Works of Defence"). The rare word must be in a *name*: "rivers" in "castles on rivers" is rare too, but it is only in descriptions, so it does not take over the query.
+**A named place must be matched.** An anchor that is a whole word of a record's name and is found in at most 3 records (`NAMED_MAX`) *names* that place: "gaudi", "visby", "tokaj", "corbusier". When the query has one, a record must contain it to match, and the query is answered by keyword alone: search by meaning is left out, because the model knows little about proper names and adds places that are only about the query's other words ("catedral de Burgos" brought in six other cathedrals). Until 2026-11-25 such a query used a stricter similarity of 0.6 instead; leaving meaning out gives the same expected places and fewer others. So "gaudí work" is about Gaudí and no longer returns every site with "Works" in its name ("Venetian Works of Defence"). The rare word must be in a *name*: "rivers" in "castles on rivers" is rare too, but it is only in descriptions, so it does not take over the query.
 
 **1. Search ranks the candidates.** The request's filters (`sources`, `layers`, `country`) are applied first, so only allowed records can be ranked. Each remaining record is scored against the query words; the best 30 go forward.
 
@@ -45,6 +45,22 @@ Fewer than 3 stops even then is not a journey: the response has `stops: []` and 
 
 One row per record in `search_documents`, joined from whichever of these fields the record fills in: name, description, heritage layer, period, city, country, organization type, role, network (`TEXT_FIELDS` in `search.py`). A new source needs no configuration.
 
+### Hidden search words
+
+Two more columns of `search_documents` are searched by keyword and never shown. They exist because a visitor's word is often not in the English record. Both are filled by `make search` (and by seeding) from files in `backend/app/seed_data/`.
+
+| Column | What it holds | File | How the file is made |
+|--------|---------------|------|----------------------|
+| `keywords` | The record's topics in French, German, Spanish, Italian, Portuguese, Dutch and Polish: a record that mentions "monastery" or "abbey" gets "monastère", "Kloster", "monasterio" and so on | `search_glossary.json`, 60 concepts | Written by hand. To add a concept, add one entry with its English words (`en`) and the translations, then run `make search` |
+| `other_names` | The record's name in those seven languages ("Kölner Dom", "Catedral de Burgos") | `search_names.json`, 393 UNESCO records, 2,142 names | `python scripts/fetch_names.py` (from `backend/`, needs internet): asks Wikidata for the labels of the item with the record's World Heritage ID. Nothing is matched by name |
+
+- A concept applies to a record when the record's text has every word of one of the concept's English phrases ("rock art" needs both words).
+- Other names count as the name: a word in them weighs three times as much, and a rare one names the place (see "A named place must be matched").
+- Neither column is embedded. The model is multilingual already, and adding text to what it reads made its matches worse when tried (see `vector-search-deployment.md`).
+- **Do not put a translation in the glossary that is also an English word with another meaning.** French "roman" (Romanesque) made every Romanesque church match the English query "Roman engineering"; the glossary uses "romane", "romanes" instead. Run `make search-check` after every change to the glossary.
+- A missing file is not an error: search then works without those words.
+- Museums and cultural spaces have no other names (they have no World Heritage ID); the glossary applies to every record.
+
 ### Scoring
 
 - Words are lowercased, stripped of accents and of a plural "s"; common words ("the", "interested", "places") are dropped.
@@ -64,13 +80,15 @@ One row per record in `search_documents`, joined from whichever of these fields 
 
 ## When search documents are built
 
-They depend only on the `records` table: on first start, on startup when `search_documents` is empty (log line `TimeMap seed loaded: {'search': 509}`), with `make seed-reset`, and by hand with `make search` after records change.
+They depend only on the `records` table and the two files of hidden search words: on first start, on startup when `search_documents` is empty (log line `TimeMap seed loaded: {'search': 509}`), with `make seed-reset`, and by hand with `make search` after records change.
 
 ## Operations
 
 | Task | Machine, command |
 |------|------------------|
 | Rebuild search documents | Server or dev, project root: `make search` |
+| Add a topic word in another language | Edit `backend/app/seed_data/search_glossary.json`, rebuild the backend, `make search`, `make search-check` |
+| Refresh the names in other languages | Dev, from `backend/`: `python scripts/fetch_names.py`, commit `search_names.json`, rebuild the backend, `make search` |
 | Try a journey | `curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application/json" -d '{"q": "Roman engineering"}'` |
 | Add or change a theme | Edit `THEMES` in `backend/app/services/journeys.py`, rebuild the backend |
 
@@ -91,9 +109,10 @@ They depend only on the `records` table: on first start, on startup when `search
 
 ## Known issues
 
-- **A foreign word that happens to be a word of one record's name is taken for a named place.** "arte" in "arte rupestre prehistórico" is a word of "Centro de Arte Oliva". That query already failed before the rule and still does.
+- **A place near the named one can come first.** "catedral de Burgos" matches Burgos Cathedral and the Archaeological Site of Atapuerca, whose description mentions Burgos. Stops are in time order, so the journey starts at Atapuerca.
+- **A foreign word that happens to be a word of one record's name is taken for a named place.** Other names in seven languages make this more likely. Not seen in the check after 2026-11-25 ("arte" is now a generic word through the glossary).
 - **Why this was added (2026-11-25).** "Gaudí architecture" returned one Gaudí site and six places that only shared the word "architecture" (it is also a heritage layer, in 78 records). The merge of the two rankings looks at positions only, so the Gaudí record's much higher keyword score did not keep it first, and the journey always filled up to 7 stops.
 - **Articles and prepositions of French, German, Spanish, Italian, Dutch and Portuguese are stopwords**, so "Le Corbusier" does not match every name with "Le".
-- **Keyword matching is literal.** On its own it finds nothing for a query in another language; search by meaning now covers that (see `vector-search-deployment.md`). A word in the name still wins even when incidental: "gothic cathedrals in France" also returns Mont-Saint-Michel and the Santiago routes, whose names or text contain "France".
+- **Keyword matching is literal.** For a query in another language it finds only the 60 glossary topics and the names from Wikidata (see "Hidden search words"); search by meaning covers the rest (see `vector-search-deployment.md`). A word in the name still wins even when incidental: "gothic cathedrals in France" also returns Mont-Saint-Michel and the Santiago routes, whose names or text contain "France".
 - The `lang` field is accepted and ignored until then.
 - Museums have no photos, so a museums-only journey shows none.

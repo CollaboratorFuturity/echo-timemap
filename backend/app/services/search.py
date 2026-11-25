@@ -10,10 +10,16 @@ it behaves the same on PostgreSQL and on the sqlite database the tests use.
 Two rankings exist and are merged: by keyword (rank) and by meaning (similar). The
 second needs an embedding per document, stored next to the text.
 
+Keyword search also looks through each record's hidden search words: its topics in the
+other languages visitors type in ("monastère", "Kloster", "monasterio" for a monastery),
+taken from seed_data/search_glossary.json. They are not embedded: the model is
+multilingual already, and extra text made its matches worse when tried.
+
     python -m app.services.search     # rebuild every search document, then embed them
 """
 
 import asyncio
+import json
 import logging
 import math
 import re
@@ -21,6 +27,7 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from collections.abc import Iterable
+from pathlib import Path
 
 import numpy as np
 from sqlalchemy import delete, func, or_, select
@@ -34,6 +41,12 @@ logger = logging.getLogger(__name__)
 # Record columns that describe a place in words, in the order they are joined.
 TEXT_FIELDS = ("name", "description", "heritage_layer", "period_text", "city", "country", "org_type", "role", "network")
 
+# Topic words in the languages visitors type in; see the file's "about" line.
+GLOSSARY_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "search_glossary.json"
+
+# Each UNESCO record's name in other languages, collected by scripts/fetch_names.py. Absent file = none.
+NAMES_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "search_names.json"
+
 NAME_WEIGHT = 3.0  # a query word found in the name counts this many times a word found elsewhere
 PREFIX_MIN_LENGTH = 6  # "industr..." may match by prefix; short words must match whole
 # A query word found in more than this share of all records says little on its own ("architecture", "France").
@@ -44,9 +57,6 @@ NAMED_MAX = 3
 # Cosine similarity below this is not "about the same thing". Measured 2026-11-23 with the multilingual MiniLM
 # model: real queries put their best records at 0.59 to 0.87, nonsense ("zzzz qqqq", "pizza recipe") at 0.45 or less.
 MIN_SIMILARITY = 0.5
-# When the query names a place, keyword search finds it, and the model knows little about proper names:
-# a record then counts as a match by meaning only when it is clearly close. Measured with scripts/search_queries.json.
-STRICT_SIMILARITY = 0.6
 SIMILAR_CANDIDATES = 30
 FUSION_K = 60  # reciprocal rank fusion constant; the usual value
 
@@ -55,7 +65,7 @@ _WORD = re.compile(r"[a-z0-9]+")
 # languages visitors type in. Without the second group, "Le Corbusier" would also match every name with "Le".
 _STOPWORDS = frozenset(
     "a an and are about at be by for from i in interested is it its like love me my of on or places show "
-    "sites some that the things to want what with "
+    "sites some that the things to want what with see most "
     "le la les de du des un une et en au aux "
     "der die das den dem und ein eine im von zu "
     "el los las del y una "
@@ -74,6 +84,40 @@ def tokens(text: str | None) -> list[str]:
 def document_text(record: Record) -> str:
     """The searchable text of a record: its filled-in descriptive fields."""
     return " ".join(str(value) for field in TEXT_FIELDS if (value := getattr(record, field)) not in (None, ""))
+
+
+def load_glossary(path: Path = GLOSSARY_FILE) -> list[tuple[list[list[str]], str]]:
+    """The glossary as (English phrases as word lists, the other languages' words joined) per concept."""
+    if not path.exists():
+        return []
+    concepts = json.loads(path.read_text(encoding="utf-8"))["concepts"]
+    return [([tokens(phrase) for phrase in concept["en"]],
+             " ".join(word for lang, words in concept.items() if lang != "en" for word in words)) for concept in concepts]
+
+
+def keywords_for(text: str, glossary: list[tuple[list[list[str]], str]]) -> str | None:
+    """The hidden search words of a record: the translations of every glossary concept its text mentions."""
+    words = set(tokens(text))
+    found = [translations for phrases, translations in glossary
+             if any(phrase and all(_matches(word, words) for word in phrase) for phrase in phrases)]
+    return " ".join(found) or None
+
+
+def load_names(path: Path = NAMES_FILE) -> dict[str, str]:
+    """Record id -> its names in other languages, joined."""
+    if not path.exists():
+        return {}
+    return {row["record_id"]: " ".join(row["names"]) for row in json.loads(path.read_text(encoding="utf-8"))}
+
+
+def searchable(text: str, keywords: str | None, other_names: str | None = None) -> str:
+    """What keyword search looks through: the record's text, its hidden search words and its other names."""
+    return " ".join(part for part in (text, keywords, other_names) if part)
+
+
+def all_names(name: str, other_names: str | None) -> str:
+    """Everything a record is called: a query word found here may name the place (see split_terms)."""
+    return f"{name} {other_names}" if other_names else name
 
 
 def _matches(term: str, words: Iterable[str]) -> bool:
@@ -128,13 +172,16 @@ def without_generic(query: str, generic: list[str]) -> str:
     return kept if tokens(kept) else query.strip()
 
 
-def rank(terms: list[str], documents: list[tuple[Record, str]], must: list[str] | None = None) -> list[tuple[Record, float]]:
+def rank(terms: list[str], documents: list[tuple[Record, str]], must: list[str] | None = None,
+         names: dict[str, str] | None = None) -> list[tuple[Record, float]]:
     """Records matching any term, best first. Rare words and words in the name weigh more.
+
+    `names` gives, per record id, everything the record is called; without it only record.name counts as the name.
 
     With `must`, a record has to match at least one of those terms to count at all.
     """
     terms = list(dict.fromkeys(terms))
-    indexed = [(record, set(tokens(record.name)), set(tokens(text))) for record, text in documents]
+    indexed = [(record, set(tokens((names or {}).get(record.id, record.name))), set(tokens(text))) for record, text in documents]
     frequency = Counter(term for term in terms for _, _, words in indexed if _matches(term, words))
     total = len(indexed)
 
@@ -197,10 +244,13 @@ async def embed_missing(session: AsyncSession, embedder: Embedder) -> int:
 
 
 async def rebuild_search(session: AsyncSession) -> int:
-    """Replace every search document with fresh text. Returns rows written."""
+    """Replace every search document with fresh text and search words. Returns rows written."""
     records = (await session.scalars(select(Record))).all()
+    glossary, names = load_glossary(), load_names()
     await session.execute(delete(SearchDocument))
-    session.add_all(SearchDocument(record_id=r.id, text=document_text(r)) for r in records)
+    for record in records:
+        text = document_text(record)
+        session.add(SearchDocument(record_id=record.id, text=text, keywords=keywords_for(text, glossary), other_names=names.get(record.id)))
     await session.commit()
     return len(records)
 
