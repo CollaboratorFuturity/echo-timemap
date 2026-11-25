@@ -9,8 +9,10 @@
     2. Rules pick the stops, going down the list from the best match: a stop must have
        a start year, at most two stops per country (unless the visitor filtered to one
        country), stop when the journey is full.
-       When a reranker is available, it reads the query with each of the 30 and gives its own
-       order; that order and the search order are merged (search.blend).
+       When a reranker is available, it reads the query with each of the 30. Those it scores far
+       below its best are dropped (search.near_best); its order of the rest and the search order
+       are merged (search.blend). So a narrow subject gets a short journey, not one padded to 7.
+       With fewer than 3 matches, related places complete the journey to 3, each marked as such.
     3. The stops are put in order of start year, oldest first.
 
 Each stop carries its record, its photos, a few related places off the path, and the
@@ -29,13 +31,17 @@ from app.services.reranker import Reranker
 from app.services.images import image_to_api, is_downloaded
 from app.services.links import describe, link_to_api
 from app.services.search import (
-    all_names, blend, fuse, rank, searchable, similar, split_terms, tokens, without_generic,
+    all_names, blend, covers, fuse, near_best, rank, searchable, similar, split_terms, tokens, without_generic,
 )
 
 CANDIDATES = 30
 MAX_STOPS = 7
 MIN_STOPS = 3  # fewer stops than this is not a journey; the visitor gets the themes instead
 MAX_PER_COUNTRY = 2
+# A candidate the reranker scores this far below its best one is not a match (search.near_best). Measured on
+# 30 queries judged place by place, 2026-11-25: 5 dropped 18 wrong stops for 9 good ones; 4 and less emptied
+# journeys that had good stops.
+RERANK_MARGIN = 5.0
 DETOURS_PER_STOP = 2
 
 # Preset themes offered on the welcome card. A theme is a stored search.
@@ -86,6 +92,9 @@ def pick_stops(ranked: list[tuple[Record, float]], spread: bool = True) -> list[
 async def related_stops(session: AsyncSession, matched: list[Record], allowed: dict[str, Record], spread: bool) -> list[Record]:
     """Places related to the matched stops (record_links), to complete a journey that has too few matches.
 
+    They complete it to MIN_STOPS, no further: a related place is not what the visitor asked for, and
+    judged place by place most were not about it (2026-11-25).
+
     They obey the stop rules (dated, a name once, at most two per country unless one country was chosen)
     and the side-menu filters, are taken strongest link first, and are returned in order of start year.
     """
@@ -99,7 +108,7 @@ async def related_stops(session: AsyncSession, matched: list[Record], allowed: d
         .order_by(RecordLink.score.desc(), RecordLink.distance_km)
     )
     for other_id in links.all():
-        if len(matched) + len(found) >= MAX_STOPS:
+        if len(matched) + len(found) >= MIN_STOPS:
             break
         record = allowed.get(other_id)
         if record is None or record.start_year is None or record.name in names:
@@ -155,19 +164,29 @@ async def build_journey(
         if embedded:
             query_vector = (await asyncio.to_thread(embedder.embed, [meaning_query(query, words.generic)]))[0]
             ranked = fuse(ranked, similar(query_vector, embedded))
+    orders = [ranked]
     if reranker is not None and ranked:
         shortlist = ranked[:CANDIDATES]
         texts = {record.id: doc.text for record, doc in rows}
         scores = await asyncio.to_thread(reranker.score, query, [texts[record.id] for record, _ in shortlist])
-        ranked = blend(shortlist, scores) + ranked[CANDIDATES:]
+        # The places the reranker finds close to its best first; all of them when those make no journey:
+        # the margin narrows a journey, it never takes one away.
+        # A place with every query word, hidden search words included, is a match whatever the reranker says.
+        complete = {record.id for record, doc in rows
+                    if covers(terms, searchable(doc.text, doc.keywords, doc.other_names, doc.words))}
+        orders = [blend(*near_best(shortlist, scores, RERANK_MARGIN, keep=complete)), blend(shortlist, scores) + ranked[CANDIDATES:]]
 
     spread = country is None
-    matched = pick_stops(ranked, spread=spread)
-    stops = list(matched)
-    if 0 < len(matched) < MIN_STOPS:
-        # Too few places are about what was asked: the journey starts with them and goes on to places
-        # related to them. Each stop says which it is, so the interface never presents one as the other.
-        stops += await related_stops(session, matched, {row[0].id: row[0] for row in rows}, spread)
+    allowed = {row[0].id: row[0] for row in rows}
+    for ranked in orders:
+        matched = pick_stops(ranked, spread=spread)
+        stops = list(matched)
+        if 0 < len(matched) < MIN_STOPS:
+            # Too few places are about what was asked: the journey starts with them and goes on to places
+            # related to them. Each stop says which it is, so the interface never presents one as the other.
+            stops += await related_stops(session, matched, allowed, spread)
+        if len(stops) >= MIN_STOPS:
+            break
     if len(stops) < MIN_STOPS:
         return {"query": query, "matches": len(ranked), "stops": [], "themes": list(THEMES)}
     matched_ids = {record.id for record in matched}

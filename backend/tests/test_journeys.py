@@ -39,6 +39,13 @@ def test_tokens_drop_accents_stopwords_and_plural_s():
     assert search.tokens(None) == []
 
 
+def test_tokens_make_ies_plurals_singular():
+    # Without this, "old universities" could not find a "Historic university".
+    assert search.tokens("universities libraries cities series") == ["university", "library", "city", "sery"]
+    assert search.tokens("historic university") == ["historic", "university"]
+    assert search.tokens("ties") == ["tie"]                        # too short for -ies: only the "s" goes
+
+
 def test_a_theme_name_searches_its_stored_words():
     assert journeys.search_terms("Gothic cathedrals") == ["gothic", "cathedral"]
     assert "aqueduct" in journeys.search_terms("Roman engineering")
@@ -57,6 +64,17 @@ def test_rank_prefers_the_name_and_rare_words():
     assert [r.id for r, _ in ranked] == ["b", "a"]                 # in the name beats elsewhere; "c" does not match
     both = dict((r.id, score) for r, score in search.rank(["medieval", "salt"], docs))
     assert both["c"] > both["a"] == both["b"]                      # "salt" is rare, "medieval" is everywhere
+
+
+def test_rank_puts_records_matching_more_query_words_first():
+    docs = [
+        (Rec("versailles", "Palace of Versailles"), "Palace of Versailles baroque royal palace"),
+        (Rec("alhambra", "Alhambra", seq=1), "Alhambra Nasrid palace city moorish"),
+        (Rec("mafra", "Royal Palace of Mafra", seq=2), "Royal Palace of Mafra baroque palace"),
+    ]
+    ranked = [r.id for r, _ in search.rank(["moorish", "palace"], docs)]
+    assert ranked[0] == "alhambra"                                 # both words beat one word, even one in the name
+    assert set(ranked[1:]) == {"versailles", "mafra"}
 
 
 def test_long_words_match_by_prefix_short_words_whole():
@@ -192,7 +210,7 @@ async def test_one_match_starts_the_journey_and_related_places_complete_it(clien
     assert r.status_code == 200, r.text
     stops = r.json()["stops"]
     assert stops[0]["record"]["n"] == "Works of Antoni Gaudí" and stops[0]["via"] == "match"
-    assert journeys.MIN_STOPS <= len(stops) <= journeys.MAX_STOPS
+    assert len(stops) == journeys.MIN_STOPS                                    # completed to a journey, not padded further
     assert all(s["via"] == "related" for s in stops[1:])                       # nothing else is about Gaudí
 
     related = (await client.get(f"/api/v1/records/{stops[0]['record']['id']}/related")).json()

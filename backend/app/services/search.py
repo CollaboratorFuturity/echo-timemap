@@ -77,11 +77,19 @@ _STOPWORDS = frozenset(
 )
 
 
+def _singular(word: str) -> str:
+    """An English plural as its singular: "universities" -> "university", "castles" -> "castle"."""
+    if len(word) > 4 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 3 and word.endswith("s") and not word.endswith("ss"):
+        return word[:-1]
+    return word
+
+
 def tokens(text: str | None) -> list[str]:
-    """Lowercase words without accents, stopwords or a plural "s"."""
+    """Lowercase words without accents, stopwords or a plural ending."""
     plain = unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
-    words = (w for w in _WORD.findall(plain) if w not in _STOPWORDS)
-    return [w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in words]
+    return [_singular(w) for w in _WORD.findall(plain) if w not in _STOPWORDS]
 
 
 def document_text(record: Record) -> str:
@@ -191,7 +199,11 @@ def without_generic(query: str, generic: list[str]) -> str:
 
 def rank(terms: list[str], documents: list[tuple[Record, str]], must: list[str] | None = None,
          names: dict[str, str] | None = None) -> list[tuple[Record, float]]:
-    """Records matching any term, best first. Rare words and words in the name weigh more.
+    """Records matching any term, best first.
+
+    A record that matches more of the query's words comes first: "Moorish palaces" is about places
+    that are both, before every palace. Among records matching as many words, rare words and words
+    in the name weigh more.
 
     `names` gives, per record id, everything the record is called; without it only record.name counts as the name.
 
@@ -206,15 +218,13 @@ def rank(terms: list[str], documents: list[tuple[Record, str]], must: list[str] 
     for record, name_words, words in indexed:
         if must and not any(_matches(term, words) for term in must):
             continue
-        score = 0.0
-        for term in terms:
-            if _matches(term, words):
-                rarity = math.log(1 + total / frequency[term])
-                score += rarity * (NAME_WEIGHT if _matches(term, name_words) else 1.0)
-        if score > 0:
-            scored.append((record, score))
-    scored.sort(key=lambda pair: (-pair[1], pair[0].seq))
-    return scored
+        found = [term for term in terms if _matches(term, words)]
+        score = sum(math.log(1 + total / frequency[term]) * (NAME_WEIGHT if _matches(term, name_words) else 1.0)
+                    for term in found)
+        if found:
+            scored.append((record, score, len(found)))
+    scored.sort(key=lambda item: (-item[2], -item[1], item[0].seq))
+    return [(record, score) for record, score, _ in scored]
 
 
 def pack(vector: list[float]) -> bytes:
@@ -243,6 +253,28 @@ def fuse(*rankings: list[tuple[Record, float]]) -> list[tuple[Record, float]]:
             scores[record.id] = scores.get(record.id, 0.0) + 1.0 / (FUSION_K + position)
             records[record.id] = record
     return sorted(((records[i], score) for i, score in scores.items()), key=lambda pair: (-pair[1], pair[0].seq))
+
+
+def covers(terms: list[str], text: str) -> bool:
+    """Whether a text contains every one of the query's words (as rank matches them)."""
+    words = set(tokens(text))
+    return bool(terms) and all(_matches(term, words) for term in terms)
+
+
+def near_best(ranked: list[tuple[Record, float]], scores: list[float], margin: float,
+              keep: set[str] = frozenset()) -> tuple[list[tuple[Record, float]], list[float]]:
+    """The candidates a reranker scores within `margin` of its best one, and their scores, in the same order.
+
+    Its scores are log-odds, so only their differences say something: a margin of 5 drops places it finds
+    about 150 times less likely to fit than its best. A fixed cut-off cannot work, since every score is
+    low for these short texts (measured 2026-11-25, docs/research/reranker-deployment.md).
+
+    Records in `keep` stay whatever their score: the reranker reads only a place's own text, not the
+    hidden search words that may have made it match (the windmills of Öland are in its generated words).
+    """
+    best = max(scores, default=0.0)
+    kept = [((record, value), score) for (record, value), score in zip(ranked, scores) if score >= best - margin or record.id in keep]
+    return [pair for pair, _ in kept], [score for _, score in kept]
 
 
 def blend(ranked: list[tuple[Record, float]], scores: list[float]) -> list[tuple[Record, float]]:

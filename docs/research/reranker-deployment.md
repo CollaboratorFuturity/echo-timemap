@@ -55,6 +55,25 @@ At startup, the backend runs the reranker and the embedding model once each. Bef
 
 No server (medusa, pegasus, unicorn) runs a multilingual reranker or embedding model that another app could call (checked 2026-11-25), so the TimeMap carries its own.
 
+## Judged accuracy and fewer wrong stops (2026-11-25)
+
+The query lists above only check whether chosen places appear. To judge every stop, two sets of 30 new queries were written before any run (16 English, 2 in each other language, on subjects neither list covers). Every stop of every variant was graded by a separate model, which was not told which variant produced it: fits, loosely related, or does not fit. The first set was used to choose the changes, the second only to check them. The query sets and grades are not in the repository yet.
+
+| Variant | First set: fit · wrong | Second set (not tuned on): fit · wrong |
+|---|---|---|
+| Reranker off | 77 of 193 (40%) · 73 (38%) | |
+| Reranker on, padded journeys (before) | 93 of 193 (48%) · 58 (30%) | 94 of 177 (53%) · 42 (24%) |
+| **Fewer wrong stops (adopted)** | **104 of 164 (63%) · 32 (20%)** | **95 of 147 (65%) · 18 (12%)** |
+
+What changed, each from a traced failure:
+
+- **Places the reranker finds far below its best are not stops** (`near_best`, margin 5). Margins 4 and 3 lost more good stops and left two queries without a journey. A place containing every query word is kept whatever its score: the reranker cannot see the hidden search words, and without this rule the windmills of Öland and the Beemster were dropped.
+- **Related places complete a journey to 3, not 7.** With the margin, journeys got shorter and the related places filling them up were mostly wrong.
+- **Ranking by words matched, and "-ies" plurals** (`search.py`, see journey-search-deployment.md, Scoring).
+- **The margin never takes a journey away.** "places to learn about printing" matches two places; the margin left one, which has one related place, so the visitor got the themes. Now all candidates are used when the close ones make no journey.
+
+Named-place lists: held-out 22 of 24 (unchanged). Tuned list 39 of 42 (was 41): "römische Brücken und Aquädukte" no longer gets Roman walls, a Roman theatre and the Via Appia (Roman, but neither bridges nor aqueducts; the list counts them as expected), and "Le Corbusier houses" passed through related modernist houses that filled the journey to 7.
+
 ## Measured (local Docker stack, 2026-11-25)
 
 Quality, with `make search-check` and `make search-check-holdout`:

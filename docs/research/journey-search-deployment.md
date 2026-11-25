@@ -27,7 +27,7 @@
 
 **A named place must be matched.** An anchor that is a whole word of a record's name and is found in at most 3 records (`NAMED_MAX`) *names* that place: "gaudi", "visby", "tokaj", "corbusier". When the query has one, a record must contain it to match, and the query is answered by keyword alone: search by meaning is left out, because the model knows little about proper names and adds places that are only about the query's other words ("catedral de Burgos" brought in six other cathedrals). Until 2026-11-25 such a query used a stricter similarity of 0.6 instead; leaving meaning out gives the same expected places and fewer others. So "gaudí work" is about Gaudí and no longer returns every site with "Works" in its name ("Venetian Works of Defence"). The rare word must be in a *name*: "rivers" in "castles on rivers" is rare too, but it is only in descriptions, so it does not take over the query.
 
-**1. Search ranks the candidates.** The request's filters (`sources`, `layers`, `country`) are applied first, so only allowed records can be ranked. Each remaining record is scored against the query words; the best 30 go forward. When a reranker is available, it reads the query with each of these 30 and gives its own order, which is merged with the search order by reciprocal rank (see [reranker-deployment.md](./reranker-deployment.md)).
+**1. Search ranks the candidates.** The request's filters (`sources`, `layers`, `country`) are applied first, so only allowed records can be ranked. Each remaining record is scored against the query words; the best 30 go forward. When a reranker is available, it reads the query with each of these 30. Those it scores more than 5 below its best (`RERANK_MARGIN`, `search.near_best`) are dropped, unless they contain every query word, hidden search words included (the reranker reads only a place's own text). Its order of the rest is merged with the search order by reciprocal rank (see [reranker-deployment.md](./reranker-deployment.md)). So a narrow subject gets a short journey instead of one padded to 7. If the places left make no journey even with related places, all 30 are used, as without the margin: it narrows a journey, it never takes one away.
 
 **2. Rules pick the stops**, going down the list from the best match:
 
@@ -38,7 +38,7 @@
 
 **3. Reorder by time.** The stops are sorted by start year, oldest first.
 
-**4. Too few matches are completed with related places** (`related_stops` in `journeys.py`). When 1 or 2 places match, the journey starts with them and goes on to places related to them in `record_links` (same theme, nearby, same era), strongest link first, under the same stop rules and filters, up to 7 stops. Every stop carries `via`: `match` or `related`. The interface says so: the introduction names the matching place and counts the related ones, and each related stop is labeled "related place" in the stop list and the details panel.
+**4. Too few matches are completed with related places** (`related_stops` in `journeys.py`). When 1 or 2 places match, the journey starts with them and goes on to places related to them in `record_links` (same theme, nearby, same era), strongest link first, under the same stop rules and filters, up to 3 stops (`MIN_STOPS`). Until 2026-11-25 they filled the journey up to 7; judged place by place, most of them were not about what was asked. Every stop carries `via`: `match` or `related`. The interface says so: the introduction names the matching place and counts the related ones, and each related stop is labeled "related place" in the stop list and the details panel.
 
 Fewer than 3 stops even then is not a journey: the response has `stops: []` and the preset `themes`.
 
@@ -69,8 +69,8 @@ Three more columns of `search_documents` are searched by keyword and never shown
 
 ### Scoring
 
-- Words are lowercased, stripped of accents and of a plural "s"; common words ("the", "interested", "places") are dropped.
-- A word counts more when it is rare across the records, and three times as much when it is in the record's name.
+- Words are lowercased, stripped of accents and of a plural ending ("castles" -> "castle", "universities" -> "university"); common words ("the", "interested", "places") are dropped. Until 2026-11-25 only an "s" was removed, so "old universities" could not find a "Historic university".
+- A record matching more of the query's words comes first: "Moorish palaces" puts the Alhambra (both words) before every palace. Among records matching as many words, a word counts more when it is rare across the records, and three times as much when it is in the record's name. Until 2026-11-25 only the sum counted, so a common word in a name ("Palace of Versailles", "Old Town") outranked places matching every word.
 - Words of 6 letters or more also match by prefix ("industr" finds "industrial"); shorter words must match whole, so "roman" does not find "romanesque".
 - A theme name sent as `q` is replaced by the theme's stored words (`THEMES` in `journeys.py`).
 

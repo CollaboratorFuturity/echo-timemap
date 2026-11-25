@@ -4,7 +4,7 @@ import pytest
 
 from app.core.database import get_db
 from app.main import app
-from app.services import reranker as reranker_module, search
+from app.services import journeys, reranker as reranker_module, search
 from app.services.journeys import CANDIDATES
 from app.services.reranker import CachedReranker, FastEmbedReranker, get_reranker
 from app.services.seed import seed
@@ -60,6 +60,22 @@ def test_blend_gives_the_search_order_and_the_reranker_order_a_say():
     a, b, c = Rec("a", 0), Rec("b", 1), Rec("c", 2)
     blended = search.blend([(a, 3.0), (b, 2.0), (c, 1.0)], [0.0, -5.0, 9.0])
     assert [r.id for r, _ in blended] == ["a", "c", "b"]           # c, the reranker's favorite, passes b; a, high in both, stays first
+
+
+def test_near_best_keeps_candidates_close_to_the_best_score_in_order():
+    a, b, c, d = Rec("a", 0), Rec("b", 1), Rec("c", 2), Rec("d", 3)
+    kept, scores = search.near_best([(a, 4.0), (b, 3.0), (c, 2.0), (d, 1.0)], [-6.0, -1.0, -9.0, -4.5], margin=5.0)
+    assert [r.id for r, _ in kept] == ["a", "b", "d"]               # c is 8 below the best (b), the others within 5
+    assert scores == [-6.0, -1.0, -4.5]
+    assert search.near_best([], [], margin=5.0) == ([], [])
+    kept, _ = search.near_best([(a, 4.0), (c, 2.0)], [-1.0, -9.0], margin=5.0, keep={"c"})
+    assert [r.id for r, _ in kept] == ["a", "c"]                    # c has every query word: kept whatever its score
+
+
+def test_covers_needs_every_query_word():
+    assert search.covers(["windmill"], "Öland agricultural landscape windmills")
+    assert not search.covers(["moorish", "palace"], "Palace of Versailles")
+    assert not search.covers([], "anything")
 
 
 def test_blend_with_equal_scores_keeps_the_order():
@@ -146,6 +162,45 @@ async def test_a_reranker_with_no_opinion_changes_nothing(client, seeded, use_re
     without = await _stops(client, "gothic cathedrals")
     use_reranker(StubReranker())
     assert await _stops(client, "gothic cathedrals") == without
+
+
+async def test_places_the_reranker_finds_far_below_its_best_are_not_stops(client, seeded, use_reranker, monkeypatch):
+    # The margin alone: no candidate is kept for having every query word (tested in test_near_best_...).
+    monkeypatch.setattr(journeys, "covers", lambda terms, text: False)
+    shortlist = use_reranker(StubReranker())
+    await _stops(client, "castles")
+    chosen = shortlist.calls[0][1][0]
+
+    class Decisive(StubReranker):
+        """Scores one text far above the rest: more than RERANK_MARGIN."""
+        def score(self, query, texts):
+            return [journeys.RERANK_MARGIN * 2 if text == chosen else 0.0 for text in texts]
+
+    use_reranker(Decisive())
+    body = (await client.post("/api/v1/journeys", json={"q": "castles"})).json()
+    assert body["matches"] == 1                                      # the only match left
+    assert [s["via"] for s in body["stops"]].count("match") == 1
+    assert len(body["stops"]) == journeys.MIN_STOPS                 # completed by related places, no further
+
+
+async def test_the_margin_never_takes_a_journey_away(client, seeded, use_reranker, monkeypatch):
+    shortlist = use_reranker(StubReranker())
+    await _stops(client, "castles")
+    chosen = shortlist.calls[0][1][0]
+
+    class Decisive(StubReranker):
+        def score(self, query, texts):
+            return [journeys.RERANK_MARGIN * 2 if text == chosen else 0.0 for text in texts]
+
+    async def no_related(*args, **kwargs):
+        return []
+
+    use_reranker(Decisive())
+    monkeypatch.setattr(journeys, "covers", lambda terms, text: False)
+    monkeypatch.setattr(journeys, "related_stops", no_related)  # the one close match cannot be completed
+    body = (await client.post("/api/v1/journeys", json={"q": "castles"})).json()
+    assert len(body["stops"]) >= journeys.MIN_STOPS              # so every candidate is used again
+    assert all(s["via"] == "match" for s in body["stops"])
 
 
 async def _stop_names(client, q):
