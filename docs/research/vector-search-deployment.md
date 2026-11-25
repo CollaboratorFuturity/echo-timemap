@@ -40,6 +40,8 @@
 | `EMBEDDING_CACHE_DIR` | `/opt/fastembed` | Where the image holds the model files |
 | `EMBEDDING_THREADS` | `2` | CPU threads the model may use |
 
+`EMBEDDINGS_ENABLED` and `EMBEDDING_THREADS` are set in `.env`, which `docker-compose.yml` passes to the backend; a restart applies them. The model name and directory are fixed when the image is built.
+
 The model is downloaded from Hugging Face **when the image is built** and loaded with `local_files_only=True`: the running server makes no download, and a visitor's query never leaves it.
 
 ## Decisions

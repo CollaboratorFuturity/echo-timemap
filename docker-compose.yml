@@ -37,6 +37,12 @@ services:
       ADMIN_API_KEY: ${ADMIN_API_KEY}
       UPLOAD_DIR: /app/uploads
       TZ: ${TZ:-America/Chicago}
+      # Search models (backend/app/core/config.py). The model names are fixed when the image is built.
+      EMBEDDINGS_ENABLED: ${EMBEDDINGS_ENABLED:-true}
+      EMBEDDING_THREADS: ${EMBEDDING_THREADS:-2}
+      RERANKER_ENABLED: ${RERANKER_ENABLED:-true}
+      RERANKER_THREADS: ${RERANKER_THREADS:-4}
+      RERANKER_CACHE_SIZE: ${RERANKER_CACHE_SIZE:-20000}
     volumes:
       - uploads:/app/uploads
     ports:

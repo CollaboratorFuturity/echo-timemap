@@ -29,6 +29,8 @@ Its order is not used alone. It is merged with the search order by reciprocal ra
 | `RERANKER_THREADS` | `4` | CPU threads the model may use |
 | `RERANKER_CACHE_SIZE` | `20000` | Scores remembered, one per (query, place) pair; `0` = none (see below) |
 
+`RERANKER_ENABLED`, `RERANKER_THREADS` and `RERANKER_CACHE_SIZE` are set in `.env`, which `docker-compose.yml` passes to the backend; a restart applies them. Until 2026-11-25 compose did not pass them (nor `EMBEDDINGS_ENABLED`), so setting them in `.env` had no effect.
+
 The model files sit next to the embedding model's, in `EMBEDDING_CACHE_DIR` (`/opt/fastembed`). They are downloaded from Hugging Face **when the image is built** and loaded with `local_files_only=True`: the running server makes no download, and a visitor's query never leaves it. If the model cannot be loaded at startup, the log says `Reranking is off` and search works as before.
 
 ## Speed: remembered scores and warm-up
