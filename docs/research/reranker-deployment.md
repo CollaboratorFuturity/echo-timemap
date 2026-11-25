@@ -12,10 +12,10 @@ Its order is not used alone. It is merged with the search order by reciprocal ra
 
 | Part | File |
 |------|------|
-| Reranker (contract and FastEmbed implementation) | `backend/app/services/reranker.py` |
+| Reranker (contract, FastEmbed implementation, remembered scores) | `backend/app/services/reranker.py` |
 | Merging the two orders | `backend/app/services/search.py` (`blend`) |
 | Use in a journey | `backend/app/services/journeys.py` (`build_journey`) |
-| Loaded at startup | `backend/app/main.py` (`_load_reranker`) |
+| Loaded and run once at startup | `backend/app/main.py` (`_load_reranker`) |
 | Model baked into the image | `backend/Dockerfile` |
 | Settings | `backend/app/core/config.py` |
 | Tests | `backend/tests/test_reranker.py` (stub reranker, no model) |
@@ -27,8 +27,19 @@ Its order is not used alone. It is merged with the search order by reciprocal ra
 | `RERANKER_ENABLED` | `true` | `false` = journeys are ranked as before; the model is never loaded |
 | `RERANKER_MODEL` | `BAAI/bge-reranker-v2-m3-int8` | Also a Docker build argument: the image must be built with the same model |
 | `RERANKER_THREADS` | `4` | CPU threads the model may use |
+| `RERANKER_CACHE_SIZE` | `20000` | Scores remembered, one per (query, place) pair; `0` = none (see below) |
 
 The model files sit next to the embedding model's, in `EMBEDDING_CACHE_DIR` (`/opt/fastembed`). They are downloaded from Hugging Face **when the image is built** and loaded with `local_files_only=True`: the running server makes no download, and a visitor's query never leaves it. If the model cannot be loaded at startup, the log says `Reranking is off` and search works as before.
+
+## Speed: remembered scores and warm-up
+
+Scoring 30 places takes the model about 1.1 s, and trimming the texts does not help: they average 114 characters, and cutting them to 250 or fewer changed nothing measurable. So the reranker remembers its scores instead (`CachedReranker`):
+
+- A score is kept per pair of query and place text. A repeated search, such as one of the six themes, skips the model. A search with other filters only scores the places it has not yet seen with that query.
+- Up to `RERANKER_CACHE_SIZE` pairs are kept (20,000 is about 650 searches of 30 places, a few MB); the least recently used are forgotten first. They live in the backend's memory and are lost on restart.
+- The scores are the model's own, so results do not change: `make search-check` gives the same output from memory as from the model.
+
+At startup, the backend runs the reranker and the embedding model once each. Before that, the first visitor waited about 2 s for the reranker's first run and the first search by meaning about 1.4 s more for the embedding model to load.
 
 ## Choice of model
 
@@ -68,17 +79,19 @@ Cost:
 | Backend memory after searches | about 0.7 GB | **about 1.6 GB** (the reranker alone peaked at 1.0 GB in a separate process) |
 | Warm search, narrow query (few candidates) | | about 0.4 s |
 | Warm search, broad query (30 candidates) | | **about 1.5 s** |
+| Repeated search (scores remembered) | | **about 0.2 s** |
+| First search after a restart, broad query | | about 1.5 s (was about 5.9 s before the startup warm-up) |
 | Scoring 30 candidates, by threads | | 2: 1.9 s · 4: 1.1 s · 6: 1.1 s |
 
 ## Deployment (medusa)
 
 1. Rebuild the backend image. The build downloads the reranker once (0.57 GB) after the embedding model.
-2. On start, check the log for `Reranker loaded: BAAI/bge-reranker-v2-m3-int8`.
+2. On start, check the log for `Reranker loaded: BAAI/bge-reranker-v2-m3-int8`. Startup takes a few seconds longer: both search models are run once before the first visitor.
 3. Expect about 1.6 GB of memory for the backend container. Medusa had 5.6 GB available on 2026-11-25 (15.9 GB total, shared with about 68 containers).
 4. To switch it off without a rebuild: `RERANKER_ENABLED=false` in `.env`, restart the backend.
 
 ## Known limitations
 
-- **Slow for broad queries:** about 1.5 s on this machine with 4 threads; medusa's CPU is shared, so it may be slower there. A shortlist of 20 is faster but lost one tuned query. Caching the scores of repeated queries (the six themes) is an option not built.
+- **Slow for new broad queries:** about 1.5 s on this machine with 4 threads the first time a query is asked, about 0.2 s after (scores remembered). Medusa's CPU is shared, so it may be slower there. A shortlist of 20 is faster but lost one tuned query.
 - **Memory:** it more than doubles the backend's memory.
 - **Gains are modest:** one more query passes on each list. Real visitor searches would show whether it is worth its cost (see `docs/TODO.md`).

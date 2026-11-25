@@ -17,6 +17,8 @@ from app.routers.timemap import router as timemap_router
 
 logger = logging.getLogger("uvicorn.error")
 
+WARM_UP = "warm-up"  # text run through the search models at startup, so they are loaded before the first visitor
+
 
 def _run_migrations() -> None:
     """Run Alembic migrations on startup (no-op if already at head)."""
@@ -50,7 +52,10 @@ async def _seed_if_empty() -> None:
 
 
 async def _embed_search_documents() -> None:
-    """Embed search documents that have no embedding yet. Without a working model, search stays keyword-only."""
+    """Embed search documents that have no embedding yet. Without a working model, search stays keyword-only.
+
+    The model is run at least once, so it is loaded before the first search and not by it (about 1.4 s).
+    """
     from app.core.database import async_session
     from app.services.embeddings import get_embedder, mark_unavailable
     from app.services.search import embed_missing
@@ -63,6 +68,7 @@ async def _embed_search_documents() -> None:
             count = await embed_missing(session, embedder)
         if count:
             logger.info("Search documents embedded: %s", count)
+        await asyncio.to_thread(embedder.embed, [WARM_UP])
     except Exception as exc:  # model files missing or unreadable: keep serving, by keyword
         mark_unavailable()
         logger.error("Search by meaning is off, the embedding model could not be used: %s", exc)
@@ -76,7 +82,8 @@ async def _load_reranker() -> None:
     if reranker is None:
         return
     try:
-        await asyncio.to_thread(reranker.load)
+        # Loads the model and runs it once: its first run is about 2 s slower, a cost no visitor should pay.
+        await asyncio.to_thread(reranker.score, WARM_UP, [WARM_UP])
         logger.info("Reranker loaded: %s", reranker.model_name)
     except (OSError, ValueError, RuntimeError) as exc:  # model files missing, unknown model, ONNX Runtime failure
         mark_unavailable()

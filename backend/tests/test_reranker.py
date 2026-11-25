@@ -6,7 +6,7 @@ from app.core.database import get_db
 from app.main import app
 from app.services import reranker as reranker_module, search
 from app.services.journeys import CANDIDATES
-from app.services.reranker import get_reranker
+from app.services.reranker import CachedReranker, FastEmbedReranker, get_reranker
 from app.services.seed import seed
 
 
@@ -72,6 +72,65 @@ def test_blend_with_equal_scores_keeps_the_order():
 def test_reranker_is_off_when_disabled(monkeypatch):
     monkeypatch.setattr(reranker_module.settings, "RERANKER_ENABLED", False)
     assert get_reranker() is None
+
+
+@pytest.mark.parametrize("size, kind", [(100, CachedReranker), (0, FastEmbedReranker)])
+def test_the_reranker_remembers_scores_unless_the_cache_size_is_0(monkeypatch, size, kind):
+    monkeypatch.setattr(reranker_module.settings, "RERANKER_ENABLED", True)
+    monkeypatch.setattr(reranker_module.settings, "RERANKER_CACHE_SIZE", size)
+    monkeypatch.setattr(reranker_module, "_model", None)            # built anew; the model itself is never loaded
+    monkeypatch.setattr(reranker_module, "_reranker", None)
+    assert isinstance(get_reranker(), kind)
+
+
+# ---- remembered scores ----
+
+class LengthReranker:
+    """Scores a text by its length; records every call."""
+
+    model_name = "length-reranker"
+
+    def __init__(self):
+        self.calls: list[tuple[str, list[str]]] = []
+
+    def score(self, query, texts):
+        self.calls.append((query, list(texts)))
+        return [float(len(text)) for text in texts]
+
+
+def test_a_repeated_search_does_not_call_the_model_again():
+    inner = LengthReranker()
+    cached = CachedReranker(inner, size=100)
+    first = cached.score("castles", ["a", "bb", "ccc"])
+    assert cached.score("castles", ["a", "bb", "ccc"]) == first == [1.0, 2.0, 3.0]
+    assert len(inner.calls) == 1
+    assert cached.model_name == "length-reranker"
+
+
+def test_only_texts_not_seen_with_the_query_are_scored():
+    inner = LengthReranker()
+    cached = CachedReranker(inner, size=100)
+    cached.score("castles", ["a", "bb"])
+    assert cached.score("castles", ["bb", "dddd", "a"]) == [2.0, 4.0, 1.0]  # same order as asked
+    cached.score("abbeys", ["a"])                                            # another query is scored anew
+    assert inner.calls == [("castles", ["a", "bb"]), ("castles", ["dddd"]), ("abbeys", ["a"])]
+
+
+def test_a_text_asked_twice_is_scored_once():
+    inner = LengthReranker()
+    assert CachedReranker(inner, size=100).score("castles", ["a", "a", "bb"]) == [1.0, 1.0, 2.0]
+    assert inner.calls == [("castles", ["a", "bb"])]
+
+
+def test_the_least_recently_used_scores_are_forgotten_first():
+    inner = LengthReranker()
+    cached = CachedReranker(inner, size=2)
+    cached.score("q", ["a", "bb"])
+    cached.score("q", ["a"])                                                 # "a" is now the most recent
+    cached.score("q", ["ccc"])                                               # so "bb" is forgotten
+    inner.calls.clear()
+    cached.score("q", ["a", "bb", "ccc"])
+    assert inner.calls == [("q", ["bb"])]
 
 
 async def test_the_shortlist_and_the_query_go_to_the_reranker(client, seeded, use_reranker):

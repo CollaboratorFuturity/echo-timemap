@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     RERANKER_ENABLED: bool = True
     RERANKER_MODEL: str = "BAAI/bge-reranker-v2-m3-int8"
     RERANKER_THREADS: int = 4  # 4 threads score 30 candidates in about 1.1 s, 2 threads in about 1.9 s
+    # Scores remembered, one per (query, place) pair: a repeated search skips the model. 20,000 pairs are
+    # about 650 searches of 30 candidates and a few MB of memory. 0 = remember nothing.
+    RERANKER_CACHE_SIZE: int = 20000
 
     # Sent to Wikimedia when collecting and downloading record photos (their policy asks for a contact)
     IMAGES_USER_AGENT: str = "echo-timemap/0.1 (https://5dtimemap.echoimmersive.eu; ECHO project)"
