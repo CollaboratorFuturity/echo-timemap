@@ -121,6 +121,9 @@ class SearchDocument(Base):
     keywords: Mapped[str | None] = mapped_column(Text)
     # The record's name in other languages (seed_data/search_names.json, from Wikidata). Searched like the name.
     other_names: Mapped[str | None] = mapped_column(Text)
+    # Words a visitor might search the record by, written by a language model (seed_data/search_words.json).
+    # An association, not the record's own text: it never decides which query words are generic (split_terms).
+    words: Mapped[str | None] = mapped_column(Text)
     embedding: Mapped[bytes | None] = mapped_column(LargeBinary)  # the text as float32 numbers, for search by meaning
     embedding_model: Mapped[str | None] = mapped_column(String(120))  # which model produced it
 

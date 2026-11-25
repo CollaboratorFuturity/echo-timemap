@@ -46,6 +46,9 @@ GLOSSARY_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "search_glos
 
 # Each UNESCO record's name in other languages, collected by scripts/fetch_names.py. Absent file = none.
 NAMES_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "search_names.json"
+# Per record, the words a visitor might search it by, in eight languages; written by a language model
+# (see docs/research/journey-search-deployment.md, "Hidden search words"). Absent file = none.
+WORDS_FILE = Path(__file__).resolve().parents[1] / "seed_data" / "search_words.json"
 
 NAME_WEIGHT = 3.0  # a query word found in the name counts this many times a word found elsewhere
 PREFIX_MIN_LENGTH = 6  # "industr..." may match by prefix; short words must match whole
@@ -110,9 +113,17 @@ def load_names(path: Path = NAMES_FILE) -> dict[str, str]:
     return {row["record_id"]: " ".join(row["names"]) for row in json.loads(path.read_text(encoding="utf-8"))}
 
 
-def searchable(text: str, keywords: str | None, other_names: str | None = None) -> str:
-    """What keyword search looks through: the record's text, its hidden search words and its other names."""
-    return " ".join(part for part in (text, keywords, other_names) if part)
+def load_words(path: Path = WORDS_FILE) -> dict[str, str]:
+    """Record id -> its generated search words in every language, joined."""
+    if not path.exists():
+        return {}
+    return {row["record_id"]: " ".join(word for words in row["words"].values() for word in words)
+            for row in json.loads(path.read_text(encoding="utf-8"))}
+
+
+def searchable(*parts: str | None) -> str:
+    """Several texts of a record as one: its text, its topic words in other languages, its other names, its generated words."""
+    return " ".join(part for part in parts if part)
 
 
 def all_names(name: str, other_names: str | None) -> str:
@@ -140,8 +151,12 @@ class QueryWords:
         return self.named or self.anchors or None
 
 
-def split_terms(terms: list[str], documents: list[tuple[str, str]]) -> QueryWords:
+def split_terms(terms: list[str], documents: list[tuple[str, str]], generated: list[str | None] | None = None) -> QueryWords:
     """Sort the query words by what they tell. `documents` are (record name, searchable text) of every record.
+
+    `generated` are the records' generated words, in the same order. A query word is counted in the
+    records' own texts; only one that no own text has is counted in the generated words. So generated
+    words can make a new word findable, but cannot turn a telling word ("roman") into a generic one.
 
     generic   found in more than GENERIC_SHARE of the records ("architecture", "France"): says little.
     anchors   found in at least one record and in no more than that share ("cathedral", "work", "gaudi").
@@ -155,9 +170,11 @@ def split_terms(terms: list[str], documents: list[tuple[str, str]]) -> QueryWord
     query is not about the same thing.
     """
     words = [set(tokens(text)) for _name, text in documents]
+    extra = [set(tokens(text)) for text in generated or []]
     names = [set(tokens(name)) for name, _text in documents]
     limit = GENERIC_SHARE * len(words)
-    count = {term: sum(_matches(term, w) for w in words) for term in dict.fromkeys(terms)}
+    count = {term: sum(_matches(term, w) for w in words) or sum(_matches(term, w) for w in extra)
+             for term in dict.fromkeys(terms)}
     anchors = [t for t, n in count.items() if 0 < n <= limit]
     return QueryWords(
         anchors=anchors,
@@ -246,11 +263,12 @@ async def embed_missing(session: AsyncSession, embedder: Embedder) -> int:
 async def rebuild_search(session: AsyncSession) -> int:
     """Replace every search document with fresh text and search words. Returns rows written."""
     records = (await session.scalars(select(Record))).all()
-    glossary, names = load_glossary(), load_names()
+    glossary, names, words = load_glossary(), load_names(), load_words()
     await session.execute(delete(SearchDocument))
     for record in records:
         text = document_text(record)
-        session.add(SearchDocument(record_id=record.id, text=text, keywords=keywords_for(text, glossary), other_names=names.get(record.id)))
+        session.add(SearchDocument(record_id=record.id, text=text, keywords=keywords_for(text, glossary),
+                                   other_names=names.get(record.id), words=words.get(record.id)))
     await session.commit()
     return len(records)
 

@@ -138,11 +138,12 @@ async def build_journey(
     # Which query words single out records is judged against every record, not only those the filters allow.
     terms = search_terms(query)
     everything = (await session.execute(
-        select(Record.name, SearchDocument.text, SearchDocument.keywords, SearchDocument.other_names)
+        select(Record.name, SearchDocument.text, SearchDocument.keywords, SearchDocument.other_names, SearchDocument.words)
         .join(SearchDocument, SearchDocument.record_id == Record.id))).all()
-    words = split_terms(terms, [(all_names(name, other), searchable(text, keywords, other)) for name, text, keywords, other in everything])
-    ranked = rank(terms, [(record, searchable(doc.text, doc.keywords, doc.other_names)) for record, doc in rows], must=words.required,
-                  names={record.id: all_names(record.name, doc.other_names) for record, doc in rows})
+    words = split_terms(terms, [(all_names(name, other), searchable(text, keywords, other)) for name, text, keywords, other, _ in everything],
+                        generated=[row.words for row in everything])
+    ranked = rank(terms, [(record, searchable(doc.text, doc.keywords, doc.other_names, doc.words)) for record, doc in rows],
+                  must=words.required, names={record.id: all_names(record.name, doc.other_names) for record, doc in rows})
     # A query that names a place is answered by keyword alone: the name finds it, and the model, which
     # knows little about proper names, would add places that are only about the query's other words.
     if embedder is not None and not words.named:

@@ -16,7 +16,7 @@
 # Server:
 #   make deploy       → rebuild and start all 3 containers (frontend nginx, backend, db)
 
-.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test test-frontend check seed-reset images images-reload links search search-check help
+.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test test-frontend check seed-reset images images-reload links search search-check search-check-holdout help
 
 .DEFAULT_GOAL := dev
 
@@ -92,13 +92,17 @@ links:
 	docker compose exec backend python -m app.services.links
 
 ## search: rebuild every search document from the records table, with its hidden search words
-##         (seed_data/search_glossary.json, search_names.json), and embed it (db + backend must be up; safe to re-run)
+##         (seed_data/search_glossary.json, search_names.json, search_words.json), and embed it (db + backend must be up; safe to re-run)
 search:
 	docker compose exec backend python -m app.services.search
 
 ## search-check: run the fixed list of test queries against journey search and print how many expected places each returns
 search-check:
 	docker compose exec backend python scripts/check_search.py
+
+## search-check-holdout: the same check with the queries search was never tuned against (do not tune against them)
+search-check-holdout:
+	docker compose exec backend python scripts/check_search.py http://localhost:8000 scripts/search_queries_holdout.json
 
 ## help: list available targets
 help:

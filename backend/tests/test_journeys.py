@@ -248,11 +248,12 @@ def test_other_names_are_loaded_per_record_and_searched_like_the_name(tmp_path):
 
 
 async def test_a_topic_in_another_language_finds_the_same_places(client, seeded):
-    english = {s["record"]["id"] for s in (await _journey(client, q="monasteries"))["stops"]}
     for query in ("monastères", "Klöster", "monasterios"):
         stops = (await _journey(client, q=query))["stops"]
         assert stops and all(s["via"] == "match" for s in stops), query
-        assert english & {s["record"]["id"] for s in stops}, query
+        texts = [(s["record"]["n"] + " " + s["record"].get("d", "")).lower() for s in stops]
+        about = [t for t in texts if any(word in t for word in ("monast", "abbey", "convent", "cistercian", "charterhouse"))]
+        assert len(about) >= len(texts) - 1, (query, texts)                           # the places are monasteries
 
 
 async def test_a_place_can_be_asked_for_by_its_name_in_another_language(client, seeded):
@@ -260,3 +261,27 @@ async def test_a_place_can_be_asked_for_by_its_name_in_another_language(client, 
     matches = [s["record"]["n"] for s in stops if s["via"] == "match"]
     assert matches == ["Cologne Cathedral"]
     assert len(stops) >= journeys.MIN_STOPS                                           # related places complete the journey
+
+
+# ---- generated search words ----
+
+def test_generated_words_are_loaded_per_record(tmp_path):
+    path = tmp_path / "words.json"
+    path.write_text('[{"record_id": "a", "words": {"en": ["lighthouse", "beacon"], "de": ["Leuchtturm"]}}]', encoding="utf-8")
+    assert search.load_words(path) == {"a": "lighthouse beacon Leuchtturm"}
+    assert search.load_words(tmp_path / "absent.json") == {}
+
+
+def test_generated_words_make_a_word_findable_but_never_generic():
+    docs = [(f"Roman Site {n}", f"Roman Site {n} roman ruins") for n in range(2)] + [(f"Town {n}", f"Town {n} medieval") for n in range(18)]
+    generated = ["roman empire leuchtturm"] * 10 + [None] * 10                      # "roman" generated for half the records
+    words = search.split_terms(["roman", "leuchtturm"], docs, generated=generated)
+    assert "roman" in words.anchors                                                # counted in the own texts: 2 of 20
+    assert words.generic == ["leuchtturm"]                                         # in no own text: counted in the generated words
+    assert search.split_terms(["leuchtturm"], docs).anchors == []                  # without them it is found nowhere
+
+
+async def test_a_record_is_found_by_a_generated_word(client, seeded):
+    for query in ("Leuchtturm", "Kopernik"):                                       # in no record's text, glossary or names
+        stops = (await _journey(client, q=query))["stops"]
+        assert [s for s in stops if s["via"] == "match"], query

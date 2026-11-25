@@ -2,7 +2,11 @@
 
 Usage (backend container running):
     make search-check
-    python scripts/check_search.py [base URL, default http://localhost:8000]
+    python scripts/check_search.py [base URL, default http://localhost:8000] [queries file]
+
+Two lists exist. search_queries.json is the one search was tuned against. search_queries_holdout.json
+(make search-check-holdout) holds queries nobody tuned against: do not adjust search to make one of
+them pass, or the list stops telling how unseen queries do; add new queries to it instead.
 
 Each query in scripts/search_queries.json lists places that belong in its journey
 ("expect") and how many of them a good journey should contain ("need"). A query
@@ -26,7 +30,7 @@ QUERIES = Path(__file__).with_name("search_queries.json")
 
 def main() -> None:
     base = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000"
-    queries = json.loads(QUERIES.read_text(encoding="utf-8"))
+    queries = json.loads((Path(sys.argv[2]) if len(sys.argv) > 2 else QUERIES).read_text(encoding="utf-8"))
     passed = hits = other = 0
     with httpx.Client(base_url=base, timeout=60) as client:
         for query in queries:
