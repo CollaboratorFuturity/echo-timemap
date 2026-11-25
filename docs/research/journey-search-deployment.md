@@ -95,7 +95,8 @@ They depend only on the `records` table and the two files of hidden search words
 | Rebuild search documents | Server or dev, project root: `make search` |
 | Add a topic word in another language | Edit `backend/app/seed_data/search_glossary.json`, rebuild the backend, `make search`, `make search-check` |
 | Refresh the names in other languages | Dev, from `backend/`: `python scripts/fetch_names.py`, commit `search_names.json`, rebuild the backend, `make search` |
-| Regenerate the search words (new records) | Give a language model `backend/scripts/search_words_prompt.md` and the new records, add its output to `backend/app/seed_data/search_words.json`, rebuild the backend, `make search`, then `make search-check` and `make search-check-holdout` |
+| Regenerate the search words (new records) | Give a language model `backend/scripts/search_words_prompt.md` and the new records, add its output to `backend/app/seed_data/search_words.json`, rebuild the backend, `make search`, then `make search-check`, `make search-check-holdout` and `make search-graded` |
+| Measure a change to search | `make search-check` and `make search-check-holdout` (are the expected places there?), `make search-graded` (does every stop fit? 60 queries graded place by place). Grade the stops it lists as not graded yet by the rules in `search_graded.json` and add them; do not tune against its `check` set |
 | Try a journey | `curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application/json" -d '{"q": "Roman engineering"}'` |
 | Add or change a theme | Edit `THEMES` in `backend/app/services/journeys.py`, rebuild the backend |
 

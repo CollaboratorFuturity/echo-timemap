@@ -1,0 +1,3525 @@
+{
+ "about": "Journey search graded place by place. Each query lists the places that have been one of its stops, with a grade: 2 fits (a visitor who typed this would be glad to see it), 1 loosely related (shares part of the subject, or a reasonable stretch), 0 does not fit (no connection, or only a shared word with another meaning). Grades judge the place against the query, using its description and what is known about the real place, in the query's language. Written 2026-11-25: the queries before any run, the grades by a language model that was not told which version of search produced a stop. Set \"tuned\" was used to choose search changes; set \"check\" only to measure them: do not change search to improve it, or it stops telling how unseen queries do. Run: make search-graded. A stop with no grade yet is listed; grade it by the same rules and add it here.",
+ "queries": [
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "Baroque palaces",
+   "graded": [
+    {
+     "id": "unesco-219",
+     "name": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+     "grade": 2,
+     "why": "Monumental Baroque royal palace"
+    },
+    {
+     "id": "unesco-52",
+     "name": "Gardens and Castle at Kroměříž",
+     "grade": 2,
+     "why": "Baroque archbishop's palace and gardens"
+    },
+    {
+     "id": "unesco-1",
+     "name": "Palace and Gardens of Schönbrunn",
+     "grade": 2,
+     "why": "Imperial Baroque palace and gardens"
+    },
+    {
+     "id": "unesco-82",
+     "name": "Palace and Park of Versailles",
+     "grade": 2,
+     "why": "The archetypal Baroque palace"
+    },
+    {
+     "id": "unesco-220",
+     "name": "Residences of the Royal House of Savoy",
+     "grade": 2,
+     "why": "Juvarra's Baroque Savoy palaces like Stupinigi, Venaria"
+    },
+    {
+     "id": "unesco-315",
+     "name": "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park",
+     "grade": 2,
+     "why": "Baroque palace-convent complex"
+    },
+    {
+     "id": "unesco-124",
+     "name": "Würzburg Residence with the Court Gardens and Residence Square",
+     "grade": 2,
+     "why": "Baroque Residence palace"
+    },
+    {
+     "id": "unesco-96",
+     "name": "Cathedral of Notre-Dame, Former Abbey of Saint-Rémi and Palace of Tau, Reims",
+     "grade": 1,
+     "why": "Palace of Tau has late-17th-century classical rebuild; mainly Gothic"
+    },
+    {
+     "id": "unesco-237",
+     "name": "Late Baroque Towns of the Val di Noto",
+     "grade": 1,
+     "why": "Baroque towns with palazzi, not palaces per se"
+    },
+    {
+     "id": "unesco-171",
+     "name": "Palaces of King Ludwig II – Neuschwanstein, Linderhof, Herrenchiemsee",
+     "grade": 1,
+     "why": "19th-century palaces, Linderhof/Herrenchiemsee neo-Baroque"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "Art Nouveau buildings",
+   "graded": [
+    {
+     "id": "unesco-260",
+     "name": "Historic Centre of Riga",
+     "grade": 2,
+     "why": "Riga renowned for Art Nouveau architecture"
+    },
+    {
+     "id": "unesco-14",
+     "name": "Major Town Houses of the Architect Victor Horta",
+     "grade": 2,
+     "why": "Horta's Art Nouveau townhouses"
+    },
+    {
+     "id": "unesco-166",
+     "name": "Mathildenhöhe Darmstadt",
+     "grade": 2,
+     "why": "Art Nouveau artists' colony"
+    },
+    {
+     "id": "unesco-18",
+     "name": "Stoclet House",
+     "grade": 2,
+     "why": "Vienna Secession Art Nouveau masterpiece"
+    },
+    {
+     "id": "unesco-343",
+     "name": "Works of Antoni Gaudí",
+     "grade": 2,
+     "why": "Gaudí Modernisme is Catalan Art Nouveau"
+    },
+    {
+     "id": "unesco-139",
+     "name": "Bauhaus and its Sites in Weimar, Dessau and Bernau",
+     "grade": 1,
+     "why": "Weimar includes van de Velde Jugendstil buildings; mostly modernist"
+    },
+    {
+     "id": "unesco-45",
+     "name": "Historic Centre of Prague",
+     "grade": 1,
+     "why": "Prague has Art Nouveau buildings, not its focus"
+    },
+    {
+     "id": "unesco-152",
+     "name": "Berlin Modernism Housing Estates",
+     "grade": 0,
+     "why": "1920s modernist housing"
+    },
+    {
+     "id": "unesco-210",
+     "name": "City of Vicenza and the Palladian Villas of the Veneto",
+     "grade": 0,
+     "why": "Renaissance Palladian architecture"
+    },
+    {
+     "id": "unesco-257",
+     "name": "Padua's fourteenth-century fresco cycles",
+     "grade": 0,
+     "why": "14th-century frescoes"
+    },
+    {
+     "id": "unesco-115",
+     "name": "The Architectural Work of Le Corbusier",
+     "grade": 0,
+     "why": "Modern Movement architecture"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "old universities",
+   "graded": [
+    {
+     "id": "nemo-67",
+     "name": "Jagiellonian University Museum",
+     "grade": 2,
+     "why": "Collegium Maius of ancient Jagiellonian University"
+    },
+    {
+     "id": "unesco-354",
+     "name": "Old City of Salamanca",
+     "grade": 2,
+     "why": "Historic university city of Salamanca"
+    },
+    {
+     "id": "unesco-365",
+     "name": "University and Historic Precinct of Alcalá de Henares",
+     "grade": 2,
+     "why": "Historic university precinct"
+    },
+    {
+     "id": "unesco-314",
+     "name": "University of Coimbra – Alta and Sofia",
+     "grade": 2,
+     "why": "Historic University of Coimbra"
+    },
+    {
+     "id": "unesco-221",
+     "name": "Botanical Garden (Orto Botanico), Padua",
+     "grade": 1,
+     "why": "Old university's botanical garden"
+    },
+    {
+     "id": "nemo-72",
+     "name": "Natural History and Science Museum of the University of Porto",
+     "grade": 1,
+     "why": "University museum; university not old"
+    },
+    {
+     "id": "unesco-263",
+     "name": "Vilnius Historic Centre",
+     "grade": 1,
+     "why": "Old town includes historic Vilnius University ensemble"
+    },
+    {
+     "id": "unesco-210",
+     "name": "City of Vicenza and the Palladian Villas of the Veneto",
+     "grade": 0,
+     "why": "Palladian architecture, no university focus"
+    },
+    {
+     "id": "unesco-135",
+     "name": "Collegiate Church, Castle and Old Town of Quedlinburg",
+     "grade": 0,
+     "why": "Timber-framed town, no university"
+    },
+    {
+     "id": "unesco-71",
+     "name": "Historic Centre (Old Town) of Tallinn",
+     "grade": 0,
+     "why": "Trading town, no notable old university"
+    },
+    {
+     "id": "unesco-33",
+     "name": "Old City of Dubrovnik",
+     "grade": 0,
+     "why": "Maritime city, no old university focus"
+    },
+    {
+     "id": "unesco-73",
+     "name": "Old Rauma",
+     "grade": 0,
+     "why": "Wooden town, no university"
+    },
+    {
+     "id": "unesco-262",
+     "name": "Old town of Kuldīga",
+     "grade": 0,
+     "why": "Small timber town, no university"
+    },
+    {
+     "id": "unesco-151",
+     "name": "Old Town of Regensburg with Stadtamhof",
+     "grade": 0,
+     "why": "Medieval trading town, no university focus"
+    },
+    {
+     "id": "unesco-75",
+     "name": "Petäjävesi Old Church",
+     "grade": 0,
+     "why": "Log church"
+    },
+    {
+     "id": "unesco-39",
+     "name": "Venetian Works of Defence between the 16th and 17th Centuries",
+     "grade": 0,
+     "why": "Fortifications, no university"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "royal tombs",
+   "graded": [
+    {
+     "id": "unesco-185",
+     "name": "Archaeological Site of Aigai (modern name Vergina)",
+     "grade": 2,
+     "why": "Royal Macedonian tombs incl. Philip II"
+    },
+    {
+     "id": "unesco-186",
+     "name": "Archaeological Sites of Mycenae and Tiryns",
+     "grade": 2,
+     "why": "Royal shaft graves and tholos tombs"
+    },
+    {
+     "id": "unesco-60",
+     "name": "Jelling Mounds, Runic Stones and Church",
+     "grade": 2,
+     "why": "Royal burial mounds of Gorm the Old"
+    },
+    {
+     "id": "unesco-344",
+     "name": "Monastery and Site of the Escurial, Madrid",
+     "grade": 2,
+     "why": "Royal Pantheon of Spanish kings"
+    },
+    {
+     "id": "unesco-302",
+     "name": "Monastery of Batalha",
+     "grade": 2,
+     "why": "Founder's Chapel holds Portuguese royal tombs"
+    },
+    {
+     "id": "unesco-42",
+     "name": "Paphos",
+     "grade": 2,
+     "why": "Tombs of the Kings necropolis"
+    },
+    {
+     "id": "unesco-355",
+     "name": "Poblet Monastery",
+     "grade": 2,
+     "why": "Royal pantheon of Aragon"
+    },
+    {
+     "id": "unesco-61",
+     "name": "Roskilde Cathedral",
+     "grade": 2,
+     "why": "Danish royal burial church"
+    },
+    {
+     "id": "unesco-30",
+     "name": "Thracian Tomb of Sveshtari",
+     "grade": 2,
+     "why": "Royal Thracian tomb"
+    },
+    {
+     "id": "unesco-199",
+     "name": "Archaeological Ensemble of the Bend of the Boyne",
+     "grade": 1,
+     "why": "Prehistoric passage tombs, not royal"
+    },
+    {
+     "id": "unesco-196",
+     "name": "Early Christian Necropolis of Pécs (Sopianae)",
+     "grade": 1,
+     "why": "Early Christian tombs, not royal"
+    },
+    {
+     "id": "unesco-240",
+     "name": "Etruscan Necropolises of Cerveteri and Tarquinia",
+     "grade": 1,
+     "why": "Elite Etruscan tombs, not royal"
+    },
+    {
+     "id": "unesco-219",
+     "name": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+     "grade": 0,
+     "why": "Royal palace, no tombs"
+    },
+    {
+     "id": "unesco-23",
+     "name": "Madara Rider",
+     "grade": 0,
+     "why": "Rock relief, not a tomb"
+    },
+    {
+     "id": "unesco-220",
+     "name": "Residences of the Royal House of Savoy",
+     "grade": 0,
+     "why": "Savoy residences, not tombs"
+    },
+    {
+     "id": "unesco-315",
+     "name": "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park",
+     "grade": 0,
+     "why": "Palace-convent without royal pantheon"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "Roman villas with mosaics",
+   "graded": [
+    {
+     "id": "unesco-42",
+     "name": "Paphos",
+     "grade": 2,
+     "why": "Roman villas with famous floor mosaics"
+    },
+    {
+     "id": "unesco-232",
+     "name": "Villa Adriana (Tivoli)",
+     "grade": 2,
+     "why": "Hadrian's imperial Roman villa with mosaics"
+    },
+    {
+     "id": "unesco-226",
+     "name": "Villa Romana del Casale",
+     "grade": 2,
+     "why": "Roman villa with finest floor mosaics"
+    },
+    {
+     "id": "unesco-189",
+     "name": "Archaeological Site of Philippi",
+     "grade": 1,
+     "why": "Roman remains, no villa focus"
+    },
+    {
+     "id": "unesco-88",
+     "name": "Roman and Romanesque Monuments of Arles",
+     "grade": 1,
+     "why": "Roman monuments, no villa"
+    },
+    {
+     "id": "unesco-128",
+     "name": "Roman Monuments, Cathedral of St Peter and Church of Our Lady in Trier",
+     "grade": 1,
+     "why": "Roman capital monuments, not a villa"
+    },
+    {
+     "id": "unesco-87",
+     "name": "Roman Theatre and its Surroundings and the Triumphal Arch of Orange",
+     "grade": 1,
+     "why": "Roman theatre, not a villa"
+    },
+    {
+     "id": "unesco-327",
+     "name": "Frontiers of the Roman Empire – Dacia",
+     "grade": 0,
+     "why": "Roman military frontier"
+    },
+    {
+     "id": "unesco-352",
+     "name": "Old Town of Cáceres",
+     "grade": 0,
+     "why": "Mixed historic town, no Roman villa"
+    },
+    {
+     "id": "unesco-55",
+     "name": "Tugendhat Villa in Brno",
+     "grade": 0,
+     "why": "Modernist villa; word overlap only"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "fortified churches",
+   "graded": [
+    {
+     "id": "unesco-110",
+     "name": "Episcopal City of Albi",
+     "grade": 2,
+     "why": "Fortress-like brick cathedral"
+    },
+    {
+     "id": "unesco-319",
+     "name": "Villages with Fortified Churches in Transylvania",
+     "grade": 2,
+     "why": "Saxon fortified churches"
+    },
+    {
+     "id": "unesco-180",
+     "name": "Archaeological Site of Mystras",
+     "grade": 1,
+     "why": "Fortified Byzantine city with churches"
+    },
+    {
+     "id": "unesco-332",
+     "name": "Bardejov Town Conservation Reserve",
+     "grade": 1,
+     "why": "Fortified town, churches not the focus"
+    },
+    {
+     "id": "unesco-101",
+     "name": "Historic Fortified City of Carcassonne",
+     "grade": 1,
+     "why": "Fortified city, churches not the focus"
+    },
+    {
+     "id": "unesco-349",
+     "name": "Old Town of Ávila with its Extra-Muros Churches",
+     "grade": 1,
+     "why": "Walled town; cathedral built into walls"
+    },
+    {
+     "id": "unesco-370",
+     "name": "Catalan Romanesque Churches of the Vall de Boí",
+     "grade": 0,
+     "why": "Romanesque churches, not fortified"
+    },
+    {
+     "id": "unesco-293",
+     "name": "Churches of Peace in Jawor and Świdnica",
+     "grade": 0,
+     "why": "Timber-framed churches, not fortified"
+    },
+    {
+     "id": "unesco-138",
+     "name": "Cologne Cathedral",
+     "grade": 0,
+     "why": "Gothic cathedral, not fortified"
+    },
+    {
+     "id": "unesco-46",
+     "name": "Historic Centre of Český Krumlov",
+     "grade": 0,
+     "why": "Castle town, no fortified church"
+    },
+    {
+     "id": "unesco-284",
+     "name": "Historic Centre of Kraków",
+     "grade": 0,
+     "why": "Royal capital, no fortified church focus"
+    },
+    {
+     "id": "unesco-56",
+     "name": "Jewish Quarter and St Procopius' Basilica in Třebíč",
+     "grade": 0,
+     "why": "Basilica and Jewish quarter, not fortified"
+    },
+    {
+     "id": "unesco-25",
+     "name": "Rock-Hewn Churches of Ivanovo",
+     "grade": 0,
+     "why": "Rock-hewn churches, not fortified"
+    },
+    {
+     "id": "unesco-368",
+     "name": "San Cristóbal de La Laguna",
+     "grade": 0,
+     "why": "Non-fortified colonial town"
+    },
+    {
+     "id": "unesco-322",
+     "name": "Wooden Churches of Maramureș",
+     "grade": 0,
+     "why": "Wooden churches, not fortified"
+    },
+    {
+     "id": "unesco-294",
+     "name": "Wooden Churches of Southern Małopolska",
+     "grade": 0,
+     "why": "Wooden churches, not fortified"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "World War II",
+   "graded": [
+    {
+     "id": "unesco-286",
+     "name": "Auschwitz Birkenau – Nazi German Concentration and Extermination Camp (1940–1945)",
+     "grade": 2,
+     "why": "Nazi extermination camp memorial"
+    },
+    {
+     "id": "nemo-90",
+     "name": "National Museum of the History of Ukraine in the Second World War",
+     "grade": 2,
+     "why": "Museum of Ukraine in Second World War"
+    },
+    {
+     "id": "nemo-53",
+     "name": "Shamir - Riga Ghetto and Latvian Holocaust Museum",
+     "grade": 2,
+     "why": "Holocaust and Riga Ghetto museum"
+    },
+    {
+     "id": "nemo-5",
+     "name": "House of European History",
+     "grade": 1,
+     "why": "European history museum covering WWII among others"
+    },
+    {
+     "id": "unesco-107",
+     "name": "Le Havre, the City Rebuilt by Auguste Perret",
+     "grade": 1,
+     "why": "City rebuilt after WWII destruction"
+    },
+    {
+     "id": "nemo-10",
+     "name": "National Museum of Military History Bulgaria",
+     "grade": 1,
+     "why": "Military history museum covering WWII among others"
+    },
+    {
+     "id": "unesco-326",
+     "name": "The Brâncuși Monumental Ensemble of Târgu Jiu",
+     "grade": 1,
+     "why": "War memorial, but World War I"
+    },
+    {
+     "id": "unesco-139",
+     "name": "Bauhaus and its Sites in Weimar, Dessau and Bernau",
+     "grade": 0,
+     "why": "Interwar design school"
+    },
+    {
+     "id": "unesco-313",
+     "name": "Garrison Border Town of Elvas and its Fortifications",
+     "grade": 0,
+     "why": "17th-19th-century fortifications"
+    },
+    {
+     "id": "unesco-14",
+     "name": "Major Town Houses of the Architect Victor Horta",
+     "grade": 0,
+     "why": "1890s Art Nouveau townhouses"
+    },
+    {
+     "id": "unesco-166",
+     "name": "Mathildenhöhe Darmstadt",
+     "grade": 0,
+     "why": "Pre-WWI artists' colony"
+    },
+    {
+     "id": "unesco-18",
+     "name": "Stoclet House",
+     "grade": 0,
+     "why": "Pre-WWI Art Nouveau house"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "Moorish palaces",
+   "graded": [
+    {
+     "id": "unesco-341",
+     "name": "Alhambra, Generalife and Albayzín, Granada",
+     "grade": 2,
+     "why": "Alhambra, the supreme Moorish palace"
+    },
+    {
+     "id": "unesco-350",
+     "name": "Mudejar Architecture of Aragon",
+     "grade": 2,
+     "why": "Includes Aljafería Islamic palace's Mudéjar works"
+    },
+    {
+     "id": "unesco-306",
+     "name": "Cultural Landscape of Sintra",
+     "grade": 1,
+     "why": "Moorish castle and neo-Moorish palace elements"
+    },
+    {
+     "id": "unesco-171",
+     "name": "Palaces of King Ludwig II – Neuschwanstein, Linderhof, Herrenchiemsee",
+     "grade": 1,
+     "why": "Linderhof has a Moorish Kiosk"
+    },
+    {
+     "id": "unesco-219",
+     "name": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+     "grade": 0,
+     "why": "Baroque palace, not Moorish"
+    },
+    {
+     "id": "unesco-374",
+     "name": "Aranjuez Cultural Landscape",
+     "grade": 0,
+     "why": "Royal gardens, not Moorish"
+    },
+    {
+     "id": "unesco-96",
+     "name": "Cathedral of Notre-Dame, Former Abbey of Saint-Rémi and Palace of Tau, Reims",
+     "grade": 0,
+     "why": "Gothic cathedral and palace"
+    },
+    {
+     "id": "unesco-85",
+     "name": "Palace and Park of Fontainebleau",
+     "grade": 0,
+     "why": "French royal palace, not Moorish"
+    },
+    {
+     "id": "unesco-315",
+     "name": "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park",
+     "grade": 0,
+     "why": "Baroque palace, not Moorish"
+    },
+    {
+     "id": "unesco-387",
+     "name": "Royal Domain of Drottningholm",
+     "grade": 0,
+     "why": "Swedish palace, not Moorish"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "early Christian churches",
+   "graded": [
+    {
+     "id": "unesco-229",
+     "name": "Archaeological Area and the Patriarchal Basilica of Aquileia",
+     "grade": 2,
+     "why": "Early Christian patriarchal basilica"
+    },
+    {
+     "id": "unesco-189",
+     "name": "Archaeological Site of Philippi",
+     "grade": 2,
+     "why": "Early Christian basilicas at Philippi"
+    },
+    {
+     "id": "unesco-217",
+     "name": "Early Christian Monuments of Ravenna",
+     "grade": 2,
+     "why": "Early Christian churches of Ravenna"
+    },
+    {
+     "id": "unesco-35",
+     "name": "Episcopal Complex of the Euphrasian Basilica in the Historic Centre of Poreč",
+     "grade": 2,
+     "why": "Early Christian episcopal basilica complex"
+    },
+    {
+     "id": "unesco-200",
+     "name": "Skellig Michael",
+     "grade": 2,
+     "why": "Early Christian monastery with oratories"
+    },
+    {
+     "id": "unesco-196",
+     "name": "Early Christian Necropolis of Pécs (Sopianae)",
+     "grade": 1,
+     "why": "Early Christian burial chambers and chapels"
+    },
+    {
+     "id": "unesco-370",
+     "name": "Catalan Romanesque Churches of the Vall de Boí",
+     "grade": 0,
+     "why": "Romanesque churches, much later"
+    },
+    {
+     "id": "unesco-66",
+     "name": "Christiansfeld, a Moravian Church Settlement",
+     "grade": 0,
+     "why": "18th-century Moravian settlement"
+    },
+    {
+     "id": "unesco-293",
+     "name": "Churches of Peace in Jawor and Świdnica",
+     "grade": 0,
+     "why": "17th-century Protestant churches"
+    },
+    {
+     "id": "unesco-322",
+     "name": "Wooden Churches of Maramureș",
+     "grade": 0,
+     "why": "17th-18th-century wooden churches"
+    },
+    {
+     "id": "unesco-294",
+     "name": "Wooden Churches of Southern Małopolska",
+     "grade": 0,
+     "why": "Late medieval wooden churches"
+    },
+    {
+     "id": "unesco-297",
+     "name": "Wooden Tserkvas of the Carpathian Region in Poland and Ukraine",
+     "grade": 0,
+     "why": "Early-modern wooden tserkvas"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "Renaissance gardens",
+   "graded": [
+    {
+     "id": "unesco-248",
+     "name": "Medici Villas and Gardens in Tuscany",
+     "grade": 2,
+     "why": "Medici Renaissance villas and gardens"
+    },
+    {
+     "id": "unesco-236",
+     "name": "Villa d'Este, Tivoli",
+     "grade": 2,
+     "why": "Renaissance water gardens"
+    },
+    {
+     "id": "unesco-374",
+     "name": "Aranjuez Cultural Landscape",
+     "grade": 1,
+     "why": "Royal gardens begun in 16th century"
+    },
+    {
+     "id": "unesco-52",
+     "name": "Gardens and Castle at Kroměříž",
+     "grade": 1,
+     "why": "Formal Baroque gardens, not Renaissance"
+    },
+    {
+     "id": "unesco-53",
+     "name": "Litomyšl Castle",
+     "grade": 1,
+     "why": "Renaissance castle, gardens not the focus"
+    },
+    {
+     "id": "unesco-1",
+     "name": "Palace and Gardens of Schönbrunn",
+     "grade": 1,
+     "why": "Formal Baroque gardens, not Renaissance"
+    },
+    {
+     "id": "unesco-375",
+     "name": "Renaissance Monumental Ensembles of Úbeda and Baeza",
+     "grade": 1,
+     "why": "Renaissance urban architecture, no gardens"
+    },
+    {
+     "id": "unesco-105",
+     "name": "The Loire Valley between Sully-sur-Loire and Chalonnes",
+     "grade": 1,
+     "why": "Landscape with Renaissance châteaux and gardens like Villandry"
+    },
+    {
+     "id": "unesco-306",
+     "name": "Cultural Landscape of Sintra",
+     "grade": 0,
+     "why": "Romantic gardens, not Renaissance"
+    },
+    {
+     "id": "nemo-79",
+     "name": "Ethnographic Park & Botanical Garden Pyramids of Güímar",
+     "grade": 0,
+     "why": "Botanical garden museum"
+    },
+    {
+     "id": "unesco-144",
+     "name": "Garden Kingdom of Dessau-Wörlitz",
+     "grade": 0,
+     "why": "Enlightenment landscape garden"
+    },
+    {
+     "id": "unesco-232",
+     "name": "Villa Adriana (Tivoli)",
+     "grade": 0,
+     "why": "Ancient Roman villa, not Renaissance"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "ancient theatres",
+   "graded": [
+    {
+     "id": "unesco-178",
+     "name": "Archaeological Site of Epidaurus",
+     "grade": 2,
+     "why": "Celebrated ancient Greek theatre"
+    },
+    {
+     "id": "unesco-88",
+     "name": "Roman and Romanesque Monuments of Arles",
+     "grade": 2,
+     "why": "Roman theatre and amphitheatre"
+    },
+    {
+     "id": "unesco-87",
+     "name": "Roman Theatre and its Surroundings and the Triumphal Arch of Orange",
+     "grade": 2,
+     "why": "Famous Roman theatre of Orange"
+    },
+    {
+     "id": "unesco-241",
+     "name": "Syracuse and the Rocky Necropolis of Pantalica",
+     "grade": 2,
+     "why": "Greek Theatre of Syracuse"
+    },
+    {
+     "id": "unesco-26",
+     "name": "Ancient City of Nessebar",
+     "grade": 1,
+     "why": "Ancient city with excavated theatre remains"
+    },
+    {
+     "id": "nemo-40",
+     "name": "Art Palace of Georgia - Museum of Cultural History",
+     "grade": 0,
+     "why": "Cultural history museum"
+    },
+    {
+     "id": "unesco-230",
+     "name": "Historic Centre of Urbino",
+     "grade": 0,
+     "why": "Renaissance court city"
+    },
+    {
+     "id": "unesco-209",
+     "name": "I Sassi di Matera",
+     "grade": 0,
+     "why": "Cave dwellings; 'ancient' only"
+    },
+    {
+     "id": "unesco-155",
+     "name": "Margravial Opera House Bayreuth",
+     "grade": 0,
+     "why": "Baroque opera house, not ancient"
+    },
+    {
+     "id": "unesco-183",
+     "name": "Monasteries of Daphni, Hosios Loukas and Nea Moni of Chios",
+     "grade": 0,
+     "why": "Byzantine monasteries"
+    },
+    {
+     "id": "unesco-363",
+     "name": "Palau de la Música Catalana and Hospital de Sant Pau, Barcelona",
+     "grade": 0,
+     "why": "Modernista concert hall"
+    },
+    {
+     "id": "unesco-24",
+     "name": "Thracian Tomb of Kazanlak",
+     "grade": 0,
+     "why": "Thracian tomb"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "textile mills",
+   "graded": [
+    {
+     "id": "unesco-213",
+     "name": "Crespi d'Adda",
+     "grade": 2,
+     "why": "Cotton mill company town"
+    },
+    {
+     "id": "nemo-37",
+     "name": "State Textile and Industry Museum Augsburg",
+     "grade": 2,
+     "why": "Textile industry museum in former mill"
+    },
+    {
+     "id": "unesco-76",
+     "name": "Verla Groundwood and Board Mill",
+     "grade": 1,
+     "why": "Industrial board mill, not textile"
+    },
+    {
+     "id": "nemo-14",
+     "name": "Ethnographic Museum Zagreb",
+     "grade": 0,
+     "why": "Ethnographic museum"
+    },
+    {
+     "id": "unesco-275",
+     "name": "Ir.D.F. Woudagemaal (D.F. Wouda Steam Pumping Station)",
+     "grade": 0,
+     "why": "Steam pumping station"
+    },
+    {
+     "id": "unesco-273",
+     "name": "Mill Network at Kinderdijk-Elshout",
+     "grade": 0,
+     "why": "Drainage windmills; word overlap"
+    },
+    {
+     "id": "nemo-43",
+     "name": "Museum of Applied Arts Budapest",
+     "grade": 0,
+     "why": "Applied arts museum"
+    },
+    {
+     "id": "unesco-3",
+     "name": "Semmering Railway",
+     "grade": 0,
+     "why": "Mountain railway"
+    },
+    {
+     "id": "unesco-280",
+     "name": "Van Nellefabriek",
+     "grade": 0,
+     "why": "Food-processing factory, not textile"
+    },
+    {
+     "id": "unesco-399",
+     "name": "Varberg Radio Station",
+     "grade": 0,
+     "why": "Radio station"
+    },
+    {
+     "id": "nemo-23",
+     "name": "Vejle Museums",
+     "grade": 0,
+     "why": "General municipal museums"
+    },
+    {
+     "id": "unesco-146",
+     "name": "Zollverein Coal Mine Industrial Complex in Essen",
+     "grade": 0,
+     "why": "Coal mine, not a mill"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "megaliths and standing stones",
+   "graded": [
+    {
+     "id": "unesco-382",
+     "name": "Antequera Dolmens Site",
+     "grade": 2,
+     "why": "Megalithic dolmens"
+    },
+    {
+     "id": "unesco-270",
+     "name": "Megalithic Temples of Malta",
+     "grade": 2,
+     "why": "Megalithic temples"
+    },
+    {
+     "id": "unesco-268",
+     "name": "Hal Saflieni Hypogeum",
+     "grade": 1,
+     "why": "Prehistoric hypogeum of megalithic temple culture"
+    },
+    {
+     "id": "unesco-60",
+     "name": "Jelling Mounds, Runic Stones and Church",
+     "grade": 1,
+     "why": "Runestones and stone ship setting"
+    },
+    {
+     "id": "unesco-44",
+     "name": "Choirokoitia",
+     "grade": 0,
+     "why": "Neolithic settlement, not megaliths"
+    },
+    {
+     "id": "unesco-84",
+     "name": "Decorated Grottoes of the Vézère Valley",
+     "grade": 0,
+     "why": "Cave art"
+    },
+    {
+     "id": "unesco-182",
+     "name": "Delos",
+     "grade": 0,
+     "why": "Sacred Greek island"
+    },
+    {
+     "id": "unesco-340",
+     "name": "Historic Centre of Córdoba",
+     "grade": 0,
+     "why": "Islamic-Christian city"
+    },
+    {
+     "id": "unesco-15",
+     "name": "Neolithic Flint Mines at Spiennes",
+     "grade": 0,
+     "why": "Flint mines"
+    },
+    {
+     "id": "unesco-8",
+     "name": "Prehistoric Pile Dwellings around the Alps",
+     "grade": 0,
+     "why": "Pile dwellings"
+    },
+    {
+     "id": "unesco-247",
+     "name": "Prehistoric Pile Dwellings around the Alps",
+     "grade": 0,
+     "why": "Pile dwellings"
+    },
+    {
+     "id": "unesco-381",
+     "name": "Prehistoric Rock Art Sites in the Côa Valley and Siega Verde",
+     "grade": 0,
+     "why": "Rock art"
+    },
+    {
+     "id": "unesco-308",
+     "name": "Prehistoric Rock Art Sites in the Côa Valley and Siega Verde",
+     "grade": 0,
+     "why": "Rock art"
+    },
+    {
+     "id": "unesco-390",
+     "name": "Rock Carvings in Tanum",
+     "grade": 0,
+     "why": "Rock carvings, not megaliths"
+    },
+    {
+     "id": "unesco-202",
+     "name": "Rock Drawings in Valcamonica",
+     "grade": 0,
+     "why": "Petroglyphs"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "pilgrimage to Santiago",
+   "graded": [
+    {
+     "id": "unesco-357",
+     "name": "Route of Santiago de Compostela: Camino Francés and Routes of Northern Spain",
+     "grade": 2,
+     "why": "Camino Francés to Santiago"
+    },
+    {
+     "id": "unesco-102",
+     "name": "Routes of Santiago de Compostela in France",
+     "grade": 2,
+     "why": "French routes to Santiago"
+    },
+    {
+     "id": "unesco-347",
+     "name": "Santiago de Compostela (Old Town)",
+     "grade": 2,
+     "why": "Santiago itself, tomb of St James"
+    },
+    {
+     "id": "unesco-83",
+     "name": "Vézelay, Church and Hill",
+     "grade": 2,
+     "why": "Starting point of a French Way of St James"
+    },
+    {
+     "id": "unesco-122",
+     "name": "Aachen Cathedral",
+     "grade": 1,
+     "why": "Major medieval pilgrimage site, not Santiago"
+    },
+    {
+     "id": "unesco-235",
+     "name": "Assisi, the Basilica of San Francesco and Other Franciscan Sites",
+     "grade": 1,
+     "why": "Pilgrimage town, not Santiago"
+    },
+    {
+     "id": "unesco-125",
+     "name": "Pilgrimage Church of Wies",
+     "grade": 1,
+     "why": "Pilgrimage church, not Santiago"
+    },
+    {
+     "id": "unesco-316",
+     "name": "Sanctuary of Bom Jesus do Monte in Braga",
+     "grade": 1,
+     "why": "Pilgrimage sanctuary, not Santiago"
+    },
+    {
+     "id": "unesco-200",
+     "name": "Skellig Michael",
+     "grade": 0,
+     "why": "Remote monastery, not Santiago pilgrimage"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "harbours and seafaring",
+   "graded": [
+    {
+     "id": "unesco-108",
+     "name": "Bordeaux, Port of the Moon",
+     "grade": 2,
+     "why": "Historic river port and trade city"
+    },
+    {
+     "id": "unesco-274",
+     "name": "Historic Area of Willemstad, Inner City and Harbour",
+     "grade": 2,
+     "why": "Colonial harbour town"
+    },
+    {
+     "id": "unesco-307",
+     "name": "Historic Centre of Oporto, Luiz I Bridge and Monastery of Serra do Pilar",
+     "grade": 2,
+     "why": "Historic river port at Atlantic mouth"
+    },
+    {
+     "id": "unesco-148",
+     "name": "Historic Centres of Stralsund and Wismar",
+     "grade": 2,
+     "why": "Hanseatic seaports"
+    },
+    {
+     "id": "unesco-33",
+     "name": "Old City of Dubrovnik",
+     "grade": 2,
+     "why": "Maritime city-state"
+    },
+    {
+     "id": "unesco-184",
+     "name": "Pythagoreion and Heraion of Samos",
+     "grade": 2,
+     "why": "Ancient fortified harbour"
+    },
+    {
+     "id": "unesco-158",
+     "name": "Speicherstadt and Kontorhaus District with Chilehaus",
+     "grade": 2,
+     "why": "Port warehouse district"
+    },
+    {
+     "id": "unesco-378",
+     "name": "Tower of Hercules",
+     "grade": 2,
+     "why": "Roman lighthouse"
+    },
+    {
+     "id": "unesco-107",
+     "name": "Le Havre, the City Rebuilt by Auguste Perret",
+     "grade": 1,
+     "why": "Port city; site is about reconstruction"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "en",
+   "q": "where did the Industrial Revolution begin",
+   "graded": [
+    {
+     "id": "unesco-389",
+     "name": "Engelsberg Ironworks",
+     "grade": 1,
+     "why": "Pre-industrial ironworks, not origin"
+    },
+    {
+     "id": "nemo-35",
+     "name": "LWL - Industriemuseum Zeche Hannover",
+     "grade": 1,
+     "why": "Coal mine industrial museum, not origin"
+    },
+    {
+     "id": "unesco-19",
+     "name": "Major Mining Sites of Wallonia",
+     "grade": 1,
+     "why": "Early continental industrialisation, not origin"
+    },
+    {
+     "id": "unesco-112",
+     "name": "Nord-Pas de Calais Mining Basin",
+     "grade": 1,
+     "why": "Coal mining industrial landscape, not origin"
+    },
+    {
+     "id": "unesco-90",
+     "name": "Royal Saltworks of Arc-et-Senans",
+     "grade": 1,
+     "why": "18th-century proto-industrial complex"
+    },
+    {
+     "id": "unesco-11",
+     "name": "The Four Lifts on the Canal du Centre and their Environs, La Louvière and Le Roeulx",
+     "grade": 1,
+     "why": "19th-century industrial canal engineering"
+    },
+    {
+     "id": "unesco-376",
+     "name": "Vizcaya Bridge",
+     "grade": 1,
+     "why": "19th-century iron engineering, not origin"
+    },
+    {
+     "id": "unesco-146",
+     "name": "Zollverein Coal Mine Industrial Complex in Essen",
+     "grade": 1,
+     "why": "Industrial coal mine, later period"
+    },
+    {
+     "id": "unesco-69",
+     "name": "Aasivissuit – Nipisat. Inuit Hunting Ground between Ice and Sea",
+     "grade": 0,
+     "why": "Inuit hunting landscape"
+    },
+    {
+     "id": "unesco-283",
+     "name": "Eisinga Planetarium",
+     "grade": 0,
+     "why": "Planetarium"
+    },
+    {
+     "id": "unesco-154",
+     "name": "Fagus Factory in Alfeld",
+     "grade": 0,
+     "why": "20th-century modernist factory"
+    },
+    {
+     "id": "unesco-253",
+     "name": "Ivrea, Industrial City of the 20th Century",
+     "grade": 0,
+     "why": "20th-century industrial city"
+    },
+    {
+     "id": "unesco-280",
+     "name": "Van Nellefabriek",
+     "grade": 0,
+     "why": "20th-century factory"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "fr",
+   "q": "palais baroques",
+   "graded": [
+    {
+     "id": "unesco-219",
+     "name": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+     "grade": 2,
+     "why": "Baroque royal palace"
+    },
+    {
+     "id": "unesco-52",
+     "name": "Gardens and Castle at Kroměříž",
+     "grade": 2,
+     "why": "Baroque archbishop's palace"
+    },
+    {
+     "id": "unesco-242",
+     "name": "Genoa: Le Strade Nuove and the system of the Palazzi dei Rolli",
+     "grade": 2,
+     "why": "Genoese palazzi, many Baroque"
+    },
+    {
+     "id": "unesco-1",
+     "name": "Palace and Gardens of Schönbrunn",
+     "grade": 2,
+     "why": "Baroque imperial palace"
+    },
+    {
+     "id": "unesco-82",
+     "name": "Palace and Park of Versailles",
+     "grade": 2,
+     "why": "Baroque palace of Louis XIV"
+    },
+    {
+     "id": "unesco-315",
+     "name": "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park",
+     "grade": 2,
+     "why": "Baroque palace-convent"
+    },
+    {
+     "id": "unesco-124",
+     "name": "Würzburg Residence with the Court Gardens and Residence Square",
+     "grade": 2,
+     "why": "Baroque Residence palace"
+    },
+    {
+     "id": "unesco-96",
+     "name": "Cathedral of Notre-Dame, Former Abbey of Saint-Rémi and Palace of Tau, Reims",
+     "grade": 1,
+     "why": "Palace of Tau partly classical rebuild; mainly Gothic"
+    },
+    {
+     "id": "unesco-237",
+     "name": "Late Baroque Towns of the Val di Noto",
+     "grade": 1,
+     "why": "Baroque towns, not palaces specifically"
+    },
+    {
+     "id": "unesco-155",
+     "name": "Margravial Opera House Bayreuth",
+     "grade": 1,
+     "why": "Baroque court theatre, not a palace"
+    },
+    {
+     "id": "unesco-85",
+     "name": "Palace and Park of Fontainebleau",
+     "grade": 1,
+     "why": "Royal palace, mostly Renaissance, some 17th-century"
+    },
+    {
+     "id": "unesco-67",
+     "name": "Par force hunting landscape in North Zealand",
+     "grade": 1,
+     "why": "Baroque hunting landscape, not a palace"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "fr",
+   "q": "fortifications de Vauban",
+   "graded": [
+    {
+     "id": "unesco-109",
+     "name": "Fortifications of Vauban",
+     "grade": 2,
+     "why": "Vauban fortifications"
+    },
+    {
+     "id": "unesco-267",
+     "name": "City of Luxembourg: its Old Quarters and Fortifications",
+     "grade": 1,
+     "why": "Fortress partly rebuilt by Vauban"
+    },
+    {
+     "id": "unesco-269",
+     "name": "City of Valletta",
+     "grade": 1,
+     "why": "Bastioned fortress city, not by Vauban"
+    },
+    {
+     "id": "unesco-313",
+     "name": "Garrison Border Town of Elvas and its Fortifications",
+     "grade": 1,
+     "why": "Bastioned fortress, not by Vauban"
+    },
+    {
+     "id": "unesco-101",
+     "name": "Historic Fortified City of Carcassonne",
+     "grade": 0,
+     "why": "Medieval walls, not Vauban"
+    },
+    {
+     "id": "unesco-62",
+     "name": "Kronborg Castle",
+     "grade": 0,
+     "why": "Renaissance castle, not Vauban"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "de",
+   "q": "Jugendstil",
+   "graded": [
+    {
+     "id": "unesco-260",
+     "name": "Historic Centre of Riga",
+     "grade": 2,
+     "why": "Art Nouveau architecture"
+    },
+    {
+     "id": "unesco-14",
+     "name": "Major Town Houses of the Architect Victor Horta",
+     "grade": 2,
+     "why": "Art Nouveau townhouses"
+    },
+    {
+     "id": "unesco-166",
+     "name": "Mathildenhöhe Darmstadt",
+     "grade": 2,
+     "why": "Jugendstil artists' colony"
+    },
+    {
+     "id": "unesco-363",
+     "name": "Palau de la Música Catalana and Hospital de Sant Pau, Barcelona",
+     "grade": 2,
+     "why": "Catalan Modernisme, Art Nouveau"
+    },
+    {
+     "id": "unesco-18",
+     "name": "Stoclet House",
+     "grade": 2,
+     "why": "Secession/Jugendstil Gesamtkunstwerk"
+    },
+    {
+     "id": "unesco-139",
+     "name": "Bauhaus and its Sites in Weimar, Dessau and Bernau",
+     "grade": 1,
+     "why": "Includes van de Velde buildings; mainly modernist"
+    },
+    {
+     "id": "unesco-185",
+     "name": "Archaeological Site of Aigai (modern name Vergina)",
+     "grade": 0,
+     "why": "Ancient Macedonian site"
+    },
+    {
+     "id": "unesco-154",
+     "name": "Fagus Factory in Alfeld",
+     "grade": 0,
+     "why": "Modernist factory, not Jugendstil"
+    },
+    {
+     "id": "unesco-115",
+     "name": "The Architectural Work of Le Corbusier",
+     "grade": 0,
+     "why": "Modern Movement architecture"
+    },
+    {
+     "id": "unesco-55",
+     "name": "Tugendhat Villa in Brno",
+     "grade": 0,
+     "why": "Modernist villa"
+    },
+    {
+     "id": "unesco-146",
+     "name": "Zollverein Coal Mine Industrial Complex in Essen",
+     "grade": 0,
+     "why": "Industrial modernist complex"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "de",
+   "q": "Pilgerwege",
+   "graded": [
+    {
+     "id": "unesco-357",
+     "name": "Route of Santiago de Compostela: Camino Francés and Routes of Northern Spain",
+     "grade": 2,
+     "why": "Camino pilgrimage route network"
+    },
+    {
+     "id": "unesco-102",
+     "name": "Routes of Santiago de Compostela in France",
+     "grade": 2,
+     "why": "Pilgrimage routes to Santiago"
+    },
+    {
+     "id": "unesco-342",
+     "name": "Burgos Cathedral",
+     "grade": 1,
+     "why": "Cathedral on the Camino, not a route"
+    },
+    {
+     "id": "unesco-200",
+     "name": "Skellig Michael",
+     "grade": 0,
+     "why": "Remote monastery, not a pilgrimage route"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "es",
+   "q": "palacios reales",
+   "graded": [
+    {
+     "id": "unesco-219",
+     "name": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+     "grade": 2,
+     "why": "Royal palace of Caserta"
+    },
+    {
+     "id": "unesco-344",
+     "name": "Monastery and Site of the Escurial, Madrid",
+     "grade": 2,
+     "why": "Royal monastery-palace of Philip II"
+    },
+    {
+     "id": "unesco-85",
+     "name": "Palace and Park of Fontainebleau",
+     "grade": 2,
+     "why": "French royal palace"
+    },
+    {
+     "id": "unesco-82",
+     "name": "Palace and Park of Versailles",
+     "grade": 2,
+     "why": "Royal palace of Louis XIV"
+    },
+    {
+     "id": "unesco-130",
+     "name": "Palaces and Parks of Potsdam and Berlin",
+     "grade": 2,
+     "why": "Prussian royal palaces"
+    },
+    {
+     "id": "unesco-220",
+     "name": "Residences of the Royal House of Savoy",
+     "grade": 2,
+     "why": "Royal Savoy palaces"
+    },
+    {
+     "id": "unesco-315",
+     "name": "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park",
+     "grade": 2,
+     "why": "Portuguese royal palace"
+    },
+    {
+     "id": "unesco-387",
+     "name": "Royal Domain of Drottningholm",
+     "grade": 2,
+     "why": "Swedish royal residence"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "es",
+   "q": "arquitectura mudéjar",
+   "graded": [
+    {
+     "id": "unesco-350",
+     "name": "Mudejar Architecture of Aragon",
+     "grade": 2,
+     "why": "Mudéjar architecture of Aragon"
+    },
+    {
+     "id": "unesco-251",
+     "name": "Arab-Norman Palermo and the Cathedral Churches of Cefalù and Monreale",
+     "grade": 1,
+     "why": "Arab-Norman syncretism, analogous but not Mudéjar"
+    },
+    {
+     "id": "unesco-352",
+     "name": "Old Town of Cáceres",
+     "grade": 1,
+     "why": "Islamic heritage town, some Mudéjar"
+    },
+    {
+     "id": "unesco-360",
+     "name": "Historic Walled Town of Cuenca",
+     "grade": 0,
+     "why": "Walled town, not Mudéjar"
+    },
+    {
+     "id": "unesco-88",
+     "name": "Roman and Romanesque Monuments of Arles",
+     "grade": 0,
+     "why": "Roman and Romanesque monuments"
+    },
+    {
+     "id": "unesco-256",
+     "name": "The Porticoes of Bologna",
+     "grade": 0,
+     "why": "Italian porticoes"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "it",
+   "q": "mosaici bizantini",
+   "graded": [
+    {
+     "id": "unesco-251",
+     "name": "Arab-Norman Palermo and the Cathedral Churches of Cefalù and Monreale",
+     "grade": 2,
+     "why": "Byzantine mosaics of Monreale and Cefalù"
+    },
+    {
+     "id": "unesco-35",
+     "name": "Episcopal Complex of the Euphrasian Basilica in the Historic Centre of Poreč",
+     "grade": 2,
+     "why": "Byzantine-era basilica mosaics"
+    },
+    {
+     "id": "unesco-183",
+     "name": "Monasteries of Daphni, Hosios Loukas and Nea Moni of Chios",
+     "grade": 2,
+     "why": "Middle Byzantine mosaic masterpieces"
+    },
+    {
+     "id": "unesco-177",
+     "name": "Paleochristian and Byzantine Monuments of Thessaloniki",
+     "grade": 2,
+     "why": "Byzantine churches with mosaics"
+    },
+    {
+     "id": "unesco-180",
+     "name": "Archaeological Site of Mystras",
+     "grade": 1,
+     "why": "Byzantine frescoes, few mosaics"
+    },
+    {
+     "id": "unesco-22",
+     "name": "Boyana Church",
+     "grade": 1,
+     "why": "Byzantine-tradition frescoes, not mosaics"
+    },
+    {
+     "id": "unesco-43",
+     "name": "Painted Churches in the Troodos Region",
+     "grade": 1,
+     "why": "Byzantine frescoes, not mosaics"
+    },
+    {
+     "id": "unesco-225",
+     "name": "Archaeological Area of Agrigento",
+     "grade": 0,
+     "why": "Greek temples"
+    },
+    {
+     "id": "unesco-196",
+     "name": "Early Christian Necropolis of Pécs (Sopianae)",
+     "grade": 0,
+     "why": "Late Roman wall paintings, not Byzantine mosaics"
+    },
+    {
+     "id": "unesco-54",
+     "name": "Holy Trinity Column in Olomouc",
+     "grade": 0,
+     "why": "Baroque plague column"
+    },
+    {
+     "id": "unesco-162",
+     "name": "Naumburg Cathedral",
+     "grade": 0,
+     "why": "Romanesque-Gothic cathedral"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "it",
+   "q": "ville medicee",
+   "graded": [
+    {
+     "id": "unesco-248",
+     "name": "Medici Villas and Gardens in Tuscany",
+     "grade": 2,
+     "why": "Medici villas"
+    },
+    {
+     "id": "unesco-230",
+     "name": "Historic Centre of Urbino",
+     "grade": 1,
+     "why": "Renaissance ducal court, not Medici"
+    },
+    {
+     "id": "unesco-149",
+     "name": "Town Hall and Roland on the Marketplace of Bremen",
+     "grade": 0,
+     "why": "Bremen town hall"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "pt",
+   "q": "fortalezas",
+   "graded": [
+    {
+     "id": "unesco-267",
+     "name": "City of Luxembourg: its Old Quarters and Fortifications",
+     "grade": 2,
+     "why": "Fortress city, Gibraltar of the North"
+    },
+    {
+     "id": "unesco-269",
+     "name": "City of Valletta",
+     "grade": 2,
+     "why": "Fortified city of the Knights"
+    },
+    {
+     "id": "unesco-320",
+     "name": "Dacian Fortresses of the Orăștie Mountains",
+     "grade": 2,
+     "why": "Dacian fortresses"
+    },
+    {
+     "id": "unesco-41",
+     "name": "Defence Systems of Međimurje – Čakovec and Legrad Fortresses",
+     "grade": 2,
+     "why": "Frontier fortresses"
+    },
+    {
+     "id": "unesco-109",
+     "name": "Fortifications of Vauban",
+     "grade": 2,
+     "why": "Vauban fortresses"
+    },
+    {
+     "id": "unesco-74",
+     "name": "Fortress of Suomenlinna",
+     "grade": 2,
+     "why": "Sea fortress"
+    },
+    {
+     "id": "unesco-327",
+     "name": "Frontiers of the Roman Empire – Dacia",
+     "grade": 2,
+     "why": "Roman frontier forts"
+    },
+    {
+     "id": "unesco-101",
+     "name": "Historic Fortified City of Carcassonne",
+     "grade": 2,
+     "why": "Fortified medieval city"
+    },
+    {
+     "id": "unesco-329",
+     "name": "Levoča, Spišský Hrad and the Associated Cultural Monuments",
+     "grade": 2,
+     "why": "Spiš Castle fortress"
+    },
+    {
+     "id": "unesco-252",
+     "name": "Venetian Works of Defence between the 16th and 17th Centuries",
+     "grade": 2,
+     "why": "Venetian fortifications"
+    },
+    {
+     "id": "unesco-39",
+     "name": "Venetian Works of Defence between the 16th and 17th Centuries",
+     "grade": 2,
+     "why": "Venetian fortifications"
+    },
+    {
+     "id": "unesco-70",
+     "name": "Viking-Age Ring Fortresses",
+     "grade": 2,
+     "why": "Viking ring fortresses"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "pt",
+   "q": "arte manuelina",
+   "graded": [
+    {
+     "id": "unesco-301",
+     "name": "Convent of Christ in Tomar",
+     "grade": 2,
+     "why": "Famous Manueline window and church"
+    },
+    {
+     "id": "unesco-313",
+     "name": "Garrison Border Town of Elvas and its Fortifications",
+     "grade": 1,
+     "why": "Cathedral has Manueline elements; mainly fortifications"
+    },
+    {
+     "id": "unesco-329",
+     "name": "Levoča, Spišský Hrad and the Associated Cultural Monuments",
+     "grade": 0,
+     "why": "Slovak castle and town"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "nl",
+   "q": "Romeinse villa's",
+   "graded": [
+    {
+     "id": "unesco-232",
+     "name": "Villa Adriana (Tivoli)",
+     "grade": 2,
+     "why": "Hadrian's Roman villa"
+    },
+    {
+     "id": "unesco-226",
+     "name": "Villa Romana del Casale",
+     "grade": 2,
+     "why": "Roman villa with mosaics"
+    },
+    {
+     "id": "unesco-88",
+     "name": "Roman and Romanesque Monuments of Arles",
+     "grade": 1,
+     "why": "Roman monuments, not a villa"
+    },
+    {
+     "id": "unesco-128",
+     "name": "Roman Monuments, Cathedral of St Peter and Church of Our Lady in Trier",
+     "grade": 1,
+     "why": "Roman monuments, not a villa"
+    },
+    {
+     "id": "unesco-87",
+     "name": "Roman Theatre and its Surroundings and the Triumphal Arch of Orange",
+     "grade": 1,
+     "why": "Roman theatre, not a villa"
+    },
+    {
+     "id": "unesco-120",
+     "name": "The Maison Carrée of Nîmes",
+     "grade": 1,
+     "why": "Roman temple, not a villa"
+    },
+    {
+     "id": "unesco-327",
+     "name": "Frontiers of the Roman Empire – Dacia",
+     "grade": 0,
+     "why": "Roman military frontier"
+    },
+    {
+     "id": "unesco-165",
+     "name": "Frontiers of the Roman Empire – The Danube Limes (Western Segment)",
+     "grade": 0,
+     "why": "Roman military frontier"
+    },
+    {
+     "id": "unesco-352",
+     "name": "Old Town of Cáceres",
+     "grade": 0,
+     "why": "Mixed historic town"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "nl",
+   "q": "oude universiteiten",
+   "graded": [
+    {
+     "id": "nemo-67",
+     "name": "Jagiellonian University Museum",
+     "grade": 2,
+     "why": "Collegium Maius of ancient Jagiellonian University"
+    },
+    {
+     "id": "unesco-354",
+     "name": "Old City of Salamanca",
+     "grade": 2,
+     "why": "Historic university city"
+    },
+    {
+     "id": "unesco-365",
+     "name": "University and Historic Precinct of Alcalá de Henares",
+     "grade": 2,
+     "why": "Historic university precinct"
+    },
+    {
+     "id": "unesco-314",
+     "name": "University of Coimbra – Alta and Sofia",
+     "grade": 2,
+     "why": "Historic University of Coimbra"
+    },
+    {
+     "id": "unesco-221",
+     "name": "Botanical Garden (Orto Botanico), Padua",
+     "grade": 1,
+     "why": "Old university's botanical garden"
+    },
+    {
+     "id": "nemo-72",
+     "name": "Natural History and Science Museum of the University of Porto",
+     "grade": 1,
+     "why": "University museum; university not old"
+    },
+    {
+     "id": "unesco-210",
+     "name": "City of Vicenza and the Palladian Villas of the Veneto",
+     "grade": 0,
+     "why": "Palladian architecture, no university"
+    },
+    {
+     "id": "nemo-56",
+     "name": "Esplora Interactive Science Centre",
+     "grade": 0,
+     "why": "Modern science centre"
+    },
+    {
+     "id": "nemo-32",
+     "name": "Noesis-Thessaloniki Science Center & Technology Museum",
+     "grade": 0,
+     "why": "Modern science centre"
+    },
+    {
+     "id": "unesco-39",
+     "name": "Venetian Works of Defence between the 16th and 17th Centuries",
+     "grade": 0,
+     "why": "Fortifications, no university"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "pl",
+   "q": "zamki krzyżackie",
+   "graded": [
+    {
+     "id": "unesco-291",
+     "name": "Castle of the Teutonic Order in Malbork",
+     "grade": 2,
+     "why": "Teutonic Order castle at Malbork"
+    },
+    {
+     "id": "unesco-191",
+     "name": "Budapest, including the Banks of the Danube, the Buda Castle Quarter and Andrássy Avenue",
+     "grade": 0,
+     "why": "Buda Castle, not Teutonic"
+    },
+    {
+     "id": "unesco-215",
+     "name": "Castel del Monte",
+     "grade": 0,
+     "why": "Frederick II castle, not Teutonic"
+    },
+    {
+     "id": "unesco-126",
+     "name": "Castles of Augustusburg and Falkenlust at Brühl",
+     "grade": 0,
+     "why": "Rococo palaces"
+    },
+    {
+     "id": "unesco-135",
+     "name": "Collegiate Church, Castle and Old Town of Quedlinburg",
+     "grade": 0,
+     "why": "Not Teutonic"
+    },
+    {
+     "id": "unesco-52",
+     "name": "Gardens and Castle at Kroměříž",
+     "grade": 0,
+     "why": "Baroque castle"
+    },
+    {
+     "id": "unesco-46",
+     "name": "Historic Centre of Český Krumlov",
+     "grade": 0,
+     "why": "Bohemian castle town"
+    },
+    {
+     "id": "unesco-62",
+     "name": "Kronborg Castle",
+     "grade": 0,
+     "why": "Danish Renaissance castle"
+    },
+    {
+     "id": "unesco-329",
+     "name": "Levoča, Spišský Hrad and the Associated Cultural Monuments",
+     "grade": 0,
+     "why": "Spiš Castle, not Teutonic"
+    },
+    {
+     "id": "unesco-105",
+     "name": "The Loire Valley between Sully-sur-Loire and Chalonnes",
+     "grade": 0,
+     "why": "Loire châteaux, not Teutonic"
+    },
+    {
+     "id": "unesco-143",
+     "name": "Wartburg Castle",
+     "grade": 0,
+     "why": "Thuringian castle, not Teutonic"
+    }
+   ]
+  },
+  {
+   "set": "tuned",
+   "lang": "pl",
+   "q": "synagogi",
+   "graded": [
+    {
+     "id": "unesco-351",
+     "name": "Historic City of Toledo",
+     "grade": 2,
+     "why": "Toledo's medieval synagogues"
+    },
+    {
+     "id": "unesco-56",
+     "name": "Jewish Quarter and St Procopius' Basilica in Třebíč",
+     "grade": 2,
+     "why": "Jewish quarter with synagogues"
+    },
+    {
+     "id": "unesco-169",
+     "name": "Jewish-Medieval Heritage of Erfurt",
+     "grade": 2,
+     "why": "Medieval synagogue"
+    },
+    {
+     "id": "unesco-167",
+     "name": "ShUM Sites of Speyer, Worms and Mainz",
+     "grade": 2,
+     "why": "ShUM synagogues of Speyer and Worms"
+    },
+    {
+     "id": "unesco-370",
+     "name": "Catalan Romanesque Churches of the Vall de Boí",
+     "grade": 0,
+     "why": "Romanesque churches"
+    },
+    {
+     "id": "unesco-66",
+     "name": "Christiansfeld, a Moravian Church Settlement",
+     "grade": 0,
+     "why": "Moravian Christian settlement"
+    },
+    {
+     "id": "unesco-293",
+     "name": "Churches of Peace in Jawor and Świdnica",
+     "grade": 0,
+     "why": "Protestant churches"
+    },
+    {
+     "id": "unesco-54",
+     "name": "Holy Trinity Column in Olomouc",
+     "grade": 0,
+     "why": "Plague column"
+    },
+    {
+     "id": "unesco-140",
+     "name": "Luther Memorials in Eisleben and Wittenberg",
+     "grade": 0,
+     "why": "Luther sites"
+    },
+    {
+     "id": "unesco-194",
+     "name": "Millenary Benedictine Abbey of Pannonhalma and its Natural Environment",
+     "grade": 0,
+     "why": "Benedictine abbey"
+    },
+    {
+     "id": "unesco-75",
+     "name": "Petäjävesi Old Church",
+     "grade": 0,
+     "why": "Lutheran church"
+    },
+    {
+     "id": "unesco-207",
+     "name": "Piazza del Duomo, Pisa",
+     "grade": 0,
+     "why": "Cathedral ensemble"
+    },
+    {
+     "id": "unesco-48",
+     "name": "Pilgrimage Church of St John of Nepomuk at Zelená Hora",
+     "grade": 0,
+     "why": "Baroque pilgrimage church"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "Romanesque churches",
+   "graded": [
+    {
+     "id": "unesco-92",
+     "name": "Abbey Church of Saint-Savin sur Gartempe",
+     "grade": 2,
+     "why": "Romanesque abbey church with wall paintings"
+    },
+    {
+     "id": "unesco-370",
+     "name": "Catalan Romanesque Churches of the Vall de Boí",
+     "grade": 2,
+     "why": "Romanesque churches of Vall de Boí"
+    },
+    {
+     "id": "unesco-222",
+     "name": "Cathedral, Torre Civica and Piazza Grande, Modena",
+     "grade": 2,
+     "why": "Romanesque cathedral of Modena"
+    },
+    {
+     "id": "unesco-16",
+     "name": "Notre-Dame Cathedral in Tournai",
+     "grade": 2,
+     "why": "Romanesque cathedral of Tournai"
+    },
+    {
+     "id": "unesco-349",
+     "name": "Old Town of Ávila with its Extra-Muros Churches",
+     "grade": 2,
+     "why": "Town with Romanesque extra-muros churches"
+    },
+    {
+     "id": "unesco-88",
+     "name": "Roman and Romanesque Monuments of Arles",
+     "grade": 2,
+     "why": "Includes Romanesque St-Trophime church and cloister"
+    },
+    {
+     "id": "unesco-123",
+     "name": "Speyer Cathedral",
+     "grade": 2,
+     "why": "Largest surviving Romanesque church"
+    },
+    {
+     "id": "unesco-127",
+     "name": "St Mary's Cathedral and St Michael's Church at Hildesheim",
+     "grade": 2,
+     "why": "Ottonian Romanesque churches"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "palaces of the Habsburgs",
+   "graded": [
+    {
+     "id": "unesco-344",
+     "name": "Monastery and Site of the Escurial, Madrid",
+     "grade": 2,
+     "why": "Spanish Habsburg palace of Philip II"
+    },
+    {
+     "id": "unesco-1",
+     "name": "Palace and Gardens of Schönbrunn",
+     "grade": 2,
+     "why": "Habsburg summer residence"
+    },
+    {
+     "id": "unesco-219",
+     "name": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+     "grade": 0,
+     "why": "Bourbon palace, not Habsburg"
+    },
+    {
+     "id": "unesco-82",
+     "name": "Palace and Park of Versailles",
+     "grade": 0,
+     "why": "Bourbon palace, not Habsburg"
+    },
+    {
+     "id": "unesco-171",
+     "name": "Palaces of King Ludwig II – Neuschwanstein, Linderhof, Herrenchiemsee",
+     "grade": 0,
+     "why": "Wittelsbach palaces, not Habsburg"
+    },
+    {
+     "id": "unesco-220",
+     "name": "Residences of the Royal House of Savoy",
+     "grade": 0,
+     "why": "Savoy palaces, not Habsburg"
+    },
+    {
+     "id": "unesco-244",
+     "name": "Rhaetian Railway in the Albula / Bernina Landscapes",
+     "grade": 0,
+     "why": "Mountain railway"
+    },
+    {
+     "id": "unesco-124",
+     "name": "Würzburg Residence with the Court Gardens and Residence Square",
+     "grade": 0,
+     "why": "Prince-bishops' palace, not Habsburg"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "medieval bridges",
+   "graded": [
+    {
+     "id": "unesco-99",
+     "name": "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge",
+     "grade": 2,
+     "why": "Medieval Pont Saint-Bénézet"
+    },
+    {
+     "id": "unesco-45",
+     "name": "Historic Centre of Prague",
+     "grade": 2,
+     "why": "Medieval Charles Bridge"
+    },
+    {
+     "id": "unesco-151",
+     "name": "Old Town of Regensburg with Stadtamhof",
+     "grade": 2,
+     "why": "Famous 12th-century Stone Bridge"
+    },
+    {
+     "id": "unesco-94",
+     "name": "Pont du Gard (Roman Aqueduct)",
+     "grade": 1,
+     "why": "Roman aqueduct bridge, not medieval"
+    },
+    {
+     "id": "unesco-357",
+     "name": "Route of Santiago de Compostela: Camino Francés and Routes of Northern Spain",
+     "grade": 1,
+     "why": "Route includes medieval bridges"
+    },
+    {
+     "id": "unesco-102",
+     "name": "Routes of Santiago de Compostela in France",
+     "grade": 1,
+     "why": "Routes include medieval bridges"
+    },
+    {
+     "id": "unesco-307",
+     "name": "Historic Centre of Oporto, Luiz I Bridge and Monastery of Serra do Pilar",
+     "grade": 0,
+     "why": "19th-century iron bridge, not medieval"
+    },
+    {
+     "id": "unesco-376",
+     "name": "Vizcaya Bridge",
+     "grade": 0,
+     "why": "1893 transporter bridge, not medieval"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "Jewish heritage",
+   "graded": [
+    {
+     "id": "unesco-351",
+     "name": "Historic City of Toledo",
+     "grade": 2,
+     "why": "Medieval synagogues and Jewish quarter"
+    },
+    {
+     "id": "unesco-56",
+     "name": "Jewish Quarter and St Procopius' Basilica in Třebíč",
+     "grade": 2,
+     "why": "Jewish quarter with synagogues"
+    },
+    {
+     "id": "unesco-169",
+     "name": "Jewish-Medieval Heritage of Erfurt",
+     "grade": 2,
+     "why": "Medieval synagogue and mikveh"
+    },
+    {
+     "id": "unesco-167",
+     "name": "ShUM Sites of Speyer, Worms and Mainz",
+     "grade": 2,
+     "why": "Foundational Jewish community sites"
+    },
+    {
+     "id": "unesco-332",
+     "name": "Bardejov Town Conservation Reserve",
+     "grade": 1,
+     "why": "Town with Jewish suburb and synagogue"
+    },
+    {
+     "id": "unesco-367",
+     "name": "Ibiza, Biodiversity and Culture",
+     "grade": 0,
+     "why": "Island heritage, no Jewish focus"
+    },
+    {
+     "id": "unesco-75",
+     "name": "Petäjävesi Old Church",
+     "grade": 0,
+     "why": "Lutheran church"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "Byzantine monasteries",
+   "graded": [
+    {
+     "id": "unesco-180",
+     "name": "Archaeological Site of Mystras",
+     "grade": 2,
+     "why": "Byzantine city with monasteries"
+    },
+    {
+     "id": "unesco-183",
+     "name": "Monasteries of Daphni, Hosios Loukas and Nea Moni of Chios",
+     "grade": 2,
+     "why": "Byzantine monasteries"
+    },
+    {
+     "id": "unesco-251",
+     "name": "Arab-Norman Palermo and the Cathedral Churches of Cefalù and Monreale",
+     "grade": 1,
+     "why": "Byzantine-influenced churches, not monasteries"
+    },
+    {
+     "id": "unesco-317",
+     "name": "Churches of Moldavia",
+     "grade": 1,
+     "why": "Post-Byzantine painted monastery churches"
+    },
+    {
+     "id": "unesco-43",
+     "name": "Painted Churches in the Troodos Region",
+     "grade": 1,
+     "why": "Byzantine churches, some monastic"
+    },
+    {
+     "id": "unesco-177",
+     "name": "Paleochristian and Byzantine Monuments of Thessaloniki",
+     "grade": 1,
+     "why": "Byzantine churches, few monasteries"
+    },
+    {
+     "id": "unesco-270",
+     "name": "Megalithic Temples of Malta",
+     "grade": 0,
+     "why": "Prehistoric temples"
+    },
+    {
+     "id": "unesco-194",
+     "name": "Millenary Benedictine Abbey of Pannonhalma and its Natural Environment",
+     "grade": 0,
+     "why": "Benedictine abbey, not Byzantine"
+    },
+    {
+     "id": "unesco-355",
+     "name": "Poblet Monastery",
+     "grade": 0,
+     "why": "Cistercian monastery, not Byzantine"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "Etruscan tombs",
+   "graded": []
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "royal residences",
+   "graded": [
+    {
+     "id": "unesco-219",
+     "name": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+     "grade": 2,
+     "why": "Bourbon royal palace"
+    },
+    {
+     "id": "unesco-344",
+     "name": "Monastery and Site of the Escurial, Madrid",
+     "grade": 2,
+     "why": "Royal monastery-palace of Philip II"
+    },
+    {
+     "id": "unesco-1",
+     "name": "Palace and Gardens of Schönbrunn",
+     "grade": 2,
+     "why": "Habsburg imperial residence"
+    },
+    {
+     "id": "unesco-85",
+     "name": "Palace and Park of Fontainebleau",
+     "grade": 2,
+     "why": "French royal residence"
+    },
+    {
+     "id": "unesco-82",
+     "name": "Palace and Park of Versailles",
+     "grade": 2,
+     "why": "Royal palace of Louis XIV"
+    },
+    {
+     "id": "unesco-220",
+     "name": "Residences of the Royal House of Savoy",
+     "grade": 2,
+     "why": "Savoy royal residences"
+    },
+    {
+     "id": "unesco-315",
+     "name": "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park",
+     "grade": 2,
+     "why": "Portuguese royal palace"
+    },
+    {
+     "id": "unesco-387",
+     "name": "Royal Domain of Drottningholm",
+     "grade": 2,
+     "why": "Swedish royal residence"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "historic libraries",
+   "graded": [
+    {
+     "id": "nemo-45",
+     "name": "Chester Beatty Library",
+     "grade": 2,
+     "why": "Historic manuscript library"
+    },
+    {
+     "id": "nemo-6",
+     "name": "KBR (Royal Library of Belgium)",
+     "grade": 2,
+     "why": "Royal Library of Belgium"
+    },
+    {
+     "id": "unesco-314",
+     "name": "University of Coimbra – Alta and Sofia",
+     "grade": 2,
+     "why": "Baroque Joanina Library"
+    },
+    {
+     "id": "unesco-187",
+     "name": "Historic Centre (Chorá) with the Monastery of Saint-John the Theologian and the Cave of the Apocalypse on the Island of Pátmos",
+     "grade": 1,
+     "why": "Monastery with famous manuscript library"
+    },
+    {
+     "id": "unesco-45",
+     "name": "Historic Centre of Prague",
+     "grade": 1,
+     "why": "Includes Strahov and Clementinum libraries"
+    },
+    {
+     "id": "unesco-6",
+     "name": "Historic Centre of Vienna",
+     "grade": 1,
+     "why": "Includes Hofburg State Hall library"
+    },
+    {
+     "id": "unesco-339",
+     "name": "The works of Jože Plečnik in Ljubljana",
+     "grade": 1,
+     "why": "Includes Plečnik's National and University Library"
+    },
+    {
+     "id": "unesco-71",
+     "name": "Historic Centre (Old Town) of Tallinn",
+     "grade": 0,
+     "why": "Hanseatic town"
+    },
+    {
+     "id": "unesco-0",
+     "name": "Historic Centre of the City of Salzburg",
+     "grade": 0,
+     "why": "Baroque town, library not notable"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "iron and steel works",
+   "graded": [
+    {
+     "id": "unesco-389",
+     "name": "Engelsberg Ironworks",
+     "grade": 2,
+     "why": "Historic Swedish ironworks"
+    },
+    {
+     "id": "unesco-136",
+     "name": "Völklingen Ironworks",
+     "grade": 2,
+     "why": "Complete 19th-century ironworks"
+    },
+    {
+     "id": "unesco-376",
+     "name": "Vizcaya Bridge",
+     "grade": 1,
+     "why": "Iron and steel bridge, not works"
+    },
+    {
+     "id": "unesco-115",
+     "name": "The Architectural Work of Le Corbusier",
+     "grade": 0,
+     "why": "Modernist architecture"
+    },
+    {
+     "id": "unesco-201",
+     "name": "The Royal Sites of Ireland",
+     "grade": 0,
+     "why": "Ancient royal sites"
+    },
+    {
+     "id": "unesco-39",
+     "name": "Venetian Works of Defence between the 16th and 17th Centuries",
+     "grade": 0,
+     "why": "Fortifications; word overlap only"
+    },
+    {
+     "id": "unesco-343",
+     "name": "Works of Antoni Gaudí",
+     "grade": 0,
+     "why": "Gaudí buildings; word overlap only"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "Teutonic Knights",
+   "graded": [
+    {
+     "id": "unesco-291",
+     "name": "Castle of the Teutonic Order in Malbork",
+     "grade": 2,
+     "why": "Teutonic Order headquarters"
+    },
+    {
+     "id": "unesco-290",
+     "name": "Medieval Town of Toruń",
+     "grade": 2,
+     "why": "Town founded by Teutonic Knights, castle ruins"
+    },
+    {
+     "id": "unesco-71",
+     "name": "Historic Centre (Old Town) of Tallinn",
+     "grade": 1,
+     "why": "Ruled by Livonian branch of the Order"
+    },
+    {
+     "id": "unesco-215",
+     "name": "Castel del Monte",
+     "grade": 0,
+     "why": "Frederick II castle, not Teutonic"
+    },
+    {
+     "id": "unesco-148",
+     "name": "Historic Centres of Stralsund and Wismar",
+     "grade": 0,
+     "why": "Hanseatic towns, not Teutonic"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "rococo architecture",
+   "graded": [
+    {
+     "id": "unesco-126",
+     "name": "Castles of Augustusburg and Falkenlust at Brühl",
+     "grade": 2,
+     "why": "Rococo castle and hunting lodge"
+    },
+    {
+     "id": "unesco-124",
+     "name": "Würzburg Residence with the Court Gardens and Residence Square",
+     "grade": 2,
+     "why": "Celebrated Rococo interiors"
+    },
+    {
+     "id": "unesco-1",
+     "name": "Palace and Gardens of Schönbrunn",
+     "grade": 1,
+     "why": "Baroque palace with Rococo interiors"
+    },
+    {
+     "id": "unesco-91",
+     "name": "Place Stanislas, Place de la Carrière and Place d'Alliance in Nancy",
+     "grade": 1,
+     "why": "Classical squares with Rococo ironwork"
+    },
+    {
+     "id": "unesco-316",
+     "name": "Sanctuary of Bom Jesus do Monte in Braga",
+     "grade": 1,
+     "why": "Baroque sanctuary, some Rococo elements"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "Islamic architecture",
+   "graded": [
+    {
+     "id": "unesco-251",
+     "name": "Arab-Norman Palermo and the Cathedral Churches of Cefalù and Monreale",
+     "grade": 2,
+     "why": "Fatimid-style Islamic palaces and Arab-Norman buildings"
+    },
+    {
+     "id": "unesco-340",
+     "name": "Historic Centre of Córdoba",
+     "grade": 2,
+     "why": "Great Mosque of Córdoba"
+    },
+    {
+     "id": "unesco-350",
+     "name": "Mudejar Architecture of Aragon",
+     "grade": 2,
+     "why": "Mudéjar, Islamic-derived architecture"
+    },
+    {
+     "id": "nemo-45",
+     "name": "Chester Beatty Library",
+     "grade": 1,
+     "why": "Islamic manuscripts collection, not architecture"
+    },
+    {
+     "id": "nemo-71",
+     "name": "Museu Municipal de Loulé",
+     "grade": 1,
+     "why": "Local museum including Islamic-period baths"
+    },
+    {
+     "id": "unesco-256",
+     "name": "The Porticoes of Bologna",
+     "grade": 0,
+     "why": "Italian porticoes"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "botanical gardens",
+   "graded": [
+    {
+     "id": "unesco-221",
+     "name": "Botanical Garden (Orto Botanico), Padua",
+     "grade": 2,
+     "why": "World's oldest university botanical garden"
+    },
+    {
+     "id": "nemo-79",
+     "name": "Ethnographic Park & Botanical Garden Pyramids of Güímar",
+     "grade": 1,
+     "why": "Ethnographic park with botanical garden"
+    },
+    {
+     "id": "nemo-72",
+     "name": "Natural History and Science Museum of the University of Porto",
+     "grade": 1,
+     "why": "University museum including Porto botanical garden"
+    },
+    {
+     "id": "unesco-385",
+     "name": "Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences",
+     "grade": 1,
+     "why": "Landscape including Royal Botanical Garden"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "old mining towns",
+   "graded": [
+    {
+     "id": "unesco-164",
+     "name": "Erzgebirge/Krušnohoří Mining Region",
+     "grade": 2,
+     "why": "Historic mining towns of Erzgebirge"
+    },
+    {
+     "id": "unesco-328",
+     "name": "Historic Town of Banská Štiavnica and the Technical Monuments in its Vicinity",
+     "grade": 2,
+     "why": "Medieval mining town"
+    },
+    {
+     "id": "unesco-132",
+     "name": "Mines of Rammelsberg, Historic Town of Goslar and Upper Harz Water Management System",
+     "grade": 2,
+     "why": "Historic mining town of Goslar"
+    },
+    {
+     "id": "unesco-298",
+     "name": "Krzemionki Prehistoric Striped Flint Mining Region",
+     "grade": 1,
+     "why": "Prehistoric flint mines, not a town"
+    },
+    {
+     "id": "unesco-19",
+     "name": "Major Mining Sites of Wallonia",
+     "grade": 1,
+     "why": "Coal mining sites, not old towns"
+    },
+    {
+     "id": "unesco-15",
+     "name": "Neolithic Flint Mines at Spiennes",
+     "grade": 1,
+     "why": "Prehistoric flint mines, not a town"
+    },
+    {
+     "id": "unesco-285",
+     "name": "Wieliczka and Bochnia Royal Salt Mines",
+     "grade": 1,
+     "why": "Historic salt mines, not a town"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "places to learn about printing",
+   "graded": [
+    {
+     "id": "unesco-17",
+     "name": "Plantin-Moretus House-Workshops-Museum Complex",
+     "grade": 2,
+     "why": "Renaissance printing house museum"
+    },
+    {
+     "id": "nemo-60",
+     "name": "The Nordic Bible and Book Museum (NOBIMU)",
+     "grade": 1,
+     "why": "Book museum touching on printing"
+    },
+    {
+     "id": "unesco-365",
+     "name": "University and Historic Precinct of Alcalá de Henares",
+     "grade": 1,
+     "why": "Complutensian Polyglot printed there; university focus"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "en",
+   "q": "wooden architecture",
+   "graded": [
+    {
+     "id": "unesco-401",
+     "name": "Decorated Farmhouses of Hälsingland",
+     "grade": 2,
+     "why": "Log farmhouses"
+    },
+    {
+     "id": "unesco-73",
+     "name": "Old Rauma",
+     "grade": 2,
+     "why": "Nordic wooden town"
+    },
+    {
+     "id": "unesco-262",
+     "name": "Old town of Kuldīga",
+     "grade": 2,
+     "why": "Town of timber architecture"
+    },
+    {
+     "id": "unesco-75",
+     "name": "Petäjävesi Old Church",
+     "grade": 2,
+     "why": "Log church"
+    },
+    {
+     "id": "unesco-322",
+     "name": "Wooden Churches of Maramureș",
+     "grade": 2,
+     "why": "Timber churches"
+    },
+    {
+     "id": "unesco-294",
+     "name": "Wooden Churches of Southern Małopolska",
+     "grade": 2,
+     "why": "Gothic wooden churches"
+    },
+    {
+     "id": "unesco-334",
+     "name": "Wooden Churches of the Slovak part of the Carpathian Mountain Area",
+     "grade": 2,
+     "why": "Wooden churches"
+    },
+    {
+     "id": "unesco-297",
+     "name": "Wooden Tserkvas of the Carpathian Region in Poland and Ukraine",
+     "grade": 2,
+     "why": "Wooden tserkvas"
+    },
+    {
+     "id": "unesco-350",
+     "name": "Mudejar Architecture of Aragon",
+     "grade": 0,
+     "why": "Brick Mudéjar architecture"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "fr",
+   "q": "églises romanes",
+   "graded": [
+    {
+     "id": "unesco-92",
+     "name": "Abbey Church of Saint-Savin sur Gartempe",
+     "grade": 2,
+     "why": "Romanesque abbey church with wall paintings"
+    },
+    {
+     "id": "unesco-370",
+     "name": "Catalan Romanesque Churches of the Vall de Boí",
+     "grade": 2,
+     "why": "Romanesque churches of Vall de Boí"
+    },
+    {
+     "id": "unesco-222",
+     "name": "Cathedral, Torre Civica and Piazza Grande, Modena",
+     "grade": 2,
+     "why": "Romanesque cathedral of Modena"
+    },
+    {
+     "id": "unesco-16",
+     "name": "Notre-Dame Cathedral in Tournai",
+     "grade": 2,
+     "why": "Romanesque cathedral of Tournai"
+    },
+    {
+     "id": "unesco-123",
+     "name": "Speyer Cathedral",
+     "grade": 2,
+     "why": "Largest surviving Romanesque church"
+    },
+    {
+     "id": "unesco-127",
+     "name": "St Mary's Cathedral and St Michael's Church at Hildesheim",
+     "grade": 2,
+     "why": "Ottonian Romanesque churches"
+    },
+    {
+     "id": "unesco-83",
+     "name": "Vézelay, Church and Hill",
+     "grade": 2,
+     "why": "Romanesque basilica of Vézelay"
+    },
+    {
+     "id": "unesco-293",
+     "name": "Churches of Peace in Jawor and Świdnica",
+     "grade": 0,
+     "why": "17th-century timber churches, not Romanesque"
+    },
+    {
+     "id": "unesco-322",
+     "name": "Wooden Churches of Maramureș",
+     "grade": 0,
+     "why": "Early-modern wooden churches, not Romanesque"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "fr",
+   "q": "architecture islamique",
+   "graded": [
+    {
+     "id": "unesco-340",
+     "name": "Historic Centre of Córdoba",
+     "grade": 2,
+     "why": "Great Mosque of Córdoba"
+    },
+    {
+     "id": "unesco-350",
+     "name": "Mudejar Architecture of Aragon",
+     "grade": 2,
+     "why": "Mudéjar, Islamic-derived architecture"
+    },
+    {
+     "id": "nemo-45",
+     "name": "Chester Beatty Library",
+     "grade": 1,
+     "why": "Islamic manuscripts collection, not architecture"
+    },
+    {
+     "id": "nemo-71",
+     "name": "Museu Municipal de Loulé",
+     "grade": 1,
+     "why": "Local museum including Islamic-period baths"
+    },
+    {
+     "id": "unesco-256",
+     "name": "The Porticoes of Bologna",
+     "grade": 0,
+     "why": "Italian porticoes"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "de",
+   "q": "Habsburger Residenzen",
+   "graded": [
+    {
+     "id": "unesco-6",
+     "name": "Historic Centre of Vienna",
+     "grade": 2,
+     "why": "Vienna's Hofburg, main Habsburg residence"
+    },
+    {
+     "id": "unesco-344",
+     "name": "Monastery and Site of the Escurial, Madrid",
+     "grade": 2,
+     "why": "Spanish Habsburg palace of Philip II"
+    },
+    {
+     "id": "unesco-1",
+     "name": "Palace and Gardens of Schönbrunn",
+     "grade": 2,
+     "why": "Habsburg summer residence"
+    },
+    {
+     "id": "unesco-85",
+     "name": "Palace and Park of Fontainebleau",
+     "grade": 0,
+     "why": "French royal palace, not Habsburg"
+    },
+    {
+     "id": "unesco-82",
+     "name": "Palace and Park of Versailles",
+     "grade": 0,
+     "why": "Bourbon palace, not Habsburg"
+    },
+    {
+     "id": "unesco-220",
+     "name": "Residences of the Royal House of Savoy",
+     "grade": 0,
+     "why": "Savoy palaces, not Habsburg"
+    },
+    {
+     "id": "unesco-238",
+     "name": "Sacri Monti of Piedmont and Lombardy",
+     "grade": 0,
+     "why": "Sacred chapels"
+    },
+    {
+     "id": "unesco-124",
+     "name": "Würzburg Residence with the Court Gardens and Residence Square",
+     "grade": 0,
+     "why": "Prince-bishops' palace, not Habsburg"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "de",
+   "q": "alte Brücken",
+   "graded": [
+    {
+     "id": "unesco-99",
+     "name": "Historic Centre of Avignon: Papal Palace, Episcopal Ensemble and Avignon Bridge",
+     "grade": 2,
+     "why": "Medieval Avignon bridge"
+    },
+    {
+     "id": "unesco-94",
+     "name": "Pont du Gard (Roman Aqueduct)",
+     "grade": 2,
+     "why": "Roman aqueduct bridge"
+    },
+    {
+     "id": "unesco-307",
+     "name": "Historic Centre of Oporto, Luiz I Bridge and Monastery of Serra do Pilar",
+     "grade": 1,
+     "why": "19th-century Luiz I bridge"
+    },
+    {
+     "id": "unesco-279",
+     "name": "Seventeenth-Century Canal Ring Area of Amsterdam inside the Singelgracht",
+     "grade": 1,
+     "why": "Canal ring with historic bridges"
+    },
+    {
+     "id": "unesco-376",
+     "name": "Vizcaya Bridge",
+     "grade": 1,
+     "why": "Historic 1893 transporter bridge"
+    },
+    {
+     "id": "unesco-9",
+     "name": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+     "grade": 0,
+     "why": "Beech forests"
+    },
+    {
+     "id": "unesco-153",
+     "name": "Ancient Beech Forests of Germany",
+     "grade": 0,
+     "why": "Beech forests"
+    },
+    {
+     "id": "unesco-161",
+     "name": "Archaeological Border Complex of Hedeby and the Danevirke",
+     "grade": 0,
+     "why": "Viking trading site and wall"
+    },
+    {
+     "id": "unesco-75",
+     "name": "Petäjävesi Old Church",
+     "grade": 0,
+     "why": "Log church"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "es",
+   "q": "universidades históricas",
+   "graded": [
+    {
+     "id": "unesco-365",
+     "name": "University and Historic Precinct of Alcalá de Henares",
+     "grade": 2,
+     "why": "Historic university precinct"
+    },
+    {
+     "id": "unesco-314",
+     "name": "University of Coimbra – Alta and Sofia",
+     "grade": 2,
+     "why": "Historic University of Coimbra"
+    },
+    {
+     "id": "unesco-221",
+     "name": "Botanical Garden (Orto Botanico), Padua",
+     "grade": 1,
+     "why": "Old university's botanical garden"
+    },
+    {
+     "id": "unesco-351",
+     "name": "Historic City of Toledo",
+     "grade": 0,
+     "why": "Historic city, university not notable"
+    },
+    {
+     "id": "unesco-32",
+     "name": "Historical Complex of Split with the Palace of Diocletian",
+     "grade": 0,
+     "why": "Roman palace city"
+    },
+    {
+     "id": "nemo-0",
+     "name": "National Historical Museum of Albania",
+     "grade": 0,
+     "why": "National history museum"
+    },
+    {
+     "id": "unesco-385",
+     "name": "Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences",
+     "grade": 0,
+     "why": "Museum landscape, no university"
+    },
+    {
+     "id": "nemo-24",
+     "name": "Universcience",
+     "grade": 0,
+     "why": "Science museum; word overlap only"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "es",
+   "q": "patrimonio judío",
+   "graded": [
+    {
+     "id": "unesco-351",
+     "name": "Historic City of Toledo",
+     "grade": 2,
+     "why": "Medieval synagogues and Jewish quarter"
+    },
+    {
+     "id": "unesco-56",
+     "name": "Jewish Quarter and St Procopius' Basilica in Třebíč",
+     "grade": 2,
+     "why": "Jewish quarter with synagogues"
+    },
+    {
+     "id": "unesco-169",
+     "name": "Jewish-Medieval Heritage of Erfurt",
+     "grade": 2,
+     "why": "Medieval synagogue and mikveh"
+    },
+    {
+     "id": "nemo-53",
+     "name": "Shamir - Riga Ghetto and Latvian Holocaust Museum",
+     "grade": 2,
+     "why": "Jewish history and Holocaust museum"
+    },
+    {
+     "id": "unesco-167",
+     "name": "ShUM Sites of Speyer, Worms and Mainz",
+     "grade": 2,
+     "why": "Foundational Jewish community sites"
+    },
+    {
+     "id": "unesco-286",
+     "name": "Auschwitz Birkenau – Nazi German Concentration and Extermination Camp (1940–1945)",
+     "grade": 1,
+     "why": "Holocaust memorial, not heritage site per se"
+    },
+    {
+     "id": "unesco-332",
+     "name": "Bardejov Town Conservation Reserve",
+     "grade": 1,
+     "why": "Town with Jewish suburb and synagogue"
+    },
+    {
+     "id": "unesco-336",
+     "name": "Heritage of Mercury. Almadén and Idrija",
+     "grade": 0,
+     "why": "Mercury mines"
+    },
+    {
+     "id": "unesco-102",
+     "name": "Routes of Santiago de Compostela in France",
+     "grade": 0,
+     "why": "Christian pilgrimage routes"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "it",
+   "q": "tombe etrusche",
+   "graded": []
+  },
+  {
+   "set": "check",
+   "lang": "it",
+   "q": "biblioteche storiche",
+   "graded": [
+    {
+     "id": "nemo-45",
+     "name": "Chester Beatty Library",
+     "grade": 2,
+     "why": "Historic manuscript library"
+    },
+    {
+     "id": "nemo-6",
+     "name": "KBR (Royal Library of Belgium)",
+     "grade": 2,
+     "why": "Royal Library of Belgium"
+    },
+    {
+     "id": "unesco-314",
+     "name": "University of Coimbra – Alta and Sofia",
+     "grade": 2,
+     "why": "Baroque Joanina Library"
+    },
+    {
+     "id": "nemo-60",
+     "name": "The Nordic Bible and Book Museum (NOBIMU)",
+     "grade": 1,
+     "why": "Bible and book museum, not a library"
+    },
+    {
+     "id": "nemo-5",
+     "name": "House of European History",
+     "grade": 0,
+     "why": "History museum"
+    },
+    {
+     "id": "nemo-85",
+     "name": "Kamianets-Podilskyi State Historical Museum-Reserve",
+     "grade": 0,
+     "why": "Historical museum-reserve"
+    },
+    {
+     "id": "nemo-89",
+     "name": "National Museum of the History of Ukraine",
+     "grade": 0,
+     "why": "History museum"
+    },
+    {
+     "id": "nemo-63",
+     "name": "Stichting Texels Museum",
+     "grade": 0,
+     "why": "Island museum"
+    },
+    {
+     "id": "nemo-64",
+     "name": "Zeeuws Museum",
+     "grade": 0,
+     "why": "Regional museum"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "pt",
+   "q": "palácios reais",
+   "graded": [
+    {
+     "id": "unesco-219",
+     "name": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+     "grade": 2,
+     "why": "Bourbon royal palace"
+    },
+    {
+     "id": "unesco-344",
+     "name": "Monastery and Site of the Escurial, Madrid",
+     "grade": 2,
+     "why": "Royal monastery-palace of Philip II"
+    },
+    {
+     "id": "unesco-85",
+     "name": "Palace and Park of Fontainebleau",
+     "grade": 2,
+     "why": "French royal residence"
+    },
+    {
+     "id": "unesco-82",
+     "name": "Palace and Park of Versailles",
+     "grade": 2,
+     "why": "Royal palace of Louis XIV"
+    },
+    {
+     "id": "unesco-220",
+     "name": "Residences of the Royal House of Savoy",
+     "grade": 2,
+     "why": "Savoy royal residences"
+    },
+    {
+     "id": "unesco-315",
+     "name": "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park",
+     "grade": 2,
+     "why": "Portuguese royal palace"
+    },
+    {
+     "id": "unesco-387",
+     "name": "Royal Domain of Drottningholm",
+     "grade": 2,
+     "why": "Swedish royal residence"
+    },
+    {
+     "id": "unesco-96",
+     "name": "Cathedral of Notre-Dame, Former Abbey of Saint-Rémi and Palace of Tau, Reims",
+     "grade": 1,
+     "why": "Archiepiscopal palace used at royal coronations"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "pt",
+   "q": "jardins botânicos",
+   "graded": [
+    {
+     "id": "unesco-221",
+     "name": "Botanical Garden (Orto Botanico), Padua",
+     "grade": 2,
+     "why": "World's oldest university botanical garden"
+    },
+    {
+     "id": "nemo-79",
+     "name": "Ethnographic Park & Botanical Garden Pyramids of Güímar",
+     "grade": 1,
+     "why": "Ethnographic park with botanical garden"
+    },
+    {
+     "id": "nemo-72",
+     "name": "Natural History and Science Museum of the University of Porto",
+     "grade": 1,
+     "why": "University museum including Porto botanical garden"
+    },
+    {
+     "id": "unesco-385",
+     "name": "Paseo del Prado and Buen Retiro, a landscape of Arts and Sciences",
+     "grade": 1,
+     "why": "Landscape including Royal Botanical Garden"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "nl",
+   "q": "romaanse kerken",
+   "graded": [
+    {
+     "id": "unesco-92",
+     "name": "Abbey Church of Saint-Savin sur Gartempe",
+     "grade": 2,
+     "why": "Romanesque abbey church with wall paintings"
+    },
+    {
+     "id": "unesco-370",
+     "name": "Catalan Romanesque Churches of the Vall de Boí",
+     "grade": 2,
+     "why": "Romanesque churches of Vall de Boí"
+    },
+    {
+     "id": "unesco-222",
+     "name": "Cathedral, Torre Civica and Piazza Grande, Modena",
+     "grade": 2,
+     "why": "Romanesque cathedral of Modena"
+    },
+    {
+     "id": "unesco-16",
+     "name": "Notre-Dame Cathedral in Tournai",
+     "grade": 2,
+     "why": "Romanesque cathedral of Tournai"
+    },
+    {
+     "id": "unesco-123",
+     "name": "Speyer Cathedral",
+     "grade": 2,
+     "why": "Largest surviving Romanesque church"
+    },
+    {
+     "id": "unesco-127",
+     "name": "St Mary's Cathedral and St Michael's Church at Hildesheim",
+     "grade": 2,
+     "why": "Ottonian Romanesque churches"
+    },
+    {
+     "id": "unesco-322",
+     "name": "Wooden Churches of Maramureș",
+     "grade": 0,
+     "why": "Early-modern wooden churches, not Romanesque"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "nl",
+   "q": "houten kerken",
+   "graded": [
+    {
+     "id": "unesco-75",
+     "name": "Petäjävesi Old Church",
+     "grade": 2,
+     "why": "Log church"
+    },
+    {
+     "id": "unesco-322",
+     "name": "Wooden Churches of Maramureș",
+     "grade": 2,
+     "why": "Timber churches"
+    },
+    {
+     "id": "unesco-294",
+     "name": "Wooden Churches of Southern Małopolska",
+     "grade": 2,
+     "why": "Gothic wooden churches"
+    },
+    {
+     "id": "unesco-334",
+     "name": "Wooden Churches of the Slovak part of the Carpathian Mountain Area",
+     "grade": 2,
+     "why": "Wooden churches"
+    },
+    {
+     "id": "unesco-297",
+     "name": "Wooden Tserkvas of the Carpathian Region in Poland and Ukraine",
+     "grade": 2,
+     "why": "Wooden tserkvas"
+    },
+    {
+     "id": "unesco-393",
+     "name": "Church Town of Gammelstad, Luleå",
+     "grade": 1,
+     "why": "Wooden church cottages around stone church"
+    },
+    {
+     "id": "unesco-135",
+     "name": "Collegiate Church, Castle and Old Town of Quedlinburg",
+     "grade": 0,
+     "why": "Timber-framed houses, stone churches"
+    },
+    {
+     "id": "unesco-61",
+     "name": "Roskilde Cathedral",
+     "grade": 0,
+     "why": "Brick Gothic cathedral"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "pl",
+   "q": "pałace barokowe",
+   "graded": [
+    {
+     "id": "unesco-219",
+     "name": "18th-Century Royal Palace at Caserta with the Park, the Aqueduct of Vanvitelli, and the San Leucio Complex",
+     "grade": 2,
+     "why": "Baroque royal palace"
+    },
+    {
+     "id": "unesco-52",
+     "name": "Gardens and Castle at Kroměříž",
+     "grade": 2,
+     "why": "Baroque archbishop's palace"
+    },
+    {
+     "id": "unesco-1",
+     "name": "Palace and Gardens of Schönbrunn",
+     "grade": 2,
+     "why": "Baroque imperial palace"
+    },
+    {
+     "id": "unesco-82",
+     "name": "Palace and Park of Versailles",
+     "grade": 2,
+     "why": "Baroque palace of Louis XIV"
+    },
+    {
+     "id": "unesco-315",
+     "name": "Royal Building of Mafra – Palace, Basilica, Convent, Cerco Garden and Hunting Park",
+     "grade": 2,
+     "why": "Baroque palace-convent"
+    },
+    {
+     "id": "unesco-124",
+     "name": "Würzburg Residence with the Court Gardens and Residence Square",
+     "grade": 2,
+     "why": "Baroque Residence palace"
+    },
+    {
+     "id": "unesco-237",
+     "name": "Late Baroque Towns of the Val di Noto",
+     "grade": 1,
+     "why": "Baroque towns, not palaces specifically"
+    },
+    {
+     "id": "unesco-155",
+     "name": "Margravial Opera House Bayreuth",
+     "grade": 1,
+     "why": "Baroque court theatre, not a palace"
+    }
+   ]
+  },
+  {
+   "set": "check",
+   "lang": "pl",
+   "q": "kopalnie srebra",
+   "graded": [
+    {
+     "id": "unesco-164",
+     "name": "Erzgebirge/Krušnohoří Mining Region",
+     "grade": 2,
+     "why": "Silver mining region of Freiberg"
+    },
+    {
+     "id": "unesco-328",
+     "name": "Historic Town of Banská Štiavnica and the Technical Monuments in its Vicinity",
+     "grade": 2,
+     "why": "Silver and gold mining town"
+    },
+    {
+     "id": "unesco-49",
+     "name": "Kutná Hora: Historical Town Centre with the Church of St Barbara and the Cathedral of Our Lady at Sedlec",
+     "grade": 2,
+     "why": "Medieval silver mining town"
+    },
+    {
+     "id": "unesco-336",
+     "name": "Heritage of Mercury. Almadén and Idrija",
+     "grade": 1,
+     "why": "Mercury mines, not silver"
+    },
+    {
+     "id": "unesco-19",
+     "name": "Major Mining Sites of Wallonia",
+     "grade": 1,
+     "why": "Coal mines, not silver"
+    },
+    {
+     "id": "unesco-112",
+     "name": "Nord-Pas de Calais Mining Basin",
+     "grade": 1,
+     "why": "Coal mines, not silver"
+    },
+    {
+     "id": "unesco-285",
+     "name": "Wieliczka and Bochnia Royal Salt Mines",
+     "grade": 1,
+     "why": "Salt mines, not silver"
+    },
+    {
+     "id": "unesco-146",
+     "name": "Zollverein Coal Mine Industrial Complex in Essen",
+     "grade": 1,
+     "why": "Coal mine, not silver"
+    }
+   ]
+  }
+ ]
+}

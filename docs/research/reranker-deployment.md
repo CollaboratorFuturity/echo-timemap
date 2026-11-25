@@ -57,7 +57,7 @@ No server (medusa, pegasus, unicorn) runs a multilingual reranker or embedding m
 
 ## Judged accuracy and fewer wrong stops (2026-11-25)
 
-The query lists above only check whether chosen places appear. To judge every stop, two sets of 30 new queries were written before any run (16 English, 2 in each other language, on subjects neither list covers). Every stop of every variant was graded by a separate model, which was not told which variant produced it: fits, loosely related, or does not fit. The first set was used to choose the changes, the second only to check them. The query sets and grades are not in the repository yet.
+The query lists above only check whether chosen places appear. To judge every stop, two sets of 30 new queries were written before any run (16 English, 2 in each other language, on subjects neither list covers). Every stop of every variant was graded by a separate model, which was not told which variant produced it: fits, loosely related, or does not fit. The first set was used to choose the changes, the second only to check them. The query sets and grades are in `backend/scripts/search_graded.json` (set `tuned` and set `check`); `make search-graded` reruns the measurement (`backend/scripts/grade_search.py`).
 
 | Variant | First set: fit · wrong | Second set (not tuned on): fit · wrong |
 |---|---|---|

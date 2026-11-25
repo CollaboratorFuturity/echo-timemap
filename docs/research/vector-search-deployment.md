@@ -20,6 +20,7 @@
 | Settings | `backend/app/core/config.py` |
 | Tests | `backend/tests/test_vector_search.py` (stub embedder, no model) |
 | Quality check | `backend/scripts/check_search.py`, `backend/scripts/search_queries.json` (`make search-check`) |
+| Graded check, every stop | `backend/scripts/grade_search.py`, `backend/scripts/search_graded.json` (`make search-graded`) |
 
 ## How it works
 

@@ -16,7 +16,7 @@
 # Server:
 #   make deploy       → rebuild and start all 3 containers (frontend nginx, backend, db)
 
-.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test test-frontend check seed-reset images images-reload links search search-check search-check-holdout help
+.PHONY: dev up rebuild down stop clean logs frontend frontend-install deploy test test-frontend check seed-reset images images-reload links search search-check search-check-holdout search-graded help
 
 .DEFAULT_GOAL := dev
 
@@ -103,6 +103,10 @@ search-check:
 ## search-check-holdout: the same check with the queries search was never tuned against (do not tune against them)
 search-check-holdout:
 	docker compose exec backend python scripts/check_search.py http://localhost:8000 scripts/search_queries_holdout.json
+
+## search-graded: grade every journey stop of 60 queries against stored grades: how many fit, how many do not
+search-graded:
+	docker compose exec backend python scripts/grade_search.py
 
 ## help: list available targets
 help:
