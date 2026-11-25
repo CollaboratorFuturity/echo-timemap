@@ -14,6 +14,7 @@
 | Model | `backend/app/models/timemap.py` (`SearchDocument`) |
 | Migration | `backend/alembic/versions/e3a9c5d2f118_search_documents.py` |
 | Searchable text and ranking | `backend/app/services/search.py` |
+| Reranking of the shortlist | `backend/app/services/reranker.py`; merged by `blend` in `search.py` ([reranker-deployment.md](./reranker-deployment.md)) |
 | Themes, stop rules, journey assembly | `backend/app/services/journeys.py` |
 | Seeder hook | `backend/app/services/seed.py` |
 | Endpoints | `backend/app/routers/timemap.py` |
@@ -26,7 +27,7 @@
 
 **A named place must be matched.** An anchor that is a whole word of a record's name and is found in at most 3 records (`NAMED_MAX`) *names* that place: "gaudi", "visby", "tokaj", "corbusier". When the query has one, a record must contain it to match, and the query is answered by keyword alone: search by meaning is left out, because the model knows little about proper names and adds places that are only about the query's other words ("catedral de Burgos" brought in six other cathedrals). Until 2026-11-25 such a query used a stricter similarity of 0.6 instead; leaving meaning out gives the same expected places and fewer others. So "gaudí work" is about Gaudí and no longer returns every site with "Works" in its name ("Venetian Works of Defence"). The rare word must be in a *name*: "rivers" in "castles on rivers" is rare too, but it is only in descriptions, so it does not take over the query.
 
-**1. Search ranks the candidates.** The request's filters (`sources`, `layers`, `country`) are applied first, so only allowed records can be ranked. Each remaining record is scored against the query words; the best 30 go forward.
+**1. Search ranks the candidates.** The request's filters (`sources`, `layers`, `country`) are applied first, so only allowed records can be ranked. Each remaining record is scored against the query words; the best 30 go forward. When a reranker is available, it reads the query with each of these 30 and gives its own order, which is merged with the search order by reciprocal rank (see [reranker-deployment.md](./reranker-deployment.md)).
 
 **2. Rules pick the stops**, going down the list from the best match:
 

@@ -15,6 +15,7 @@ from app.services.embeddings import Embedder, get_embedder
 from app.services.images import image_to_api, is_downloaded
 from app.services.journeys import THEMES, build_journey
 from app.services.links import link_to_api
+from app.services.reranker import Reranker, get_reranker
 
 router = APIRouter(prefix="/api/v1", tags=["timemap"])
 
@@ -121,11 +122,12 @@ async def create_journey(
     body: JourneyIn,
     db: AsyncSession = Depends(get_db),
     embedder: Embedder | None = Depends(get_embedder),
+    reranker: Reranker | None = Depends(get_reranker),
 ):
     """A guided journey for what the visitor typed: up to 7 dated stops in order of start year."""
     return await build_journey(
         db, body.q, record_to_api, Path(settings.UPLOAD_DIR),
-        sources=body.sources, layers=body.layers, country=body.country, embedder=embedder,
+        sources=body.sources, layers=body.layers, country=body.country, embedder=embedder, reranker=reranker,
     )
 
 

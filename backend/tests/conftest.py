@@ -6,6 +6,7 @@ os.environ.setdefault("UPLOAD_DIR", tempfile.mkdtemp(prefix="echo-timemap-test-u
 
 # Tests never load the real embedding model; those that need one pass a stub.
 os.environ.setdefault("EMBEDDINGS_ENABLED", "false")
+os.environ.setdefault("RERANKER_ENABLED", "false")
 
 import pytest
 from httpx import ASGITransport, AsyncClient

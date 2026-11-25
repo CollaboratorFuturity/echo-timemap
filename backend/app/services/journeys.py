@@ -9,6 +9,8 @@
     2. Rules pick the stops, going down the list from the best match: a stop must have
        a start year, at most two stops per country (unless the visitor filtered to one
        country), stop when the journey is full.
+       When a reranker is available, it reads the query with each of the 30 and gives its own
+       order; that order and the search order are merged (search.blend).
     3. The stops are put in order of start year, oldest first.
 
 Each stop carries its record, its photos, a few related places off the path, and the
@@ -23,10 +25,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.timemap import Record, RecordImage, RecordLink, SearchDocument
 from app.services.embeddings import Embedder
+from app.services.reranker import Reranker
 from app.services.images import image_to_api, is_downloaded
 from app.services.links import describe, link_to_api
 from app.services.search import (
-    all_names, fuse, rank, searchable, similar, split_terms, tokens, without_generic,
+    all_names, blend, fuse, rank, searchable, similar, split_terms, tokens, without_generic,
 )
 
 CANDIDATES = 30
@@ -124,6 +127,7 @@ async def build_journey(
     layers: list[str] | None = None,
     country: str | None = None,
     embedder: Embedder | None = None,
+    reranker: Reranker | None = None,
 ) -> dict:
     """The journey for a query, or the themes when too few records match."""
     stmt = select(Record, SearchDocument).join(SearchDocument, SearchDocument.record_id == Record.id)
@@ -151,6 +155,11 @@ async def build_journey(
         if embedded:
             query_vector = (await asyncio.to_thread(embedder.embed, [meaning_query(query, words.generic)]))[0]
             ranked = fuse(ranked, similar(query_vector, embedded))
+    if reranker is not None and ranked:
+        shortlist = ranked[:CANDIDATES]
+        texts = {record.id: doc.text for record, doc in rows}
+        scores = await asyncio.to_thread(reranker.score, query, [texts[record.id] for record, _ in shortlist])
+        ranked = blend(shortlist, scores) + ranked[CANDIDATES:]
 
     spread = country is None
     matched = pick_stops(ranked, spread=spread)

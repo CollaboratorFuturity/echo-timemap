@@ -245,6 +245,16 @@ def fuse(*rankings: list[tuple[Record, float]]) -> list[tuple[Record, float]]:
     return sorted(((records[i], score) for i, score in scores.items()), key=lambda pair: (-pair[1], pair[0].seq))
 
 
+def blend(ranked: list[tuple[Record, float]], scores: list[float]) -> list[tuple[Record, float]]:
+    """Merge an order with a reranker's scores for it (same positions) by reciprocal rank: both have a say.
+
+    Measured 2026-11-25: letting the reranker decide alone found fewer of the expected places than
+    today's order; merging both orders found more than either.
+    """
+    reranked = sorted(zip((record for record, _ in ranked), scores), key=lambda pair: -pair[1])
+    return fuse(ranked, reranked)
+
+
 async def embed_missing(session: AsyncSession, embedder: Embedder) -> int:
     """Embed the documents that have no embedding from this model yet. Returns how many."""
     rows = (await session.scalars(select(SearchDocument).where(

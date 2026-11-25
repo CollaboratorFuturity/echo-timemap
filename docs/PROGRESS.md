@@ -100,6 +100,7 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 - [x] Relevance fix (2026-11-25): the query words that single out records decide what matches, so "Gaudí architecture" no longer returns every architecture site; a journey with one or two matches starts with them and is completed with related places, marked `via: related` and labeled in the interface. A query that names a place ("gaudí work", "visby") must match that name, so other records with "Works" in their name are kept out. Quality check: 32 of 39 (the 28 original queries unchanged at 21)
 - [x] Hidden search words (2026-11-25): each record is also found by its topics in seven other languages (`seed_data/search_glossary.json`, 60 concepts) and, for UNESCO records, by its name in those languages (`scripts/fetch_names.py` -> `seed_data/search_names.json`, 2,142 names from Wikidata); columns `search_documents.keywords` and `.other_names`, migration `a6c81d4f0b37`. A query that names a place is answered by keyword only. Quality check: 40 of 42 (was 32 of 39)
 - [x] Generated search words (2026-11-25): every record has words a visitor might search it by, in eight languages, written by a language model (`seed_data/search_words.json`, 42,027 entries; instructions in `backend/scripts/search_words_prompt.md`); column `search_documents.words`, migration `c2f5d90e7a14`. A second, never-tuned query list (`make search-check-holdout`, 24 queries) went from 14 to 21 passing; the tuned list stays at 40 of 42
+- [x] Reranker (2026-11-25): `BAAI/bge-reranker-v2-m3-int8` baked into the backend image reranks a journey's best 30 candidates; its order is merged with the search order (`app/services/reranker.py`, `search.blend`). Tuned list 41 of 42 (was 40), held-out list 22 of 24 (was 21). Costs about 0.9 GB more memory and up to about 1.5 s per broad search (see `docs/research/reranker-deployment.md`)
 - [x] Query trial (26 requests in 8 languages) and memory measured in the backend container: about 0.7 GB with the model loaded (results in the deployment document)
 
 ### Frontend
@@ -117,7 +118,7 @@ Design: [guided-discovery-analysis.md](research/guided-discovery-analysis.md). K
 - [x] WCAG 2.2 AA re-check of the redesigned component (2026-11-24): contrast, field borders, 24 px targets, page title, landmarks, focus handling in dialogs fixed; results in the audit addendum
 - [ ] Screen-reader pass (NVDA, VoiceOver) and a physical-keyboard pass of the redesigned page; 2.5.7 Dragging Movements is still not met
 - [ ] Review with Lynch (the flat map replaced the 45° map and its rotate control), then push the branches
-- [ ] Deploy Phases 4 and 5 to medusa: rebuild both images (the backend build downloads the 241 MB search model; the frontend builds on Node 22), check the log for `Search documents embedded: 509`, run `make images` (2,828 files, 392 MB), confirm about 0.7 GB of backend memory is acceptable
+- [ ] Deploy Phases 4 and 5 to medusa: rebuild both images (the backend build downloads the 241 MB search model and the 0.57 GB reranker; the frontend builds on Node 22), check the log for `Search documents embedded: 509` and `Reranker loaded`, run `make images` (2,828 files, 392 MB), confirm about 1.6 GB of backend memory is acceptable (5.6 GB available on 2026-11-25)
 
 ---
 

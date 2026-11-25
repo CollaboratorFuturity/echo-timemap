@@ -134,5 +134,5 @@ Each was measured with the check above. None is in the code.
 
 1. Rebuild the backend image (`make deploy`). The build downloads the model once (241 MB) and the image grows to about 1.2 GB.
 2. On start, migration `4d7b0e62a9f3` adds the columns and the backend embeds the 509 records. Check the log for `Search documents embedded: 509`.
-3. Expect about 0.7 GB of memory for the backend container (medusa had about 7 GB available on 2026-11-23).
+3. Expect about 0.7 GB of memory for the backend container, about 1.6 GB with the reranker ([reranker-deployment.md](./reranker-deployment.md)). Medusa had about 7 GB available on 2026-11-23 and 5.6 GB on 2026-11-25.
 4. To switch it off without a rebuild: `EMBEDDINGS_ENABLED=false` in `.env`, restart the backend.

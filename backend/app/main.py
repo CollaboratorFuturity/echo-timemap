@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -67,6 +68,21 @@ async def _embed_search_documents() -> None:
         logger.error("Search by meaning is off, the embedding model could not be used: %s", exc)
 
 
+async def _load_reranker() -> None:
+    """Load the reranker before the first search. Without it, journeys are ranked as before."""
+    from app.services.reranker import get_reranker, mark_unavailable
+
+    reranker = get_reranker()
+    if reranker is None:
+        return
+    try:
+        await asyncio.to_thread(reranker.load)
+        logger.info("Reranker loaded: %s", reranker.model_name)
+    except (OSError, ValueError, RuntimeError) as exc:  # model files missing, unknown model, ONNX Runtime failure
+        mark_unavailable()
+        logger.error("Reranking is off, the reranker could not be loaded: %s", exc)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     upload_dir = Path(settings.UPLOAD_DIR)
@@ -74,6 +90,7 @@ async def lifespan(app: FastAPI):
     _run_migrations()
     await _seed_if_empty()
     await _embed_search_documents()
+    await _load_reranker()
     yield
 
 
