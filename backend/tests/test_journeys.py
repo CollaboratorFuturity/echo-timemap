@@ -153,6 +153,13 @@ async def test_filters_limit_what_can_be_a_stop(client, seeded):
     assert all(s["record"]["c"] == "France" for s in france["stops"])
 
 
+async def test_a_themes_words_never_name_a_place(client, seeded):
+    # "salt" is a word of a few places' names; in a theme it is only one of the words that describe the subject.
+    stops = (await _journey(client, q="Wine and farming"))["stops"]
+    about = [s["record"]["n"] for s in stops if any(w in s["record"].get("d", "").lower() for w in ("wine", "vineyard"))]
+    assert len(about) >= 3, [s["record"]["n"] for s in stops]
+
+
 async def test_too_few_matches_returns_the_themes(client, seeded):
     data = await _journey(client, q="zzzzqqq")
     assert data == {"query": "zzzzqqq", "matches": 0, "stops": [], "themes": list(journeys.THEMES)}

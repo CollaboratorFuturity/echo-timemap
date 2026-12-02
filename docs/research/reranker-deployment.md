@@ -1,6 +1,6 @@
 # Reranker for journeys: deployment
 
-**Status:** Built 2026-11-25, checked again 2026-12-02 on the local Docker stack; not yet on medusa. Known problem: the six themes (see Known limitations).
+**Status:** Built 2026-11-25, checked again 2026-12-03 on the local Docker stack; not yet on medusa.
 
 ## What it does
 
@@ -123,6 +123,6 @@ Cost:
 
 - **Slow for new broad queries:** about 1.5 s on this machine with 4 threads the first time a query is asked, about 0.2 s after (scores remembered). Medusa's CPU is shared, so it may be slower there. A shortlist of 20 is faster but lost one tuned query.
 - **Memory:** it more than doubles the backend's memory.
-- **The six themes got worse.** A theme's stored words are partly taken for place names (since 2026-11-24), and the reranker reads only the theme's name, so the margin drops most of what is left: Roman engineering gives 3 stops, Wine and farming salt mines instead of vineyards. Must be fixed before deploying (see `docs/TODO.md`).
+- **For a theme the reranker reads only the theme's name** ("Wine and farming"), not its stored words. Measured 2026-12-03: name only, 169 expected stops on the tuned list; name with words, 166 (Industrial revolution lost two to medieval mines).
 - **It cannot always tell.** "Moorish palaces" still lists Fontainebleau and Drottningholm: the reranker scores all those palaces within 1 of each other.
 - **Gains on the named-place lists are modest:** one more query passes on each list. Real visitor searches would show whether it is worth its cost (see `docs/TODO.md`).

@@ -1,8 +1,6 @@
 # Changes since `main`
 
-Everything built between 2026-11-23 and 2026-12-02 on top of `main` (`29c5f62`): photos, related links, guided journeys, search, and the rebuilt interface. 33 commits on local branches; nothing is pushed, merged or deployed. Details are in the linked documents; this page is the overview, the result of the check of 2026-12-02, and the list of known problems.
-
-**Before deploying:** fix the six themes (see Known problems, 1).
+Everything built between 2026-11-23 and 2026-12-03 on top of `main` (`29c5f62`): photos, related links, guided journeys, search, and the rebuilt interface. 35 commits on local branches; nothing is pushed, merged or deployed. Details are in the linked documents; this page is the overview, the result of the check of 2026-12-02, and the list of known problems.
 
 ## What was built
 
@@ -35,6 +33,7 @@ In the order it was built:
 | Reranker | A second model (0.57 GB) reads the query with each of the best 30 places; its order is merged with the search order |
 | Remembered scores, warm-up | A repeated search skips the model; both models run once at startup |
 | Fewer wrong stops | Places far below the reranker's best are dropped, related places stop at 3, places matching more words rank first, "universities" finds "university" |
+| Themes | A theme's stored words describe a subject and never name a place |
 
 - [vector-search-deployment.md](research/vector-search-deployment.md), [reranker-deployment.md](research/reranker-deployment.md), [fastembed-analysis.md](research/fastembed-analysis.md)
 
@@ -61,23 +60,23 @@ Both images rebuilt from commit `9295196`, local Docker stack.
 
 | Check | Result |
 |---|---|
-| Backend tests | 88 passed |
+| Backend tests | 88 passed (89 after the theme fix of 2026-12-03) |
 | Frontend tests, type check, build | 19 passed; no type errors; builds (map chunk 586 kB, over Vite's 500 kB warning) |
 | Fresh start on an empty PostgreSQL 16 | Migrates and loads everything: 509 records, 1,414 photo entries, 1,589 links, 509 search documents, all embedded |
 | Upgrade of a database at the version of `main` | Passed: 509 records kept, everything else added. A throwaway copy, not the medusa database |
 | API | Every endpoint answers as documented; unknown id 404, empty journey request 422; photos served through the frontend |
 | Interface | Welcome card, Gothic cathedrals journey, tutorial, a stop with photo and facts: work, no console errors. One browser, one screen size; no keyboard or screen-reader pass |
-| `make search-check` | 39 of 42 |
+| `make search-check` | 39 of 42; with the six themes added, 42 of 48 before and 45 of 48 after the theme fix |
 | `make search-check-holdout` | 22 of 24 |
 | `make search-graded` | Set tuned: 63% of stops fit, 20% wrong. Set check: 65% fit, 12% wrong, 2 queries without a journey |
-| The six themes | **Four of six give poor journeys** (Known problems, 1) |
+| The six themes | Three of six gave poor journeys: Roman engineering, Prehistoric art, Wine and farming. Fixed 2026-12-03 (Wine and farming also looked at in the app) |
 | Speed of a search | New: 1.1 to 2.3 s; repeated: 0.25 to 0.45 s. One search took over 10 s, the first in the browser right after two other copies of the backend had been running; not seen again, cause not established |
 
 Not checked: medusa, other browsers, phones, accessibility, behavior under load.
 
 ## Known problems
 
-1. **The six themes.** The place-name rule (`d96370b`) takes some of a theme's stored words for place names, so "Wine and farming" becomes a search for "salt" and returns salt mines instead of vineyards, and "Roman engineering" has 3 stops instead of 7. The reranker margin (`7b96e14`) shortens them further. Roman engineering, Industrial revolution, Prehistoric art and Wine and farming are affected. No check ran a theme by name.
+1. **Fixed 2026-12-03: three themes.** The place-name rule (`d96370b`) took some of a theme's stored words for place names, so "Wine and farming" became a search for "salt"; the reranker margin (`7b96e14`) shortened them further. No check ran a theme by name; `make search-check` does now. Industrial revolution, first reported here as affected, returned fitting stops throughout.
 2. **A single match without related links gives no journey**, although the place is found: "Etruscan tombs", "houblon". 109 records have no link.
 3. **Some journeys still hold places that do not fit**: "Moorish palaces" lists Fontainebleau and Drottningholm, "zamki krzyżackie" lists castles that are not Teutonic.
 4. **The accuracy numbers have limits.** They come from a language model's grades, not a person's, and the second query set influenced two rules. See "How far to trust these numbers" in [reranker-deployment.md](research/reranker-deployment.md).
@@ -88,7 +87,7 @@ All open work is in [TODO.md](TODO.md).
 
 ## Corrections made by this check
 
-- **Themes** were never measured; the documents now say they are broken.
+- **Themes** were never measured; they are now, and three were fixed (2026-12-03).
 - **"Never tuned on"** was wrong for the second graded set. Its first result was 88 fit and 19 wrong of 132 stops; two rules came after it.
 - **"Etruscan tombs"** finds no journey because the site has no related links, not because the data lacks one.
 - **`.env` switches** for the search models had no effect until `864ccfe`, though the documents said they did.
@@ -96,7 +95,7 @@ All open work is in [TODO.md](TODO.md).
 
 ## Branches
 
-Each branch contains the ones before it, so merging the last one (`docs/changes-overview`) brings everything. The number is how many commits it has on top of `main`.
+Each branch contains the ones before it, so merging the last one (`fix/themes`) brings everything. The number is how many commits it has on top of `main`.
 
 | Branch | Commits | Adds |
 |---|---|---|
@@ -126,3 +125,4 @@ Each branch contains the ones before it, so merging the last one (`docs/changes-
 | `feat/journey-precision` | 32 | Fewer wrong stops |
 | `feat/graded-search-check` | 33 | Graded search check |
 | `docs/changes-overview` | 34 | This page and the corrections above |
+| `fix/themes` | 35 | Themes are not place names; themes in the search check |

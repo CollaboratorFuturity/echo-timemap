@@ -20,6 +20,7 @@ facts that lead to the next stop.
 """
 
 import asyncio
+from dataclasses import replace
 from pathlib import Path
 
 from sqlalchemy import select
@@ -55,6 +56,10 @@ THEMES: dict[str, str] = {
 }
 
 
+def is_theme(query: str) -> bool:
+    return query.strip() in THEMES
+
+
 def search_terms(query: str) -> list[str]:
     """Words to search for: a theme's stored words when the query is a theme name, else the query's own."""
     return tokens(THEMES.get(query.strip(), query))
@@ -65,7 +70,7 @@ def meaning_query(query: str, generic: list[str] | None = None) -> str:
     (see search.split_terms), so that "architecture" next to "Gaudí" does not pull in every record
     about architecture."""
     name = query.strip()
-    return f"{name}: {THEMES[name]}" if name in THEMES else without_generic(name, generic or [])
+    return f"{name}: {THEMES[name]}" if is_theme(name) else without_generic(name, generic or [])
 
 
 def pick_stops(ranked: list[tuple[Record, float]], spread: bool = True) -> list[Record]:
@@ -155,6 +160,9 @@ async def build_journey(
         .join(SearchDocument, SearchDocument.record_id == Record.id))).all()
     words = split_terms(terms, [(all_names(name, other), searchable(text, keywords, other)) for name, text, keywords, other, _ in everything],
                         generated=[row.words for row in everything])
+    if is_theme(query):
+        # A theme's words describe a subject: "salt" in "Wine and farming" does not ask for a place with salt in its name.
+        words = replace(words, named=[])
     ranked = rank(terms, [(record, searchable(doc.text, doc.keywords, doc.other_names, doc.words)) for record, doc in rows],
                   must=words.required, names={record.id: all_names(record.name, doc.other_names) for record, doc in rows})
     # A query that names a place is answered by keyword alone: the name finds it, and the model, which

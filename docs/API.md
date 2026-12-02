@@ -171,10 +171,10 @@ Null fields are left out. The response holds facts only; the interface builds th
 ```bash
 curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application/json" \
   -d '{"q": "Roman engineering", "sources": ["unesco"], "layers": null, "country": null, "lang": "en"}'
-# Response (shape; one stop shown. The counts are from 2026-11-23: today this theme gives 3 stops, see TODO, "The six themes"):
+# Response (shape; one of 7 stops shown):
 {
   "query": "Roman engineering",
-  "matches": 44,
+  "matches": 14,
   "themes": [],
   "stops": [
     {

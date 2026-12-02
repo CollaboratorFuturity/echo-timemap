@@ -1,4 +1,10 @@
 [
+  {"lang": "en", "q": "Roman engineering", "need": 5, "expect": ["Pont du Gard", "Segovia", "Roman Walls of Lugo", "Frontiers of the Roman Empire", "Via Appia", "Arles", "Roman Theatre", "Las Médulas", "Tower of Hercules", "Mérida", "Tárraco", "Villa Adriana", "Maison Carrée", "Trier", "Diocletian"]},
+  {"lang": "en", "q": "Medieval trade", "need": 5, "expect": ["Visby", "Lübeck", "Tallinn", "Regensburg", "Provins", "La Lonja", "Birka", "Hedeby", "Brugge", "Bruges", "Stralsund", "Riga", "Dubrovnik"]},
+  {"lang": "en", "q": "Gothic cathedrals", "need": 5, "expect": ["Chartres", "Amiens", "Burgos", "Cologne", "Bourges", "Former Abbey of Saint-Rémi", "Tournai", "Naumburg"]},
+  {"lang": "en", "q": "Industrial revolution", "need": 5, "expect": ["Nord-Pas de Calais", "Wallonia", "Zollverein", "Völklingen", "Engelsberg", "Four Lifts", "Semmering", "Verla", "Fagus", "Ivrea", "Crespi", "Van Nelle", "Rhaetian", "Vizcaya", "Arc-et-Senans", "Industriemuseum", "Textile and Industry"]},
+  {"lang": "en", "q": "Prehistoric art", "need": 5, "expect": ["Altamira", "Swabian Jura", "Pont d'Arc", "Vézère", "Côa Valley", "Rock Art", "Tanum", "Valcamonica"]},
+  {"lang": "en", "q": "Wine and farming", "need": 5, "expect": ["Douro", "Saint-Émilion", "Burgundy", "Champagne", "Tokaj", "Piedmont", "Pico Island", "Prosecco", "Wachau", "Rhine Valley", "Causses", "Öland", "Tramuntana", "Val d'Orcia", "Stari Grad", "Hortobágy", "Kujataa", "Saaz"]},
   {"lang": "en", "q": "gothic cathedrals", "need": 4, "expect": ["Chartres", "Amiens", "Burgos", "Cologne", "Bourges", "Former Abbey of Saint-Rémi", "Tournai", "Naumburg"]},
   {"lang": "fr", "q": "cathédrales gothiques", "need": 4, "expect": ["Chartres", "Amiens", "Burgos", "Cologne", "Bourges", "Former Abbey of Saint-Rémi", "Tournai", "Naumburg"]},
   {"lang": "en", "q": "roman engineering", "need": 3, "expect": ["Pont du Gard", "Segovia", "Roman Walls of Lugo", "Frontiers of the Roman Empire", "Via Appia", "Arles", "Roman Theatre"]},
