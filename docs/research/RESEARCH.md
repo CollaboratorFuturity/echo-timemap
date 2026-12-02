@@ -44,7 +44,7 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 | [record-links-deployment.md](./record-links-deployment.md) | Related links between records ("Did you know?"): rules, computation, endpoint | Built 2026-11-24 (backend and interface), local only |
 | [journey-search-deployment.md](./journey-search-deployment.md) | Guided journeys: searchable text, keyword ranking, stop rules, endpoints | Built 2026-11-24 (backend and interface), local only |
 | [vector-search-deployment.md](./vector-search-deployment.md) | Search by meaning for journeys: embedding model in the backend image, stored embeddings, merged ranking, memory, query trial, quality check and the models and ideas tried and rejected | Built 2026-11-24, local only |
-| [reranker-deployment.md](./reranker-deployment.md) | Reranker for journeys: model choice, merging its order with the search order, quality, memory and speed measured | Built 2026-11-25, local only |
+| [reranker-deployment.md](./reranker-deployment.md) | Reranker for journeys: model choice, merging its order with the search order, remembered scores, graded accuracy and its limits, memory and speed measured | Built 2026-11-25, local only |
 | [timemap-api-deployment.md](./timemap-api-deployment.md) | PostgreSQL tables, seed data and provenance, public read API, operations | Deployed 2026-11-09 |
 
 <!--
@@ -71,9 +71,10 @@ Not every feature needs all three stages. Some only need a deployment doc (e.g.,
 ## Quick Links
 
 - [Project README](../../README.md) -- Tech stack, structure, architecture
+- [CHANGES.md](../CHANGES.md) -- Everything built since `main`, how it was checked, known problems
 - [PROGRESS.md](../PROGRESS.md) -- What's built, what's next
 - [TODO.md](../TODO.md) -- Pending tasks
 
 ---
 
-**Last Updated:** 2026-11-23
+**Last Updated:** 2026-12-02

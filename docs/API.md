@@ -171,7 +171,7 @@ Null fields are left out. The response holds facts only; the interface builds th
 ```bash
 curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application/json" \
   -d '{"q": "Roman engineering", "sources": ["unesco"], "layers": null, "country": null, "lang": "en"}'
-# Response (one of 7 stops shown):
+# Response (shape; one stop shown. The counts are from 2026-11-23: today this theme gives 3 stops, see TODO, "The six themes"):
 {
   "query": "Roman engineering",
   "matches": 44,
@@ -199,7 +199,7 @@ curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application
 | `stops` | Stops that match what was asked, in order of start year. When fewer than 3 places match, places related to them follow, also in order of start year. `via` is `match` or `related` and says which a stop is; the interface must show the difference. `record` as in `/records/{id}`; `images` as in `/records/{id}/images`; `related` as in `/records/{id}/related`, limited to 2 places that are not stops; `next` holds the distance, year gap and what is shared with the following stop, and is absent on the last stop |
 | `themes` | Empty when there are stops. When there are fewer than 3 stops even with related places, `stops` is empty and this lists the preset themes to offer instead |
 
-Stop rules: a start year is required; at most two stops per country unless `country` is set; up to 7 stops. Search is by keyword for now (see [journey-search-deployment.md](research/journey-search-deployment.md)).
+Stop rules: a start year is required; at most two stops per country unless `country` is set; up to 7 stops. Search is by keyword and by meaning, then reranked (see [journey-search-deployment.md](research/journey-search-deployment.md), [vector-search-deployment.md](research/vector-search-deployment.md) and [reranker-deployment.md](research/reranker-deployment.md)).
 
 **Example: basemap**
 ```bash
@@ -339,5 +339,5 @@ Migrations: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`, `7c2e9a41
 
 ---
 
-**Last Updated:** 2026-11-23
+**Last Updated:** 2026-12-02
 **API Version:** v1

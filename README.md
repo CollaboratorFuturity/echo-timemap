@@ -39,14 +39,17 @@ echo-timemap/
 │   │   ├── services/images.py   # Photo rules, downloader (make images), API shape
 │   │   ├── services/links.py    # Related links: rules, computation (make links), API shape
 │   │   ├── services/search.py   # Searchable text per record (make search), keyword ranking
+│   │   ├── services/embeddings.py # Embedding model for search by meaning (baked into the image)
 │   │   ├── services/reranker.py # Reranks a journey's shortlist (model baked into the image)
 │   │   ├── services/journeys.py # Preset themes, stop rules, journey assembly
-│   │   └── seed_data/           # sources.json, records.json, countries.json, insets.json, images.json
+│   │   └── seed_data/           # sources.json, records.json, countries.json, insets.json, images.json, search_glossary.json, search_names.json, search_words.json
 │   ├── scripts/
 │   │   ├── extract_prototype_data.py  # Rebuilds seed_data from a prototype .jsx
-│   │   └── fetch_images.py      # Finds record photos on Wikidata/Wikipedia/Commons, writes seed_data/images.json
+│   │   ├── fetch_images.py      # Finds record photos on Wikidata/Wikipedia/Commons, writes seed_data/images.json
 │   │   ├── fetch_names.py       # Collects UNESCO record names in 7 languages from Wikidata, writes seed_data/search_names.json
 │   │   ├── search_words_prompt.md  # Instructions a language model follows to write seed_data/search_words.json
+│   │   ├── check_search.py      # Are the expected places there? (make search-check, make search-check-holdout; search_queries*.json)
+│   │   └── grade_search.py      # Does every stop fit? (make search-graded; search_graded.json)
 │   ├── alembic/versions/        # 33d890b0e3d2_timemap_tables.py, 7c2e9a41b6d5_record_images.py, b84d1f7a3c20_record_links.py, e3a9c5d2f118_search_documents.py, 4d7b0e62a9f3_search_embeddings.py, a6c81d4f0b37_search_keywords.py, c2f5d90e7a14_search_words.py
 │   ├── tests/                   # pytest (sqlite, no Docker)
 │   ├── requirements.txt
@@ -93,6 +96,7 @@ echo-timemap/
 │   └── reference/               # sites.csv, institutions.csv as exported with the prototype (see TODO)
 ├── docs/
 │   ├── API.md                   # Complete API endpoint reference
+│   ├── CHANGES.md               # Everything built since main, checks and known problems
 │   ├── TODO.md                  # Future features & pending tasks
 │   ├── PROGRESS.md              # Implementation progress checklist
 │   ├── STYLEGUIDE.md            # Visual design cheatsheet
@@ -123,7 +127,7 @@ echo-timemap/
 - **Production traffic:** visitor -> Cloudflare tunnel -> frontend nginx (`127.0.0.1:8109` on medusa) -> static build; `/api/*` and `/uploads/*` proxied to `backend:8000` on the Docker network. Both published ports are bound to `127.0.0.1`.
 - **Record photos:** `scripts/fetch_images.py` matches each UNESCO record to Wikidata by its World Heritage ID and writes the photo list, with author and license, to `seed_data/images.json`. The seeder loads it into `record_images`. `make images` copies the files (960 and 330 px) into the `uploads` volume, and `/records/{id}/images` lists only photos that are on disk. The browser never contacts Wikimedia.
 - **Related links:** `app/services/links.py` compares every pair of records on theme, distance and era, keeps a link only when two reasons hold, and stores the facts (not sentences) in `record_links`, up to 8 per record. Links are recomputed from the records, so there is no seed file for them.
-- **Guided journeys:** `POST /api/v1/journeys` ranks the records against the visitor's words, reranks the best 30 with a multilingual reranker, (after applying the side-menu filters), picks up to 7 dated stops with at most two per country, and returns them in order of start year with photos, related places and the facts to the next stop. Two rankings over `search_documents` are merged: by keyword and by meaning. Meaning uses a multilingual embedding model (FastEmbed) that runs inside the backend and is baked into its image, so a query in French or Polish works and nothing is sent to a third party. `make search-check` measures result quality against a fixed list of queries. Words that single out records decide what matches, and a query that names a place ("Gaudí", "Visby", "Kölner Dom") must match that name; records are also found by their topics and names in seven other languages and by generated search words in eight languages (hidden search words: `seed_data/search_glossary.json`, `search_names.json`, `search_words.json`); a generic word ("architecture") does not match on its own next to one. When only one or two places match, the journey starts with them and continues with related places, which the interface labels as related.
+- **Guided journeys:** `POST /api/v1/journeys` ranks the records against the visitor's words, (after applying the side-menu filters) reranks the best 30 with a multilingual reranker and drops those it finds far below the best, picks up to 7 dated stops with at most two per country, and returns them in order of start year with photos, related places and the facts to the next stop. Two rankings over `search_documents` are merged: by keyword and by meaning. Meaning uses a multilingual embedding model (FastEmbed) that runs inside the backend and is baked into its image, so a query in French or Polish works and nothing is sent to a third party. `make search-check`, `make search-check-holdout` and `make search-graded` measure result quality. Words that single out records decide what matches, and a query that names a place ("Gaudí", "Visby", "Kölner Dom") must match that name; records are also found by their topics and names in seven other languages and by generated search words in eight languages (hidden search words: `seed_data/search_glossary.json`, `search_names.json`, `search_words.json`); a generic word ("architecture") does not match on its own next to one. When only one or two places match, the journey starts with them and is completed to 3 with related places, which the interface labels as related.
 - **Database:** `postgres:16-alpine` container, internal only, volume `pgdata`. Migrations run on backend startup, followed by the seed check.
 
 ## API Documentation
@@ -163,6 +167,7 @@ Before coding, read this and all documents. New library/package? Check docs/rese
 
 - [API.md](docs/API.md) -- Complete API endpoint reference
 - [STYLEGUIDE.md](docs/STYLEGUIDE.md) -- Colors, typography, component patterns
+- [CHANGES.md](docs/CHANGES.md) -- Everything built since `main` (photos, related links, journeys, search, interface), how it was checked and what is known to be wrong
 - [PROGRESS.md](docs/PROGRESS.md) -- What's built, what's next. Go-to place to track all features developed and in development.
 - [TODO.md](docs/TODO.md) -- Future features and pending tasks. All TODOs must be added here always, no questions asked, no "I will add it in a minute" excuses. We do not trust AI context. It gets shrunk at weird intervals, and we don't trust it retains all TODOs. So just document it there.
 - [Package Research Guide](docs/research/RESEARCH.md) -- Index of all research, analysis & deployment docs. Explains the 3-stage pipeline (research -> analysis -> deployment) and how to evaluate packages for consistency and interoperability.

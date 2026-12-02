@@ -70,7 +70,7 @@ Three more columns of `search_documents` are searched by keyword and never shown
 ### Scoring
 
 - Words are lowercased, stripped of accents and of a plural ending ("castles" -> "castle", "universities" -> "university"); common words ("the", "interested", "places") are dropped. Until 2026-11-25 only an "s" was removed, so "old universities" could not find a "Historic university".
-- A record matching more of the query's words comes first: "Moorish palaces" puts the Alhambra (both words) before every palace. Among records matching as many words, a word counts more when it is rare across the records, and three times as much when it is in the record's name. Until 2026-11-25 only the sum counted, so a common word in a name ("Palace of Versailles", "Old Town") outranked places matching every word.
+- A record matching more of the query's words comes first: "Moorish palaces" puts Sintra and the Alhambra (both words) before the palaces that match one; the reranker can still mix them afterwards. Among records matching as many words, a word counts more when it is rare across the records, and three times as much when it is in the record's name. Until 2026-11-25 only the sum counted, so a common word in a name ("Palace of Versailles", "Old Town") outranked places matching every word.
 - Words of 6 letters or more also match by prefix ("industr" finds "industrial"); shorter words must match whole, so "roman" does not find "romanesque".
 - A theme name sent as `q` is replaced by the theme's stored words (`THEMES` in `journeys.py`).
 
@@ -106,7 +106,7 @@ They depend only on the `records` table and the two files of hidden search words
 |-------|--------|
 | Migration on PostgreSQL 16 | `search_documents` created; `alembic_version` = `e3a9c5d2f118` |
 | Build into an already seeded database | Backend log `TimeMap seed loaded: {'search': 509}`; 509 rows |
-| `{"q": "Roman engineering"}` | 44 matches, 7 stops from 100 BCE to 1700 across France, Germany, Netherlands, Spain, Italy; photos on 5 of 7 |
+| `{"q": "Roman engineering"}` (as first built; 3 stops on 2026-12-02, see Known issues) | 44 matches, 7 stops from 100 BCE to 1700 across France, Germany, Netherlands, Spain, Italy; photos on 5 of 7 |
 | `{"q": "mining and railways"}` | 16 matches, 7 stops from 3900 BCE (Krzemionki flint mines) to 1903 (Rhaetian Railway) across 7 countries |
 | `{"q": "gothic cathedrals in France", "country": "France"}` | 7 stops, all in France |
 | `{"q": "museum", "sources": ["nemo"]}` | 92 matches, 7 stops, all museums |
@@ -117,12 +117,13 @@ They depend only on the `records` table and the two files of hidden search words
 
 ## Known issues
 
+- **The six themes give poor journeys (found 2026-12-02).** The place-name rule also applies to a theme's stored words: "salt" makes "Wine and farming" a search for salt, "aqueduct" and "limes" take over "Roman engineering". The test "every preset theme gives at least 3 stops" passes, but does not look at which stops. See `docs/TODO.md`.
 - **A place near the named one can come first.** "catedral de Burgos" matches Burgos Cathedral and the Archaeological Site of Atapuerca, whose description mentions Burgos. Stops are in time order, so the journey starts at Atapuerca.
 - **A foreign word that happens to be a word of one record's name is taken for a named place.** Other names in seven languages make this more likely. Not seen in the check after 2026-11-25 ("arte" is now a generic word through the glossary).
 - **Why this was added (2026-11-25).** "Gaudí architecture" returned one Gaudí site and six places that only shared the word "architecture" (it is also a heritage layer, in 78 records). The merge of the two rankings looks at positions only, so the Gaudí record's much higher keyword score did not keep it first, and the journey always filled up to 7 stops.
 - **Articles and prepositions of French, German, Spanish, Italian, Dutch and Portuguese are stopwords**, so "Le Corbusier" does not match every name with "Le".
 - **Keyword matching is literal.** For a query in another language it finds what the hidden search words hold (see "Hidden search words"); search by meaning covers the rest (see `vector-search-deployment.md`). A word in the name still wins even when incidental: "gothic cathedrals in France" also returns Mont-Saint-Michel and the Santiago routes, whose names or text contain "France".
-- **One match with no related place gives no journey.** "houblon" and "Bier und Hopfen" find Žatec by keyword, but Žatec has no usable links in `record_links`, so fewer than 3 stops remain and the visitor gets the themes. Seen in the held-out check.
-- **The best keyword match can be dropped when the two rankings are merged.** "phare romain": the Tower of Hercules is first by keyword ("phare"), but the merge looks at positions only and the many Roman sites found by both rankings fill the 7 stops. Seen in the held-out check.
+- **One match with no related place gives no journey.** "houblon" and "Bier und Hopfen" find Žatec by keyword, but Žatec has no usable links in `record_links`, so fewer than 3 stops remain and the visitor gets the themes. The same happens to "Etruscan tombs" (Cerveteri and Tarquinia is in the data). Seen in the held-out and graded checks.
+- **The best keyword match can be dropped when the two rankings are merged.** "phare romain": the Tower of Hercules is first by keyword ("phare"), but the merge looks at positions only and the many Roman sites found by both rankings fill the 7 stops. Seen in the held-out check; fixed by the reranker (2026-11-25).
 - The `lang` field is accepted and ignored until then.
 - Museums have no photos, so a museums-only journey shows none.
