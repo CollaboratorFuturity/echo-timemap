@@ -10,7 +10,7 @@
 
 echo-timemap API is a RESTful API built with FastAPI. All routes are prefixed with `/api/v1/`.
 
-**Current Status:** 5 endpoints across 2 domains
+**Current Status:** 9 endpoints across 2 domains
 
 **Authentication:** Most endpoints require authentication via `Authorization: Bearer <token>` header. Public endpoints are marked with a globe icon.
 
@@ -27,7 +27,7 @@ For echo-timemap, every visitor-facing endpoint is public and read-only. Write o
   3. [Health](#health) - Health check
 -->
 
-1. [TimeMap](#timemap-apiv1) - Sources, map records, basemap
+1. [TimeMap](#timemap-apiv1) - Sources, map records, photos, related records, journeys, basemap
 2. [Health](#health) - Health check
 
 ---
@@ -71,6 +71,10 @@ Public, read-only data for the map. Every route is rate-limited to `120/minute` 
 | `GET`  | `/api/v1/sources` | Source registry in panel order | Public |
 | `GET`  | `/api/v1/records` | All map records in display order. Filters: `?src=` (repeatable), `?country=` (exact name) | Public |
 | `GET`  | `/api/v1/records/{id}` | One record; `404` if the id is unknown | Public |
+| `GET`  | `/api/v1/records/{id}/images` | Photos of one record in display order (up to 4); `[]` if it has none; `404` if the id is unknown | Public |
+| `GET`  | `/api/v1/records/{id}/related` | Up to 8 related records, strongest link first, with the facts behind each link; `[]` if it has none; `404` if the id is unknown | Public |
+| `GET`  | `/api/v1/journeys/themes` | Names of the preset themes for the welcome card | Public |
+| `POST` | `/api/v1/journeys` | A guided journey for a free-text interest or a theme name: up to 7 dated stops in order of start year | Public |
 | `GET`  | `/api/v1/basemap` | Country outlines and overseas inset tiles | Public |
 
 **Example: sources**
@@ -125,6 +129,77 @@ GET /api/v1/records/unesco-0
 | `up`, `ow` | `unesco_url`, `official_url` | Links |
 | `ot`, `w`, `fd` | `org_type`, `website`, `founded_year` | Institution data |
 | `role`, `net`, `assoc` | `role`, `network`, `associated` | Consortium partner data |
+
+**Example: photos of a record**
+
+```bash
+curl http://localhost:8000/api/v1/records/unesco-0/images
+# Response:
+[
+  {"url": "/uploads/images/unesco-0/0-960.jpg", "thumb": "/uploads/images/unesco-0/0-330.jpg",
+   "width": 960, "height": 640, "author": "Thomas Pintaric (= Pintaric )", "license": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:SalzburgerAltstadt02b.jpg", "source": "wikidata_p18"}
+]
+```
+
+`url` (960 px) and `thumb` (330 px) are served by this site. `author` can be null. `source` is `wikidata_p18` (the Wikidata item's lead image), `wikipedia_article`, or, for a site that got no photo that way, `wikidata_part` (lead image of a component site), `commons_category` (a file from the item's Commons category) or `wikidata_related` (from a Wikidata item chosen by hand). A photo is listed only once both of its files have been downloaded (`make images`). Author and license must be shown with every photo.
+
+**Example: related records**
+
+```bash
+curl http://localhost:8000/api/v1/records/unesco-3/related
+# Response (first of 8):
+[
+  {"id": "unesco-213", "src": "unesco", "n": "Crespi d'Adda", "c": "Italy", "sy": 1878,
+   "score": 3, "km": 531.7, "gap": 30, "layer": "technology"}
+]
+```
+
+| Key | Meaning |
+|-----|---------|
+| `id`, `src`, `n`, `c`, `sy` | The related record: id, source, name, country, start year |
+| `score` | Same theme 2 + within 150 km 2 + start years within 50 = 1. Always 3 or more, so two reasons hold |
+| `km` | Distance between the two records |
+| `gap` | Related record's start year minus this record's; positive = it began later. Left out when either is undated |
+| `layer` | The heritage layer, when both share it |
+| `criteria` | The UNESCO criteria, when both have the same |
+
+Null fields are left out. The response holds facts only; the interface builds the sentence.
+
+**Example: a journey**
+
+```bash
+curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application/json" \
+  -d '{"q": "Roman engineering", "sources": ["unesco"], "layers": null, "country": null, "lang": "en"}'
+# Response (shape; one of 7 stops shown):
+{
+  "query": "Roman engineering",
+  "matches": 14,
+  "themes": [],
+  "stops": [
+    {
+      "record": {"id": "unesco-...", "src": "unesco", "n": "Pont du Gard (Roman Aqueduct)", "c": "France", "sy": 0, "...": "..."},
+      "images": [{"url": "/uploads/images/.../0-960.jpg", "thumb": "...", "author": "...", "license": "...", "...": "..."}],
+      "related": [{"id": "...", "n": "...", "km": 19.2, "gap": 2, "score": 3}],
+      "next": {"id": "...", "n": "Frontiers of the Roman Empire – The Danube Limes (Western Segment)", "km": 856.5, "gap": 0}
+    }
+  ]
+}
+```
+
+| Request field | Meaning |
+|---------------|---------|
+| `q` | Required, 1 to 200 characters. Free text, or the exact name of a preset theme |
+| `sources`, `layers`, `country` | Optional; the side-menu filters. Applied before ranking. Omitted or null = no restriction |
+| `lang` | Optional, default `en`. Accepted and ignored: the search model handles the query's language itself |
+
+| Response field | Meaning |
+|----------------|---------|
+| `matches` | Records that matched before stops were chosen. With a reranker, those it found close to its best (at most 30) |
+| `stops` | Stops that match what was asked, in order of start year. When fewer than 3 places match, places related to them follow, also in order of start year. `via` is `match` or `related` and says which a stop is; the interface must show the difference. `record` as in `/records/{id}`; `images` as in `/records/{id}/images`; `related` as in `/records/{id}/related`, limited to 2 places that are not stops; `next` holds the distance, year gap and what is shared with the following stop, and is absent on the last stop |
+| `themes` | Empty when there are stops. When there are fewer than 3 stops even with related places, `stops` is empty and this lists the preset themes to offer instead |
+
+Stop rules: a start year is required; at most two stops per country unless `country` is set; up to 7 stops. Search is by keyword and by meaning, then reranked (see [journey-search-deployment.md](research/journey-search-deployment.md), [vector-search-deployment.md](research/vector-search-deployment.md) and [reranker-deployment.md](research/reranker-deployment.md)).
 
 **Example: basemap**
 ```bash
@@ -256,10 +331,13 @@ See [PROGRESS.md](PROGRESS.md) for upcoming API features by phase.
 | `records` | `id` | One row per marker; `src` FK to `sources.id`; columns as in the record field table; `seq` (display order). Indexes: `src`, `country`, `start_year`, `heritage_layer`, `seq` |
 | `basemap_countries` | `id` (serial) | `name`, `rings` (JSONB), `seq` |
 | `basemap_insets` | `key` | `label`, `bbox`, `tile`, `outline` (JSONB), `seq` |
+| `search_documents` | `record_id` | One row per record (FK to `records.id`, cascade); `text`, its searchable words; `keywords`, its topics in other languages; `other_names`, its name in other languages; `words`, generated search words; `embedding`, `embedding_model`. Computed, never edited or returned by the API |
+| `record_links` | `id` (serial) | One row per link from `a_id` to `b_id` (both FK to `records.id`, cascade); `score`, `distance_km`, `year_gap`, `shared_layer`, `shared_criteria`. Unique (`a_id`, `b_id`). Computed, never edited |
+| `record_images` | `id` (serial) | One row per photo; `record_id` FK to `records.id` (cascade), `position`, `source`, `commons_title`, `commons_url`, `author`, `license`, `width`, `height`, `remote_url`. Unique (`record_id`, `position`) |
 
-Migration: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`. Seed: `backend/app/seed_data/*.json`, loaded on first start (3 sources, 509 records, 38 countries, 8 insets).
+Migrations: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`, `7c2e9a41b6d5_record_images.py`, `b84d1f7a3c20_record_links.py`, `e3a9c5d2f118_search_documents.py`, `4d7b0e62a9f3_search_embeddings.py`, `a6c81d4f0b37_search_keywords.py`, `c2f5d90e7a14_search_words.py`. Seed: `backend/app/seed_data/*.json`, loaded on first start (3 sources, 509 records, 38 countries, 8 insets, 1,155 photo rows).
 
 ---
 
-**Last Updated:** 2026-11-05
+**Last Updated:** 2026-12-02
 **API Version:** v1

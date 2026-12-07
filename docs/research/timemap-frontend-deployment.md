@@ -1,5 +1,7 @@
 # TimeMap Frontend -- Deployment
 
+> **Superseded in part (2026-11-24).** The prototype component `TimeMap.jsx` and `cameraRig.js` described below were replaced by a flat map (`flatMap.js`) and a set of components around it (`TimeMap.tsx`, `timemap.css`); see the README, "Architecture Notes". Data loading, fonts, nginx and the server steps below still apply. The frontend image is built on Node 22 since the same day (Vitest 5 needs it; see `vitest-analysis.md`).
+
 **Status:** Deployed 2026-11-09. Live at https://5dtimemap.echoimmersive.eu on medusa. Security headers and the WCAG 2.2 AA re-audit are still open (see TODO).
 
 ## How the map is integrated
@@ -15,9 +17,9 @@
 - `frontend/src/features/timemap/TimeMapPage.tsx` starts the data fetch and the lazy import of `TimeMap.jsx` together, calls `setTimemapData()`, then renders `<TimeMap />`. While loading it shows "Loading map data…" in a `role="status"` region; on failure it shows the error in a `role="alert"` region with a "Try again" button. Both screens follow the stored theme (`tm-theme`) or the OS preference.
 - `frontend/src/features/timemap/TimeMap.d.ts` declares the default export so strict TypeScript (`make check`) accepts the JSX import.
 - `frontend/src/App.tsx` renders `<TimeMapPage />` at `/`.
-- `frontend/src/main.tsx` imports `@fontsource/dm-sans` weights 300, 400, 500, 600, 700 and `@fontsource/playfair-display` weights 500, 700. Vite bundles the font files into `dist/assets/`.
+- `frontend/src/main.tsx` imports `@fontsource/montserrat` weights 500, 600, 700 and `@fontsource/roboto` weights 400, 500, 700 (until 2026-11-24: DM Sans and Playfair Display). Vite bundles the font files into `dist/assets/`.
 - `frontend/index.html` sets `html,body,#root{height:100%;margin:0}` and `body{background:#070a12}`, as in the prototype page.
-- Packages: `three@^0.184.0` (r184, same revision as the prototype bundle), `@fontsource/dm-sans@^5.1.0`, `@fontsource/playfair-display@^5.1.0`.
+- Packages: `three@^0.184.0` (r184, same revision as the prototype bundle), `@fontsource/montserrat@^5.3.0`, `@fontsource/roboto@^5.3.0`.
 
 ## Verification (2026-11-05, sandbox)
 

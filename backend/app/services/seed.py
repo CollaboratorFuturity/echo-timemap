@@ -6,6 +6,16 @@ table is empty, and can be run by hand:
 
     python -m app.services.seed           # seed only if empty
     python -m app.services.seed --reset   # delete all TimeMap data, then seed
+    python -m app.services.seed --images  # replace the photo list with seed_data/images.json
+
+Photo metadata (seed_data/images.json, built by scripts/fetch_images.py) is loaded
+with the rest, and also on its own when the other tables are already seeded but
+record_images is empty, so an existing database picks it up without a reset.
+After fetch_images.py has been run again, --images replaces the list and deletes the
+downloaded files of photos that changed place; the others stay.
+Related links are computed from the records (app/services/links.py) the same way:
+with the rest, or on their own when record_links is empty. Search documents
+(app/services/search.py) follow the same rule.
 """
 
 import asyncio
@@ -17,7 +27,11 @@ from pathlib import Path
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, Source
+from app.core.config import settings
+from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, RecordLink, SearchDocument, Source
+from app.services.images import WIDTHS, relative_path
+from app.services.links import build_links_if_empty
+from app.services.search import build_search_if_empty
 
 logger = logging.getLogger(__name__)
 
@@ -40,14 +54,51 @@ async def is_seeded(session: AsyncSession) -> bool:
     return (await session.scalar(select(func.count()).select_from(Source))) > 0
 
 
+async def _insert_images(session: AsyncSession) -> int:
+    known = set((await session.scalars(select(Record.id))).all())
+    rows = [RecordImage(**row) for row in _load("images") if row["record_id"] in known]
+    session.add_all(rows)
+    await session.commit()
+    return len(rows)
+
+
+async def seed_images(session: AsyncSession) -> int:
+    """Load photo metadata if the table is empty. Returns rows added."""
+    if not (SEED_DIR / "images.json").exists() or (await session.scalar(select(func.count()).select_from(RecordImage))) > 0:
+        return 0
+    return await _insert_images(session)
+
+
+async def reload_images(session: AsyncSession, upload_dir: Path | None = None) -> int:
+    """Replace the photo list with the seed file's. Returns rows written.
+
+    Files are stored by record and position, so a file whose place now holds another photo (or none)
+    is deleted: left there, it would be shown under the new photo's author and license. Files of
+    photos that kept their place stay; `make images` downloads the rest.
+    """
+    upload_dir = Path(settings.UPLOAD_DIR) if upload_dir is None else upload_dir
+    place = lambda row: (row.record_id, row.position)  # noqa: E731
+    before = {place(row): row.remote_url for row in (await session.scalars(select(RecordImage))).all()}
+    await session.execute(delete(RecordImage))
+    count = await _insert_images(session)
+    now = {place(row): row.remote_url for row in (await session.scalars(select(RecordImage))).all()}
+    for (record_id, position), url in before.items():
+        if now.get((record_id, position)) != url:
+            for width in WIDTHS:
+                (upload_dir / relative_path(record_id, position, width)).unlink(missing_ok=True)
+    return count
+
+
 async def seed(session: AsyncSession, reset: bool = False) -> dict[str, int]:
-    """Insert seed data. Returns row counts; empty dict if skipped."""
+    """Insert seed data. Returns row counts; empty dict if nothing was added."""
     if reset:
-        for model in (Record, Source, Country, Inset):
+        for model in (SearchDocument, RecordLink, RecordImage, Record, Source, Country, Inset):
             await session.execute(delete(model))
         await session.flush()
     elif await is_seeded(session):
-        return {}
+        added = {"images": await seed_images(session), "links": await build_links_if_empty(session),
+                 "search": await build_search_if_empty(session)}
+        return {name: count for name, count in added.items() if count}
 
     sources = [Source(**row) for row in _load("sources")]
     session.add_all(sources)
@@ -60,19 +111,22 @@ async def seed(session: AsyncSession, reset: bool = False) -> dict[str, int]:
     await session.commit()
 
     counts = {"sources": len(sources), "records": len(records),
-              "countries": len(countries), "insets": len(insets)}
+              "countries": len(countries), "insets": len(insets),
+              "images": await seed_images(session),
+              "links": await build_links_if_empty(session),
+              "search": await build_search_if_empty(session)}
     logger.info("TimeMap seed loaded: %s", counts)
     return counts
 
 
-async def _main(reset: bool) -> None:
+async def _main(reset: bool, images: bool) -> None:
     from app.core.database import async_session
 
     async with async_session() as session:
-        counts = await seed(session, reset=reset)
+        counts = {"images": await reload_images(session)} if images else await seed(session, reset=reset)
     print(counts or "already seeded, nothing done (use --reset to reload)")
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    asyncio.run(_main(reset="--reset" in sys.argv))
+    asyncio.run(_main(reset="--reset" in sys.argv, images="--images" in sys.argv))

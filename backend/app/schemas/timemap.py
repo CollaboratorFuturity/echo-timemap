@@ -46,6 +46,62 @@ class RecordOut(BaseModel):
     assoc: bool | None = Field(None, description="Associated partner")
 
 
+class ImageOut(BaseModel):
+    url: str = Field(description="Photo at 960 px wide, served from this site")
+    thumb: str = Field(description="Photo at 330 px wide, served from this site")
+    width: int = Field(description="Width of the 960 px rendition")
+    height: int = Field(description="Height of the 960 px rendition")
+    author: str | None = Field(None, description="Author credit, shown with the photo")
+    license: str = Field(description="License short name, shown with the photo")
+    page: str = Field(description="The file's page on Wikimedia Commons")
+    source: str = Field(description='How the photo was found: "wikidata_p18" (the item\'s lead image), "wikipedia_article", "wikidata_part", "commons_category" or "wikidata_related"')
+
+
+class RelatedOut(BaseModel):
+    id: str = Field(description="Id of the related record")
+    src: str = Field(description="Source id of the related record")
+    n: str = Field(description="Name of the related record")
+    c: str = Field(description="Country of the related record")
+    sy: int | None = Field(None, description="Start year of the related record, negative = BCE")
+    score: int = Field(description="Link strength: same theme 2 + within 150 km 2 + start years within 50 = 1; always 3 or more")
+    km: float = Field(description="Distance between the two records in kilometers")
+    gap: int | None = Field(None, description="Related record's start year minus this record's; positive = it began later")
+    layer: str | None = Field(None, description="Heritage layer, when both records share it")
+    criteria: str | None = Field(None, description="UNESCO criteria, when both records have the same")
+
+
+class JourneyIn(BaseModel):
+    q: str = Field(min_length=1, max_length=200, description="What the visitor is interested in, or the name of a theme")
+    sources: list[str] | None = Field(None, description="Source ids to search; all sources when omitted")
+    layers: list[str] | None = Field(None, description="Heritage layers to search; all when omitted")
+    country: str | None = Field(None, description="Country name, exact match")
+    lang: str = Field("en", max_length=10, description="Language of the query; reserved for multilingual search")
+
+
+class NextStopOut(BaseModel):
+    id: str = Field(description="Id of the next stop")
+    n: str = Field(description="Name of the next stop")
+    km: float = Field(description="Distance to the next stop in kilometers")
+    gap: int | None = Field(None, description="Next stop's start year minus this stop's")
+    layer: str | None = Field(None, description="Heritage layer, when both stops share it")
+    criteria: str | None = Field(None, description="UNESCO criteria, when both stops have the same")
+
+
+class StopOut(BaseModel):
+    record: RecordOut
+    via: str = Field("match", description='"match": the place is about what was asked. "related": it was added because it is related to a matching stop, when fewer than 3 places match')
+    images: list[ImageOut]
+    related: list[RelatedOut] = Field(description="Related places that are not stops of this journey")
+    next: NextStopOut | None = Field(None, description="Facts leading to the following stop; absent on the last stop")
+
+
+class JourneyOut(BaseModel):
+    query: str
+    matches: int = Field(description="How many records matched before the stops were chosen")
+    stops: list[StopOut] = Field(description="Matching stops in order of start year, then any related stops in order of start year; empty when there are fewer than 3 in all")
+    themes: list[str] = Field(description="Preset themes to offer instead, when there are no stops")
+
+
 class InsetOut(BaseModel):
     label: str
     bbox: list = Field(description="[lat_min, lat_max, lon_min, lon_max]")

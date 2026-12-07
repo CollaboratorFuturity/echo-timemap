@@ -1,6 +1,6 @@
 """TimeMap data: source registry, map records, basemap countries and overseas insets."""
 
-from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import JSON, Boolean, Float, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -65,6 +65,67 @@ class Record(Base):
     role: Mapped[str | None] = mapped_column(String(200))
     network: Mapped[str | None] = mapped_column(String(200))
     associated: Mapped[bool | None] = mapped_column(Boolean)
+
+
+class RecordImage(Base):
+    """A photo of a record, from Wikimedia Commons.
+
+    The row holds the credit and where the file came from; the two renditions live
+    under UPLOAD_DIR/images/<record id>/ (see app/services/images.py).
+    """
+
+    __tablename__ = "record_images"
+    __table_args__ = (UniqueConstraint("record_id", "position", name="uq_record_images_record_position"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    record_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer)  # display order, 0 first
+    source: Mapped[str] = mapped_column(String(30))  # how it was found: "wikidata_p18", "wikipedia_article", "wikidata_part", "commons_category", "wikidata_related"
+    commons_title: Mapped[str] = mapped_column(String(300))  # "File:..."
+    commons_url: Mapped[str] = mapped_column(String(600))  # the file's page on Commons
+    author: Mapped[str | None] = mapped_column(String(300))
+    license: Mapped[str] = mapped_column(String(100))
+    width: Mapped[int] = mapped_column(Integer)  # of the full rendition
+    height: Mapped[int] = mapped_column(Integer)
+    remote_url: Mapped[str] = mapped_column(String(900))  # Commons URL of the full rendition, used by the downloader
+
+
+class RecordLink(Base):
+    """Why record b is related to record a. Facts only; the interface words them.
+
+    Computed from the records themselves by app/services/links.py; never edited by hand.
+    """
+
+    __tablename__ = "record_links"
+    __table_args__ = (UniqueConstraint("a_id", "b_id", name="uq_record_links_pair"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    a_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), index=True)
+    b_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"))
+    score: Mapped[int] = mapped_column(Integer)  # theme 2 + nearby 2 + same era 1; at least 3
+    distance_km: Mapped[float] = mapped_column(Float)
+    year_gap: Mapped[int | None] = mapped_column(Integer)  # b's start year minus a's; null if either is undated
+    shared_layer: Mapped[str | None] = mapped_column(String(40))  # set when both have the same heritage layer
+    shared_criteria: Mapped[str | None] = mapped_column(String(60))  # set when both have the same UNESCO criteria
+
+
+class SearchDocument(Base):
+    """The searchable text of one record. Built from the record by app/services/search.py; never edited by hand."""
+
+    __tablename__ = "search_documents"
+
+    record_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), primary_key=True)
+    text: Mapped[str] = mapped_column(Text)
+    # Words a visitor may search with that are not in the record: its topics in other languages
+    # (seed_data/search_glossary.json). Used by keyword search only; never shown and not embedded.
+    keywords: Mapped[str | None] = mapped_column(Text)
+    # The record's name in other languages (seed_data/search_names.json, from Wikidata). Searched like the name.
+    other_names: Mapped[str | None] = mapped_column(Text)
+    # Words a visitor might search the record by, written by a language model (seed_data/search_words.json).
+    # An association, not the record's own text: it never decides which query words are generic (split_terms).
+    words: Mapped[str | None] = mapped_column(Text)
+    embedding: Mapped[bytes | None] = mapped_column(LargeBinary)  # the text as float32 numbers, for search by meaning
+    embedding_model: Mapped[str | None] = mapped_column(String(120))  # which model produced it
 
 
 class Country(Base):

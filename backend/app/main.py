@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -15,6 +16,8 @@ from app.core.rate_limit import limiter
 from app.routers.timemap import router as timemap_router
 
 logger = logging.getLogger("uvicorn.error")
+
+WARM_UP = "warm-up"  # text run through the search models at startup, so they are loaded before the first visitor
 
 
 def _run_migrations() -> None:
@@ -48,12 +51,53 @@ async def _seed_if_empty() -> None:
         logger.error("TimeMap seeding failed: %s", exc)
 
 
+async def _embed_search_documents() -> None:
+    """Embed search documents that have no embedding yet. Without a working model, search stays keyword-only.
+
+    The model is run at least once, so it is loaded before the first search and not by it (about 1.4 s).
+    """
+    from app.core.database import async_session
+    from app.services.embeddings import get_embedder, mark_unavailable
+    from app.services.search import embed_missing
+
+    embedder = get_embedder()
+    if embedder is None:
+        return
+    try:
+        async with async_session() as session:
+            count = await embed_missing(session, embedder)
+        if count:
+            logger.info("Search documents embedded: %s", count)
+        await asyncio.to_thread(embedder.embed, [WARM_UP])
+    except Exception as exc:  # model files missing or unreadable: keep serving, by keyword
+        mark_unavailable()
+        logger.error("Search by meaning is off, the embedding model could not be used: %s", exc)
+
+
+async def _load_reranker() -> None:
+    """Load the reranker before the first search. Without it, journeys are ranked as before."""
+    from app.services.reranker import get_reranker, mark_unavailable
+
+    reranker = get_reranker()
+    if reranker is None:
+        return
+    try:
+        # Loads the model and runs it once: its first run is about 2 s slower, a cost no visitor should pay.
+        await asyncio.to_thread(reranker.score, WARM_UP, [WARM_UP])
+        logger.info("Reranker loaded: %s", reranker.model_name)
+    except (OSError, ValueError, RuntimeError) as exc:  # model files missing, unknown model, ONNX Runtime failure
+        mark_unavailable()
+        logger.error("Reranking is off, the reranker could not be loaded: %s", exc)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     upload_dir = Path(settings.UPLOAD_DIR)
     upload_dir.mkdir(parents=True, exist_ok=True)
     _run_migrations()
     await _seed_if_empty()
+    await _embed_search_documents()
+    await _load_reranker()
     yield
 
 

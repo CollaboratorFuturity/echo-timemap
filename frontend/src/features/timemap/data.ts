@@ -1,14 +1,13 @@
 /*
  * TimeMap data, loaded from the API before the map mounts.
  *
- * TimeMap.jsx reads these as module-level bindings (they were inline constants
- * in the prototype). ES module exports are live: setTimemapData() reassigns
- * them and every importer sees the new values. TimeMapPage calls it once,
- * before rendering <TimeMap />, so the component's code and hooks run exactly
- * as they did with the inline arrays.
+ * The page reads these as module-level bindings. ES module exports are live:
+ * setTimemapData() reassigns them and every importer sees the new values.
+ * TimeMapPage calls it once, before rendering <TimeMap />.
  */
 
 import { apiGet } from "@/api/client";
+import type { Rec } from "./records";
 
 export interface SourceDef {
   label: string;
@@ -24,7 +23,7 @@ interface SourceRow extends SourceDef {
 }
 
 // Map records use the prototype's short keys (see docs/API.md).
-export type MapRecord = { id: string; src: string; [key: string]: unknown };
+export type MapRecord = Rec;
 
 export interface Inset {
   label: string;

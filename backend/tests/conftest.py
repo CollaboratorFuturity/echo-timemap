@@ -4,6 +4,10 @@ import tempfile
 # app.main creates UPLOAD_DIR on import; its default, /app/uploads, only exists in Docker.
 os.environ.setdefault("UPLOAD_DIR", tempfile.mkdtemp(prefix="echo-timemap-test-uploads-"))
 
+# Tests never load the real embedding model; those that need one pass a stub.
+os.environ.setdefault("EMBEDDINGS_ENABLED", "false")
+os.environ.setdefault("RERANKER_ENABLED", "false")
+
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine

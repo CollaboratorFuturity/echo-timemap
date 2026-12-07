@@ -26,6 +26,24 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "/app/uploads"
     MAX_UPLOAD_SIZE_MB: int = 10
 
+    # Search by meaning. The model files are baked into the Docker image (backend/Dockerfile).
+    EMBEDDINGS_ENABLED: bool = True
+    EMBEDDING_MODEL: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    EMBEDDING_CACHE_DIR: str = "/opt/fastembed"
+    EMBEDDING_THREADS: int = 2  # CPU threads the model may use; the server is shared
+
+    # Reranking of a journey's shortlist (app/services/reranker.py). Its files are baked into the image
+    # next to the embedding model's, in EMBEDDING_CACHE_DIR. Off: search works as before, without it.
+    RERANKER_ENABLED: bool = True
+    RERANKER_MODEL: str = "BAAI/bge-reranker-v2-m3-int8"
+    RERANKER_THREADS: int = 4  # 4 threads score 30 candidates in about 1.1 s, 2 threads in about 1.9 s
+    # Scores remembered, one per (query, place) pair: a repeated search skips the model. 20,000 pairs are
+    # about 650 searches of 30 candidates and a few MB of memory. 0 = remember nothing.
+    RERANKER_CACHE_SIZE: int = 20000
+
+    # Sent to Wikimedia when collecting and downloading record photos (their policy asks for a contact)
+    IMAGES_USER_AGENT: str = "echo-timemap/0.1 (https://5dtimemap.echoimmersive.eu; ECHO project)"
+
     @property
     def cors_origins(self) -> list[str]:
         return [o.strip() for o in self.ALLOWED_ORIGINS.split(",")]

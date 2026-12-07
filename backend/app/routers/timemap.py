@@ -1,13 +1,21 @@
 """Public, read-only TimeMap API."""
 
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.rate_limit import limiter
-from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, Source
-from app.schemas.timemap import BasemapOut, RecordOut, SourceOut
+from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, RecordLink, Source
+from app.schemas.timemap import BasemapOut, ImageOut, JourneyIn, JourneyOut, RecordOut, RelatedOut, SourceOut
+from app.services.embeddings import Embedder, get_embedder
+from app.services.images import image_to_api, is_downloaded
+from app.services.journeys import THEMES, build_journey
+from app.services.links import link_to_api
+from app.services.reranker import Reranker, get_reranker
 
 router = APIRouter(prefix="/api/v1", tags=["timemap"])
 
@@ -67,6 +75,60 @@ async def get_record(request: Request, response: Response, record_id: str, db: A
         raise HTTPException(status_code=404, detail="Record not found")
     response.headers["Cache-Control"] = CACHE
     return record_to_api(rec)
+
+
+@router.get("/records/{record_id}/images", response_model=list[ImageOut])
+@limiter.limit(PUBLIC_LIMIT)
+async def list_record_images(request: Request, response: Response, record_id: str, db: AsyncSession = Depends(get_db)):
+    """Photos of one record, in display order. Only photos whose files are on this server are listed."""
+    if await db.get(Record, record_id) is None:
+        raise HTTPException(status_code=404, detail="Record not found")
+    rows = (await db.scalars(
+        select(RecordImage).where(RecordImage.record_id == record_id).order_by(RecordImage.position)
+    )).all()
+    upload_dir = Path(settings.UPLOAD_DIR)
+    response.headers["Cache-Control"] = CACHE
+    return [image_to_api(r) for r in rows if is_downloaded(r, upload_dir)]
+
+
+@router.get("/records/{record_id}/related", response_model=list[RelatedOut], response_model_exclude_none=True)
+@limiter.limit(PUBLIC_LIMIT)
+async def list_related_records(request: Request, response: Response, record_id: str, db: AsyncSession = Depends(get_db)):
+    """Records related to this one, strongest link first, with the facts behind each link."""
+    if await db.get(Record, record_id) is None:
+        raise HTTPException(status_code=404, detail="Record not found")
+    rows = (await db.execute(
+        select(RecordLink, Record)
+        .join(Record, Record.id == RecordLink.b_id)
+        .where(RecordLink.a_id == record_id)
+        .order_by(RecordLink.score.desc(), RecordLink.distance_km)
+    )).all()
+    response.headers["Cache-Control"] = CACHE
+    return [link_to_api(link, related) for link, related in rows]
+
+
+@router.get("/journeys/themes", response_model=list[str])
+@limiter.limit(PUBLIC_LIMIT)
+async def list_journey_themes(request: Request, response: Response):
+    """Preset themes for the welcome card. Send a theme's name as `q` to get its journey."""
+    response.headers["Cache-Control"] = CACHE
+    return list(THEMES)
+
+
+@router.post("/journeys", response_model=JourneyOut, response_model_exclude_none=True)
+@limiter.limit(PUBLIC_LIMIT)
+async def create_journey(
+    request: Request,
+    body: JourneyIn,
+    db: AsyncSession = Depends(get_db),
+    embedder: Embedder | None = Depends(get_embedder),
+    reranker: Reranker | None = Depends(get_reranker),
+):
+    """A guided journey for what the visitor typed: up to 7 dated stops in order of start year."""
+    return await build_journey(
+        db, body.q, record_to_api, Path(settings.UPLOAD_DIR),
+        sources=body.sources, layers=body.layers, country=body.country, embedder=embedder, reranker=reranker,
+    )
 
 
 @router.get("/basemap", response_model=BasemapOut)

@@ -1,19 +1,21 @@
 # echo-timemap
 
-Public 5D TimeMap for the ECHO project (deliverable D5.6): an interactive 3D map of Europe with 402 UNESCO World Heritage sites, 92 NE-MO museums and 15 ECHO consortium partners, browsable through time with a sweep timeline.
+Public 5D TimeMap for the ECHO project (deliverable D5.6): an interactive map of Europe with 402 UNESCO World Heritage sites, 92 NE-MO museums and 15 ECHO consortium partners, browsable through time with a sweep timeline.
 
 ## Tech Stack
 
 | Layer       | Technology                                              |
 | ----------- | ------------------------------------------------------- |
 | Backend     | FastAPI (Python 3.11) + SQLAlchemy 2 async + Alembic + PostgreSQL 16 |
-| Frontend    | React 18 + TypeScript + Vite 6; map component in plain JSX with Three.js r184 |
-| State       | React local state inside the TimeMap component; map data loaded once from the API into `features/timemap/data.ts` |
+| Frontend    | React 18 + TypeScript + Vite 6, built on Node 22; the map is a plain-JavaScript Three.js r184 module (`flatMap.js`) |
+| State       | React local state in `TimeMap.tsx`; map data loaded once from the API into `features/timemap/data.ts` |
 | Auth        | None for visitors (public, read-only). JWT helpers and `X-Admin-Key` admin auth are scaffolded for Phase 3 |
-| Data        | PostgreSQL 16 tables `sources`, `records`, `basemap_countries`, `basemap_insets`; seeded from `backend/app/seed_data/*.json` on first start |
+| Data        | PostgreSQL 16 tables `sources`, `records`, `basemap_countries`, `basemap_insets`, `record_images`, `record_links`, `search_documents`; seeded from `backend/app/seed_data/*.json` on first start |
+| Photos      | Wikimedia Commons, found through Wikidata; photo list in the seed data, files copied into the `uploads` volume by `make images` |
 | Deploy      | Docker Compose (db + backend + frontend nginx). Live at https://5dtimemap.echoimmersive.eu on server medusa (127.0.0.1:8109/8110 behind a Cloudflare tunnel); local defaults 3000/8000 |
-| Fonts       | DM Sans + Playfair Display, self-hosted via Fontsource (bundled by Vite) |
+| Fonts       | Montserrat + Roboto (the fonts echoimmersive.eu uses), self-hosted via Fontsource (bundled by Vite) |
 | Rate limit  | slowapi with Cloudflare-aware IP resolution             |
+| Tests       | Backend: pytest on sqlite (`make test`). Frontend: Vitest 5 unit tests, files `*.test.ts` next to the code (`make test-frontend`, runs in the Node 22 Docker image) |
 
 <!--
   Add rows as your stack grows. Examples:
@@ -30,14 +32,25 @@ echo-timemap/
 │   ├── app/
 │   │   ├── main.py              # FastAPI app: CORS, gzip, rate limiting, /health, migrations + seed on startup
 │   │   ├── core/                # config, database, security, rate_limit
-│   │   ├── models/timemap.py    # Source, Record, Country, Inset + RECORD_FIELDS (short key -> column)
+│   │   ├── models/timemap.py    # Source, Record, RecordImage, RecordLink, SearchDocument, Country, Inset + RECORD_FIELDS
 │   │   ├── schemas/timemap.py   # Public API response models (prototype short keys)
-│   │   ├── routers/timemap.py   # GET /api/v1/sources, /records, /records/{id}, /basemap
+│   │   ├── routers/timemap.py   # /api/v1: sources, records, records/{id}[/images|/related], journeys, journeys/themes, basemap
 │   │   ├── services/seed.py     # Loads seed_data into the DB (auto on empty DB; CLI with --reset)
-│   │   └── seed_data/           # sources.json, records.json, countries.json, insets.json
+│   │   ├── services/images.py   # Photo rules, downloader (make images), API shape
+│   │   ├── services/links.py    # Related links: rules, computation (make links), API shape
+│   │   ├── services/search.py   # Searchable text per record (make search), keyword ranking
+│   │   ├── services/embeddings.py # Embedding model for search by meaning (baked into the image)
+│   │   ├── services/reranker.py # Reranks a journey's shortlist (model baked into the image)
+│   │   ├── services/journeys.py # Preset themes, stop rules, journey assembly
+│   │   └── seed_data/           # sources.json, records.json, countries.json, insets.json, images.json, search_glossary.json, search_names.json, search_words.json
 │   ├── scripts/
-│   │   └── extract_prototype_data.py  # Rebuilds seed_data from a prototype .jsx
-│   ├── alembic/versions/        # 33d890b0e3d2_timemap_tables.py
+│   │   ├── extract_prototype_data.py  # Rebuilds seed_data from a prototype .jsx
+│   │   ├── fetch_images.py      # Finds record photos on Wikidata/Wikipedia/Commons, writes seed_data/images.json
+│   │   ├── fetch_names.py       # Collects UNESCO record names in 7 languages from Wikidata, writes seed_data/search_names.json
+│   │   ├── search_words_prompt.md  # Instructions a language model follows to write seed_data/search_words.json
+│   │   ├── check_search.py      # Are the expected places there? (make search-check, make search-check-holdout; search_queries*.json)
+│   │   └── grade_search.py      # Does every stop fit? (make search-graded; search_graded.json)
+│   ├── alembic/versions/        # 33d890b0e3d2_timemap_tables.py, 7c2e9a41b6d5_record_images.py, b84d1f7a3c20_record_links.py, e3a9c5d2f118_search_documents.py, 4d7b0e62a9f3_search_embeddings.py, a6c81d4f0b37_search_keywords.py, c2f5d90e7a14_search_words.py
 │   ├── tests/                   # pytest (sqlite, no Docker)
 │   ├── requirements.txt
 │   ├── .dockerignore            # Keeps .venv and caches out of the image
@@ -50,19 +63,40 @@ echo-timemap/
 │   │   ├── features/timemap/
 │   │   │   ├── TimeMapPage.tsx  # Loads data + map chunk in parallel; loading and error screens
 │   │   │   ├── data.ts          # Fetches sources/records/basemap; exposes them as live module bindings
-│   │   │   ├── TimeMap.jsx      # The prototype component, reading its data from ./data
-│   │   │   ├── cameraRig.js     # Camera math: orbit state -> camera pose, grab-the-ground pan, keyboard steps
-│   │   │   └── TimeMap.d.ts     # Type declaration so TS can import the JSX component
+│   │   │   ├── TimeMap.tsx      # The page: holds the state (filters, year, selection, journey) and composes the parts below
+│   │   │   ├── timemap.css      # All styles of the page, scoped under .tm; colors as CSS variables for light and dark
+│   │   │   ├── flatMap.js       # The map (Three.js): flat, top-down; markers, journey path, pointer and keyboard controls
+│   │   │   ├── flatMap.d.ts     # Types for flatMap.js
+│   │   │   ├── MapStage.tsx     # Mounts flatMap and keeps it in step with the page; stop label, hover label
+│   │   │   ├── records.ts       # Record type, heritage-layer colors, fact sentences
+│   │   │   ├── *.test.ts        # Vitest unit tests, next to the file they test
+│   │   │   ├── Header.tsx       # Brand, the collection in numbers, actions
+│   │   │   ├── SideMenu.tsx     # Journey stops, search and filters in folding sections
+│   │   │   ├── MenuSection.tsx  # A folding section of the side menu
+│   │   │   ├── CountrySelect.tsx # Country filter: dropdown with record counts
+│   │   │   ├── TimeBar.tsx      # Play, sweep year, eras, and the folding slider track
+│   │   │   ├── DetailsPanel.tsx # Journey introduction, stop, detour or a single place
+│   │   │   ├── Gallery.tsx      # Photos with crossfade, slow zoom, pause, author and license
+│   │   │   ├── JourneyStart.tsx # Welcome card: "What would you like to discover?", themes
+│   │   │   ├── immersive-echo-logo.png # Logo for dark backgrounds, from the echoimmersive_web repository
+│   │   │   ├── Tutorial.tsx     # Four tips with a spotlight, shown with the first journey
+│   │   │   ├── HelpDialog.tsx   # "How to read this map"
+│   │   │   ├── SitesTable.tsx   # Text alternative to the map for screen readers and keyboards
+│   │   │   ├── journeys.ts      # Journey API calls and types
+│   │   │   ├── recordExtras.ts  # Photos and related places of the open record, loaded on demand
+│   │   │   ├── focusTrap.ts     # Keeps Tab inside a modal dialog
+│   │   │   └── Icons.tsx        # Inline icons and the "5D" mark
 │   │   ├── components/
 │   │   └── pages/
 │   ├── index.html
 │   ├── nginx.conf               # Serves the build, proxies /api and /uploads to backend
 │   ├── .dockerignore            # Keeps local node_modules and dist out of the image
-│   └── Dockerfile
+│   └── Dockerfile               # Stages: deps, test (npm test), build, nginx
 ├── data/
 │   └── reference/               # sites.csv, institutions.csv as exported with the prototype (see TODO)
 ├── docs/
 │   ├── API.md                   # Complete API endpoint reference
+│   ├── CHANGES.md               # Everything built since main, checks and known problems
 │   ├── TODO.md                  # Future features & pending tasks
 │   ├── PROGRESS.md              # Implementation progress checklist
 │   ├── STYLEGUIDE.md            # Visual design cheatsheet
@@ -80,22 +114,25 @@ echo-timemap/
 
 ## Architecture Notes
 
-- **The map is one React component.** `frontend/src/features/timemap/TimeMap.jsx` is the data team's prototype (`5d-timemap-v2.jsx`) with its inline data arrays removed. It holds the UI and the Three.js scene. Fonts are imported in `main.tsx` from Fontsource packages.
+- **The page is a set of small components around one map module.** `TimeMap.tsx` holds the state and composes the header, side menu, map, time bar and details panel. The map is `flatMap.js`: an imperative Three.js module that knows nothing about React, panels or the API; `MapStage.tsx` creates it once and passes state changes to it. Styles are in `timemap.css`. The data team's prototype component (`TimeMap.jsx`, 3D columns) was replaced on 2026-11-24. Fonts are imported in `main.tsx`.
 - **Data source of truth:** the PostgreSQL tables. On first start, when `sources` is empty, the backend loads `backend/app/seed_data/*.json` (extracted from the prototype by `backend/scripts/extract_prototype_data.py`). `make seed-reset` wipes the TimeMap tables and reloads the seed files. The CSVs in `data/reference/` were exported separately and do not match the seed data (see TODO).
-- **Data loading in the frontend:** `TimeMapPage` fetches `/sources`, `/records` and `/basemap` and downloads the map chunk at the same time. It then calls `setTimemapData()` and renders `<TimeMap />`. `data.ts` exports `SOURCES`, `RECORDS`, `SITE_RECORDS`, `POINT_RECORDS`, `EU_MAP` and `INSETS` as `let` bindings; ES module exports are live, so `TimeMap.jsx` reads them exactly as it read the old inline constants. The data is set once, before the component mounts.
+- **Data loading in the frontend:** `TimeMapPage` fetches `/sources`, `/records` and `/basemap` and downloads the map chunk at the same time. It then calls `setTimemapData()` and renders `<TimeMap />`. `data.ts` exports `SOURCES`, `RECORDS`, `SITE_RECORDS`, `POINT_RECORDS`, `EU_MAP` and `INSETS` as `let` bindings; ES module exports are live, so `TimeMap.tsx` and `MapStage.tsx` read the loaded values. The data is set once, before the component mounts.
 - **Record shape:** the API returns records with the prototype's short keys (`n`, `c`, `la`, `sy` ...). `RECORD_FIELDS` in `backend/app/models/timemap.py` maps each short key to a named column. Null fields are left out of responses.
 - **Record ids** follow the prototype scheme `<src>-<index>` (`unesco-0`, `nemo-23`, `echo-14`); `seq` keeps the original display order.
 - **Source registry:** the `sources` table (label, kind `site` or `point`, marker shape, color, default on, panel order). Point sources without a color get one from the fallback palette in `data.ts`.
-- **Camera and pointer controls:** left-drag pans, right-drag rotates, the wheel zooms. The camera looks down at a fixed 45° and opens north-up, so only the compass direction (rotation) and the distance change. State and input handling live in `TimeMap.jsx`; the camera math is in `cameraRig.js`. Full behavior, limits and how it was verified: [timemap-frontend-deployment.md](docs/research/timemap-frontend-deployment.md#camera-and-pointer-controls).
-- **Time model:** `sy`/`ey` are start/end years, negative = BCE. Column height encodes origin age on a square-root curve between 5000 BCE and 2025 CE (`HMIN`, `HMAX`).
+- **Map view and controls:** the map is flat, seen from straight above, north up; it never tilts or turns. Drag moves it, the wheel zooms, a click on a marker selects it on release (a drag that starts on a marker moves the map instead). Keys with the map focused: arrows move, plus and minus zoom. The opening zoom fits the mainland and the block of overseas tiles to the element's shape.
+- **Time model:** `sy`/`ey` are start/end years, negative = BCE. On the map a marker is small and faded until its start year has arrived on the timeline, then full size; the start year is also in the details panel and the timeline histogram. Markers no longer encode age by height.
 - **No third-party requests at runtime.** The built site loads nothing from outside its own origin. External URLs (UNESCO listings, museum sites) are click-through links only.
 - **Backend pattern:** Routers -> Services -> Models. All routes under `/api/v1/`, health at `/health`. Public routes are read-only, rate-limited to 120 requests/minute per client IP, gzip-compressed, and sent with `Cache-Control: public, max-age=300`.
 - **Production traffic:** visitor -> Cloudflare tunnel -> frontend nginx (`127.0.0.1:8109` on medusa) -> static build; `/api/*` and `/uploads/*` proxied to `backend:8000` on the Docker network. Both published ports are bound to `127.0.0.1`.
+- **Record photos:** `scripts/fetch_images.py` matches each UNESCO record to Wikidata by its World Heritage ID and writes the photo list, with author and license, to `seed_data/images.json`. The seeder loads it into `record_images`. `make images` copies the files (960 and 330 px) into the `uploads` volume, and `/records/{id}/images` lists only photos that are on disk. The browser never contacts Wikimedia.
+- **Related links:** `app/services/links.py` compares every pair of records on theme, distance and era, keeps a link only when two reasons hold, and stores the facts (not sentences) in `record_links`, up to 8 per record. Links are recomputed from the records, so there is no seed file for them.
+- **Guided journeys:** `POST /api/v1/journeys` ranks the records against the visitor's words, (after applying the side-menu filters) reranks the best 30 with a multilingual reranker and drops those it finds far below the best, picks up to 7 dated stops with at most two per country, and returns them in order of start year with photos, related places and the facts to the next stop. Two rankings over `search_documents` are merged: by keyword and by meaning. Meaning uses a multilingual embedding model (FastEmbed) that runs inside the backend and is baked into its image, so a query in French or Polish works and nothing is sent to a third party. `make search-check`, `make search-check-holdout` and `make search-graded` measure result quality. Words that single out records decide what matches, and a query that names a place ("Gaudí", "Visby", "Kölner Dom") must match that name; records are also found by their topics and names in seven other languages and by generated search words in eight languages (hidden search words: `seed_data/search_glossary.json`, `search_names.json`, `search_words.json`); a generic word ("architecture") does not match on its own next to one. When only one or two places match, the journey starts with them and is completed to 3 with related places, which the interface labels as related.
 - **Database:** `postgres:16-alpine` container, internal only, volume `pgdata`. Migrations run on backend startup, followed by the seed check.
 
 ## API Documentation
 
-**Current Status:** 5 endpoints across 2 domains
+**Current Status:** 9 endpoints across 2 domains
 
 **Resources:**
 - [API Reference](docs/API.md) - Complete endpoint list with examples
@@ -112,6 +149,8 @@ See [docs/PROGRESS.md](docs/PROGRESS.md) for the full implementation checklist.
 **Current status**:
 - 🚧 **Phase 1 in progress** -- Live at https://5dtimemap.echoimmersive.eu with self-hosted fonts; security headers and the WCAG 2.2 AA re-audit are pending
 - ✅ **Phase 2 complete** -- Data in PostgreSQL, public read API, map loads from the API, museum coordinates corrected
+- 🚧 **Phase 4 in progress** -- Built, not yet on medusa: record photos (398 of 402 sites, 1,414 photos) and related links (1,589 links for 400 of 509 records), shown in the details panel as a photo gallery and "Did you know?" cards
+- 🚧 **Phase 5 in progress** -- Journey search (keyword plus multilingual search by meaning) and the journey interface are built (welcome card, path with numbered stops, stop list, tutorial) on a flat map with the look of the agreed demo (2026-11-24), not yet on medusa. WCAG 2.2 AA re-checked by measurement; a screen-reader pass is pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
 
 <!--
   Keep this section as a quick snapshot. The full details live in PROGRESS.md.
@@ -128,6 +167,7 @@ Before coding, read this and all documents. New library/package? Check docs/rese
 
 - [API.md](docs/API.md) -- Complete API endpoint reference
 - [STYLEGUIDE.md](docs/STYLEGUIDE.md) -- Colors, typography, component patterns
+- [CHANGES.md](docs/CHANGES.md) -- Everything built since `main` (photos, related links, journeys, search, interface), how it was checked and what is known to be wrong
 - [PROGRESS.md](docs/PROGRESS.md) -- What's built, what's next. Go-to place to track all features developed and in development.
 - [TODO.md](docs/TODO.md) -- Future features and pending tasks. All TODOs must be added here always, no questions asked, no "I will add it in a minute" excuses. We do not trust AI context. It gets shrunk at weird intervals, and we don't trust it retains all TODOs. So just document it there.
 - [Package Research Guide](docs/research/RESEARCH.md) -- Index of all research, analysis & deployment docs. Explains the 3-stage pipeline (research -> analysis -> deployment) and how to evaluate packages for consistency and interoperability.

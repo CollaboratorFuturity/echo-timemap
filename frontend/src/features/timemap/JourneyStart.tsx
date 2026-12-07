@@ -1,0 +1,107 @@
+import { useEffect, useRef, useState } from "react";
+import { trapTab } from "./focusTrap";
+// The Immersive ECHO logo for dark backgrounds, copied from the project's website repository
+// (echoimmersive_web, public/logos/logo-horizontal-light.png) so it is served from this origin.
+import logo from "./immersive-echo-logo.png";
+import { createJourney, fetchThemes, type JourneyFilters, type JourneyResult } from "./journeys";
+
+type Status = "idle" | "loading" | "none" | "error";
+
+// A color for each preset theme's chip; themes the server adds later get the default.
+const THEME_COLORS: Record<string, string> = {
+  "Roman engineering": "#F4C3AE", "Medieval trade": "#F4E3A8", "Gothic cathedrals": "#C6BEF0",
+  "Industrial revolution": "#D6E5A0", "Prehistoric art": "#EBB5E4", "Wine and farming": "#E0CBAA",
+};
+
+/**
+ * The welcome card: asks what the visitor would like to discover and starts a journey.
+ * When too few places match, it says so and offers the preset themes.
+ */
+export default function JourneyStart({ filters, onStart, onClose }: {
+  filters: JourneyFilters;
+  onStart: (journey: JourneyResult) => void;
+  onClose: () => void;
+}) {
+  const [text, setText] = useState("");
+  const [themes, setThemes] = useState<string[]>([]);
+  const [status, setStatus] = useState<Status>("idle");
+  const [asked, setAsked] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+    let current = true;
+    fetchThemes().then(list => current && setThemes(list)).catch(() => undefined); // the card works without themes
+    return () => {
+      current = false;
+    };
+  }, []);
+
+  const start = (query: string) => {
+    const q = query.trim();
+    if (!q || status === "loading") return;
+    setAsked(q);
+    setStatus("loading");
+    createJourney(q, filters)
+      .then(result => {
+        if (result.stops.length) onStart(result);
+        else {
+          if (result.themes.length) setThemes(result.themes);
+          setStatus("none");
+        }
+      })
+      .catch(() => setStatus("error"));
+  };
+
+  return (
+    <div className="ask">
+      <div
+        className="askbox"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tm-ask-title"
+        onKeyDown={e => {
+          if (e.key === "Escape") onClose();
+          trapTab(e);
+        }}
+      >
+        <div className="askhero">
+          <button className="askclose" type="button" onClick={onClose} aria-label="Close and explore the map"><span aria-hidden="true">×</span></button>
+          <div className="top">
+            <img src={logo} alt="Immersive ECHO" width={165} height={30} />
+            <span className="tag">5D TimeMap</span>
+          </div>
+          <h2 id="tm-ask-title">What would you like to <em>discover?</em></h2>
+          <p>Name a theme, a period or a kind of place, in any language. The map picks the stops and walks you through them, one story at a time.</p>
+        </div>
+        <div className="askbody">
+          <form
+            className="field"
+            onSubmit={e => {
+              e.preventDefault();
+              start(text);
+            }}
+          >
+            <input ref={inputRef} value={text} maxLength={200} onChange={e => setText(e.target.value)} placeholder="Roman engineering, cathedrals, mining…" aria-label="Your interest" autoComplete="off" />
+            <button className="btn go" type="submit" disabled={!text.trim() || status === "loading"}>Let's go</button>
+          </form>
+          {themes.length > 0 && (
+            <div className="chips" role="group" aria-label="Themes">
+              {themes.map(theme => (
+                <button key={theme} className="chip" type="button" onClick={() => start(theme)} style={{ ["--c" as string]: THEME_COLORS[theme] ?? "#EAD7F7" }}>
+                  <i aria-hidden="true" />{theme}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className={`askmsg${status === "error" ? " bad" : ""}`} role="status">
+            {status === "loading" && `Looking for places about “${asked}”…`}
+            {status === "none" && `Not enough places match “${asked}” with the current filters. Try other words or one of the themes.`}
+            {status === "error" && "The journey could not be built. Please try again."}
+          </div>
+          <button className="skip" type="button" onClick={onClose}>or explore the map freely</button>
+        </div>
+      </div>
+    </div>
+  );
+}

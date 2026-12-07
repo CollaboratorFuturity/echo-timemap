@@ -7,6 +7,45 @@
 
 ---
 
+## Addendum 2026-11-24 (later the same day): flat map and rebuilt page
+
+The page was rebuilt after the re-check below: flat map, class-based styles, new details panel. The same measurements were run again on the rebuilt page (light and dark; welcome card, journey stop, timeline and country list open).
+
+- **Contrast, field borders, accessible names, landmarks:** no failures. Layer names are now written in the text color with a colored swatch beside them, so the earlier tint-on-tint failures cannot recur.
+- **Target size:** the external links in the details panel were 17 px high; now 24 px. Nothing else under 24 px.
+- **2.2.2 Pause, Stop, Hide:** the photo gallery now advances by itself every 4.6 s. It has a pause button, and does not advance under `prefers-reduced-motion`.
+- **2.5.2 Pointer Cancellation:** a marker is still selected on release; a drag that starts on a marker moves the map.
+- **2.5.7 Dragging Movements:** still **not met**. Moving the map needs a drag or the arrow keys; zoom needs the wheel or the plus and minus keys. Rotation no longer exists.
+- **1.4.1 Use of Color:** a place that has not begun at the chosen year is smaller as well as faded; an unstandardized period is a ring; sources differ by shape.
+- **Not re-tested on the rebuilt page:** reflow at 320 px beyond a visual check, and everything listed as not done below (screen reader, physical keyboard).
+
+The table below describes the page as it was before the rebuild; the fixes it lists were carried over.
+
+## Addendum 2026-11-24: redesigned interface and guided journeys
+
+Re-check of the page after the redesign (Immersive ECHO fonts and colors, three-band header, folding side menu, country dropdown, folded timeline) and the new parts (welcome card, journey strip, stop list, photo gallery, "Did you know?" notes, tutorial).
+
+**Method.** Measured in Chrome on the local Docker stack with a script run in the page: contrast of every visible text node against its computed background, size of every button, link, field and option, accessible name of every control, heading and landmark structure. Run in five states: welcome card, tutorial, journey with details, timeline and country list open, each in the light and dark theme where it differs. Keyboard behavior was checked by driving the controls. **Not done:** a screen-reader pass (NVDA, VoiceOver), an axe run, and a check that Tab really cycles inside the dialogs with a physical keyboard (the handler is in place; a scripted Tab key cannot move focus).
+
+| Criterion | Status | What was found and done |
+|-----------|--------|-------------------------|
+| 1.3.1 Info and Relationships (A) | Pass | The page had a header but no other landmark. The side menu is now `nav` ("Search and filters") and the map with the timeline is `main`; the details panel stays a labeled region. Side-menu sections are headings with a button that states `aria-expanded` |
+| 1.4.3 Contrast (Minimum) (AA) | Pass after fixes | Two failures in the light theme: the commerce (4.42:1) and technology (4.14:1) labels on their tinted filter rows; layer text is now darkened further (`darkenForLight` 0.45). One in the dark theme: link-button text `#9C998E` on the button surface (4.41:1); `faint` and `muted2` are now `#A9A69A`. After the fixes no visible text is below 4.5:1 in any state |
+| 1.4.10 Reflow (AA) | Partial, as before | At 320 px wide there is no horizontal scrolling. The header overlapped itself; it now wraps into two rows below 560 px. The side menu still opens over the map on narrow screens |
+| 1.4.11 Non-text Contrast (AA) | Pass after fix | Field borders in the light theme were 2.6:1 against white; now 3.2:1 (`inputBorder` 0.52). The journey path and badges use the accent color |
+| 2.1.1 Keyboard (A) | Pass | Country dropdown: Enter, Space or Arrow Down opens; arrows, Home, End and a typed letter move; Enter chooses; Escape closes and returns focus to the button. Journey: every stop is a button in the side menu; Previous, Play and Next are buttons. Gallery: previous and next buttons |
+| 2.1.2 No Keyboard Trap (A) | Pass | The welcome card, the tutorial and the help dialog keep Tab inside while open (`focusTrap.ts`) and all close with Escape |
+| 2.2.2 Pause, Stop, Hide (A) | Pass | A journey advances by itself only after the visitor presses Play, and Play becomes Pause. The photo gallery does not advance by itself. The photo fade and the tutorial movement are switched off under `prefers-reduced-motion` |
+| 2.4.2 Page Titled (A) | Pass after fix | The title was "echo-timemap"; now "5D TimeMap | Immersive ECHO" |
+| 2.4.3 Focus Order (A) | Pass after fixes | Closing the welcome card returns focus to "Ask for a journey". Starting a journey moves focus to the details panel (or to the tutorial on the first journey, then to the details panel) |
+| 2.4.7 Focus Visible (AA) | Pass | The accent outline applies to all new controls; side-menu fields show an accent border with a highlight ring |
+| 2.5.7 Dragging Movements (AA) | **Not met**, unchanged | Pan and rotate on the map still need a drag or the keyboard. The timeline is a drag target with keys and era buttons as alternatives |
+| 2.5.8 Target Size (Minimum) (AA) | Pass after fixes | Three text buttons were under 24 px high ("End journey", "or explore the map freely", the place names in "Did you know?"); all are now at least 24 px. The "Wikimedia Commons" link in the photo credit is inline text, which the criterion exempts. Map markers are still smaller than 24 px; the sites table is the equivalent control |
+| 4.1.2 Name, Role, Value (A) | Pass | Every control has a name. The theme button names its action and is no longer a toggle with a changing name. Country list: `listbox` and `option` with `aria-selected` and `aria-activedescendant`. Stop list: `aria-current="step"` |
+| 4.1.3 Status Messages (AA) | Pass | Search progress and "not enough places" in the welcome card use `role="status"`; the current stop is announced through `aria-live` |
+
+Photos carry the record name and position as alternative text ("Naumburg Cathedral, photo 1 of 4"), with author and license as visible text (1.1.1).
+
 ## Addendum 2026-11-18: pointer and keyboard controls in the v2 component
 
 This audit covers the earlier `5d-timemap-a11y.jsx`. The delivered component, `frontend/src/features/timemap/TimeMap.jsx`, changed its map controls on 2026-11-18 (full description: [timemap-frontend-deployment.md](./timemap-frontend-deployment.md#camera-and-pointer-controls)). The rows below replace the statements in this document for those criteria. This is an assessment of the controls, not a re-audit of v2; the rest of v2 is still unaudited (see TODO).
