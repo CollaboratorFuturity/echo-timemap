@@ -126,6 +126,9 @@ export function relatedSentence(f: LinkFacts): { before: string; after: string }
   };
 }
 
+/** Why a journey stop was picked: the words it matched by, or none of them when it was found by meaning. */
+export const matchedText = (phrases: string[]) => (phrases.length ? phrases.join(", ") : "similar in meaning to your search");
+
 /** Why the next stop follows this one. */
 export function nextStopSentence(f: LinkFacts): string {
   const both = shared(f);

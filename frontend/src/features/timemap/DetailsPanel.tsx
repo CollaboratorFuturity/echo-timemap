@@ -4,7 +4,7 @@ import Gallery from "./Gallery";
 import { External } from "./Icons";
 import { matchedStops, type ActiveJourney } from "./journeys";
 import { useRecordExtras } from "./recordExtras";
-import { fy, layerTint, nextStopSentence, relatedSentence, siteFacts, type Rec } from "./records";
+import { fy, layerTint, matchedText, nextStopSentence, relatedSentence, siteFacts, type Rec } from "./records";
 
 const AUTO_ADVANCE_MS = 7000; // time on each stop while a journey plays
 const MAX_NOTES = 2;
@@ -109,6 +109,8 @@ export default function DetailsPanel({ record, source, journey, museums, known, 
           <span className="pill"><i style={{ background: color }} />{isPoint ? record.ot ?? source.label : record.ht}</span>
           {!isPoint && record.uc && <span className="pill">{record.uc}</span>}
         </div>
+        {/* A related stop matched nothing: the line above its name already says what it is. */}
+        {atStop && stop?.matched && stop.via !== "related" && <p className="why"><b>Matched:</b> {matchedText(stop.matched)}</p>}
         {record.d && <p className="story">{record.d.replace(/\.?$/, ".")}</p>}
         {facts.length > 0 && <ul className="facts">{facts.map(f => <li key={f}>{f}</li>)}</ul>}
         {notes.map(f => {

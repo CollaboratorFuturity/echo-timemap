@@ -10,6 +10,7 @@ import type { LinkFacts, Rec } from "./records";
 export interface JourneyStop {
   record: Rec;
   via?: "match" | "related"; // "related": added because it is related to a matching stop, when fewer than 3 places match
+  matched?: string[]; // words or phrases of the place that match the search; empty when found by meaning
   images: RecordImage[];
   next?: LinkFacts; // facts linking this stop to the following one; absent on the last stop
 }

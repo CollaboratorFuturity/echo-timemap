@@ -10,7 +10,9 @@
    Markers are flat dots with a white rim, the same size on screen at any zoom:
      site records    round dot, color = heritage layer; a ring when the period is not standardized
      point records   the source's shape (diamond, square, triangle, ring) in the source's color
-   A marker is small and faded until its start year has arrived on the timeline.
+   A marker is small and faded until its start year has arrived on the timeline,
+   and when it began before the start of the span the timeline shows. A source
+   with no start year on any record is not on the timeline: it is never faded.
 
    Controls: drag moves the map, the wheel zooms, a click on a marker selects it
    (on release, so a drag that starts on a marker moves the map instead).
@@ -135,25 +137,32 @@ export function createFlatMap(wrap, data, on) {
 
   // ---- markers ----
   const textures = new Map();
+  const datedSources = new Set(data.records.filter(r => r.sy != null).map(r => r.src));
   const pins = data.records.map(rec => {
     const [x, z] = place(rec), look = data.look(rec), hollow = rec.sy == null && !isNatural(rec) && look.shape === "sphere";
     const key = look.shape + look.color + hollow;
     if (!textures.has(key)) textures.set(key, markerTexture(look.shape, look.color, hollow));
     const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: textures.get(key), transparent: true, depthTest: false }));
     head.position.set(x, SURF + 0.2, z); head.userData.rec = rec; scene.add(head);
-    return { rec, head, x, z, shown: true, size: SIZE.waiting };
+    return { rec, head, x, z, timeless: !datedSources.has(rec.src), shown: true, size: SIZE.waiting };
   });
   const pinOf = new Map(pins.map(p => [p.rec.id, p]));
 
   // ---- state the page sets ----
-  let year = 2025, selectedId = null, tour = [], tourIds = new Set(), at = -1, follow = null;
+  let year = 2025, from = -Infinity, selectedId = null, tour = [], tourIds = new Set(), at = -1, follow = null;
 
   // ---- camera ----
   const home = { tx: -8, tz: -4, dist: 100 }, limit = { min: 30, max: 110 };
   const view = { ...home };
   let fly = null, drag = null, moved = false, aspect = 1;
-  const flyTo = (p, dist, done) => {
-    moved = true; fly = { tx: p.x - TGT_X, tz: p.z - TGT_Z, dist, done };
+  let edges = null;   // the element's box on screen (left, right, top, bottom) and size when the canvas was last sized
+  const unitsPerPx = dist => 2 * dist * VIEW_H / Math.max(1, wrap.clientHeight);
+  // `aimX`: where on screen (viewport x) the marker should end up, when the element is about to change width,
+  // e.g. while the details panel slides in. The target is then held to the screen, not to the map, as the
+  // element resizes (see the ResizeObserver), so the view makes one movement instead of chasing a moving middle.
+  const flyTo = (p, dist, done, aimX) => {
+    const off = edges && aimX != null ? (aimX - (edges.left + edges.right) / 2) * unitsPerPx(dist || view.dist) : 0;
+    moved = true; fly = { tx: p.x - TGT_X - off, tz: p.z - TGT_Z, dist, done };
     if (reduce) { view.tx = fly.tx; view.tz = fly.tz; if (dist) view.dist = dist; fly = null; if (done) done(); }
   };
   const flyHome = () => { moved = false; fly = { ...home }; if (reduce) { Object.assign(view, home); fly = null; } };
@@ -211,6 +220,8 @@ export function createFlatMap(wrap, data, on) {
     return found.length ? found[0].object.userData.rec : null;
   };
   const onCanvas = e => e.target === rndr.domElement || e.target === wrap;
+  let hoveredId = null;   // the marker under the cursor shows through while faded
+  const hover = rec => { hoveredId = rec ? rec.id : null; on.hover(rec); };
   const down = e => {
     if (!onCanvas(e) || drag || e.button !== 0) return;
     fly = null; moved = true;
@@ -219,12 +230,12 @@ export function createFlatMap(wrap, data, on) {
   };
   const move = e => {
     if (!drag) {
-      if (!onCanvas(e)) { on.hover(null); return; }
-      const rec = hit(e); on.hover(rec); wrap.style.cursor = rec ? "pointer" : "grab"; return;
+      if (!onCanvas(e)) { hover(null); return; }
+      const rec = hit(e); hover(rec); wrap.style.cursor = rec ? "pointer" : "grab"; return;
     }
     if (e.pointerId !== drag.id) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved) { if (Math.hypot(dx, dy) < drag.slop) return; drag.moved = true; on.hover(null); wrap.style.cursor = "grabbing"; }
+    if (!drag.moved) { if (Math.hypot(dx, dy) < drag.slop) return; drag.moved = true; hover(null); wrap.style.cursor = "grabbing"; }
     const k = 2 * view.dist * VIEW_H / wrap.clientHeight;   // the map follows the cursor exactly
     view.tx = drag.tx - dx * k; view.tz = drag.tz - dy * k;
   };
@@ -234,7 +245,7 @@ export function createFlatMap(wrap, data, on) {
     if (!d.moved) { const rec = hit(e); if (rec) on.pick(rec); }
   };
   const cancel = e => { if (drag && e.pointerId === drag.id) { drag = null; wrap.style.cursor = "grab"; } };
-  const leave = () => { if (!drag) on.hover(null); };
+  const leave = () => { if (!drag) hover(null); };
   const wheel = e => { if (!onCanvas(e)) return; e.preventDefault(); moved = true; if (fly) delete fly.dist; view.dist *= Math.exp(e.deltaY * 0.0012); };
   const key = e => {
     if (e.target !== wrap) return;   // keys typed in a dialog or the sites table inside the map are theirs
@@ -274,8 +285,9 @@ export function createFlatMap(wrap, data, on) {
     pins.forEach(p => {
       const r = p.rec, isStop = touring && tourIds.has(r.id), isSel = selectedId === r.id;
       p.head.visible = p.shown || isStop || isSel; if (!p.head.visible) return;
-      const begun = isNatural(r) || (r.sy != null && r.sy <= year);
-      const opacity = isSel || isStop ? 1 : (touring ? (begun ? 0.5 : 0.16) : (begun ? 1 : 0.32));
+      const begun = p.timeless || isNatural(r) || (r.sy != null && r.sy >= from && r.sy <= year);   // inside the span on the timeline
+      const faded = hoveredId === r.id ? 0.5 : (touring ? 0.05 : 0.1);
+      const opacity = isSel || isStop ? 1 : (begun ? (touring ? 0.5 : 1) : faded);
       const size = isSel ? SIZE.selected : (isStop ? SIZE.stop : (begun ? SIZE.begun : SIZE.waiting));
       p.head.material.opacity += (opacity - p.head.material.opacity) * k18; p.size += (size - p.size) * k18;
       p.head.scale.setScalar(p.size * px); p.head.renderOrder = isSel || isStop ? 5 : (begun ? 2 : 1);
@@ -294,11 +306,30 @@ export function createFlatMap(wrap, data, on) {
   raf = requestAnimationFrame(frame);
 
   // The opening zoom depends on the shape of the element, so the mainland and the inset block always fit.
+  // Once the visitor has moved the map, a panel opening or closing beside it (details, side menu) must not
+  // shift what is on screen: the view moves by as much as the element's middle did, so the map stays where
+  // it was and the strip the panel covered or uncovered simply appears or disappears.
+  // A fly under way moves its target the same way, measured at the zoom it is heading for, so a marker aimed at a
+  // point on screen still lands there.
+  // A change of height (the timeline opening or closing below the map) keeps the zoom and what is on screen,
+  // whether or not the map was moved: the visible map height follows the element's height, so a map unit keeps
+  // its size in pixels, and the view moves by as much as the element's middle did. Only a change of width
+  // (window, side menu) fits the opening view again.
   const resize = new ResizeObserver(() => {
     const w = wrap.clientWidth, h = wrap.clientHeight; if (w < 2 || h < 2) return;
+    const box = wrap.getBoundingClientRect();
+    if (edges && h !== edges.h) { const k = h / edges.h; view.dist *= k; limit.min *= k; if (fly && fly.dist) fly.dist *= k; }   // the closest zoom keeps its size in pixels too
+    const shift = edges ? ((box.left + box.right) - (edges.left + edges.right)) / 2 : 0;
+    const shiftY = edges ? ((box.top + box.bottom) - (edges.top + edges.bottom)) / 2 : 0;
+    if (shift && moved) view.tx += shift * unitsPerPx(view.dist);
+    if (shift && fly) fly.tx += shift * unitsPerPx(fly.dist || view.dist);
+    if (shiftY) view.tz += shiftY * unitsPerPx(view.dist);
+    if (shiftY && fly) fly.tz += shiftY * unitsPerPx(fly.dist || view.dist);
+    const widthChanged = !edges || w !== edges.w;
+    edges = { left: box.left, right: box.right, top: box.top, bottom: box.bottom, w, h };
     rndr.setSize(w, h); aspect = w / h;
-    home.dist = Math.max(37, 63 / aspect) / VIEW_H; limit.max = home.dist * 1.06;
-    if (!moved && !fly) view.dist = home.dist;
+    home.dist = Math.max(37, 63 / aspect) / VIEW_H; limit.max = Math.max(home.dist * 1.06, view.dist);   // never zooms in on its own
+    if (!moved && !fly && widthChanged) view.dist = home.dist;
     // Resizing the canvas clears it, and the browser may paint before the next frame: the map would blink
     // (opening the timeline resizes it many times). So it is drawn again here, before that paint.
     draw(performance.now());
@@ -309,6 +340,7 @@ export function createFlatMap(wrap, data, on) {
     /** Which records the filters allow. Journey stops and the selected record are always shown. */
     setVisible(ids) { pins.forEach(p => { p.shown = ids.has(p.rec.id); }); },
     setYear(y) { year = y; },
+    setFrom(y) { from = y; },
     setSelected(id) { selectedId = id; },
     /** The stops of the journey being followed, or an empty list. */
     setJourney(records) { tour = records; tourIds = new Set(records.map(r => r.id)); at = -1; buildPath(); },
@@ -324,7 +356,7 @@ export function createFlatMap(wrap, data, on) {
       paintBadges();
     },
     /** Move the view to a record; `done` runs on arrival. `close` zooms in as for a journey stop. */
-    flyTo(record, close, done) { const p = pinOf.get(record.id); if (p) flyTo(p, close ? STOP_DIST : Math.min(view.dist, 56), done); else if (done) done(); },
+    flyTo(record, close, done, aimX) { const p = pinOf.get(record.id); if (p) flyTo(p, close ? STOP_DIST : Math.min(view.dist, 56), done, aimX); else if (done) done(); },
     flyHome,
     /** Report the screen position of a record's marker every frame through `at(x, y)`; null stops it. */
     follow(record, atFn) { const p = record && pinOf.get(record.id); follow = p ? { pin: p, at: atFn } : null; },

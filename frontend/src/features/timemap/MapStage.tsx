@@ -2,7 +2,19 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { EU_MAP, INSETS, SOURCES } from "./data";
 import { createFlatMap, type FlatMap } from "./flatMap";
 import type { RecordImage } from "./recordExtras";
-import { fy, layerTint, markerLook, type Rec } from "./records";
+import { fy, layerTint, markerLook, YEAR_MIN, type Rec } from "./records";
+
+/**
+ * Where the middle of the map will be once the details panel has finished sliding in. The panel slides in by
+ * animating its right margin from minus its width to 0, which narrows the map frame by frame; the margin still
+ * to go is how much narrower the map will get. On small screens the panel lies over the map and narrows nothing.
+ */
+function finalMiddle(stage: HTMLElement) {
+  const box = stage.getBoundingClientRect(), panel = document.getElementById("tm-details");
+  const style = panel ? getComputedStyle(panel) : null;
+  const toGo = style && style.position !== "absolute" ? Math.min(0, parseFloat(style.marginRight) || 0) : 0;
+  return (box.left + box.right + toGo) / 2;
+}
 
 export interface StopLabel {
   record: Rec;
@@ -15,12 +27,13 @@ export interface StopLabel {
  * On top of the map it draws the label of the journey stop the visitor has arrived at,
  * a label for the marker under the pointer, and whatever the page passes as children.
  */
-export default function MapStage({ records, visible, year, selected, focus, stops, stopIndex, arrived, theme, label, onPick, children }: {
+export default function MapStage({ records, visible, from, year, selected, focus, stops, stopIndex, arrived, theme, label, onPick, children }: {
   records: Rec[]; // every record the page holds; filters only hide markers
   visible: Set<string>;
-  year: number;
+  from: number; // start of the timeline span
+  year: number; // end of the timeline span
   selected: string | null;
-  focus: Rec | null; // the record the view should move to; null = the whole map
+  focus: Rec | null; // the record the view should move to; null = leave the view as it is
   stops: Rec[]; // the journey's stops, or an empty list
   stopIndex: number;
   arrived: StopLabel | null; // the stop to label once the view has reached it
@@ -54,6 +67,7 @@ export default function MapStage({ records, visible, year, selected, focus, stop
 
   useEffect(() => mapRef.current?.setVisible(visible), [visible]);
   useEffect(() => mapRef.current?.setYear(year), [year]);
+  useEffect(() => mapRef.current?.setFrom(from > YEAR_MIN ? from : -Infinity), [from]); // at the far left: no lower limit (30 sites start before 3000 BCE)
   useEffect(() => mapRef.current?.setSelected(selected), [selected]);
   useEffect(() => mapRef.current?.setTheme(theme), [theme]);
   useEffect(() => mapRef.current?.setJourney(stops), [stops]);
@@ -65,7 +79,7 @@ export default function MapStage({ records, visible, year, selected, focus, stop
     if (!map) return;
     setCallout(null);
     map.follow(null);
-    if (!focus) { map.flyHome(); return; }
+    if (!focus) return; // closing a place keeps the view where the visitor left it
     let current = true;
     map.flyTo(focus, Boolean(arrived), () => {
       if (!current || !arrived) return;
@@ -74,7 +88,7 @@ export default function MapStage({ records, visible, year, selected, focus, stop
         const el = calloutRef.current;
         if (el) { el.style.left = x + "px"; el.style.top = y + "px"; }
       });
-    });
+    }, finalMiddle(wrapRef.current!));
     return () => {
       current = false;
     };

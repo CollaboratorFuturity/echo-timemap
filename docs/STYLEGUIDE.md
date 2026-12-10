@@ -39,6 +39,8 @@ The visual language is defined in `frontend/src/features/timemap/timemap.css`: e
 
 ### Theme variables (`timemap.css`)
 
+Dark is the default theme. The header toggle switches to light, and that choice is remembered in the browser (`theme.ts`).
+
 Immersive ECHO palette. Brand colors: charcoal `#202124`, cream `#F7F3E0`, lilac `#DA80FF`, purple `#8843A3`.
 
 | Variable | Light | Dark | Use |
@@ -116,7 +118,9 @@ In CSS they are the variables `--title` and `--sans`. The fonts are the ones ech
 |----------------------|---------|--------------------------------|
 | Filters panel width  | `222px` | Fixed (see Reflow TODO)        |
 | Detail panel width   | `312px` | Fixed (see Reflow TODO)        |
-| Timeline target      | `46px` tall | Click anywhere on the track |
+| Timeline target      | `46px` tall | Click anywhere on the track; moves the nearer handle |
+| Timeline start handle | `24px` | A bar, so it reads apart from the round sweep handle |
+| Era button, only this era | filled `--ink`, text `--paper` | Second press, and every era in a span made with Shift/Cmd/Ctrl; first press uses `--hi` |
 | Minimum target size  | `24px`  | WCAG 2.5.8                     |
 
 ---
@@ -260,7 +264,7 @@ Built on 2026-11-24 as the live page, including the flat map and flat markers; t
 
 Music is the one layer that is not a pale tint; with twelve layers it is the only way to keep it apart from art and politics.
 
-**Markers** (flat dots with a white rim, constant size on screen): 18 px; 13 px and faded when the record has not begun at the chosen year; ring when the period is not standardized; 27 px for journey stops; 32 px when selected.
+**Markers** (flat dots with a white rim, constant size on screen): 18 px; 13 px and faded (10% opacity, 5% during a journey, 50% on hover) when the record has not begun at the chosen year (never for a source with no dated record, such as the ECHO Consortium); ring when the period is not standardized; 27 px for journey stops; 32 px when selected.
 
 **Focus state** for side-menu fields: border in the label accent with a 3 px highlight ring, in place of the browser outline.
 

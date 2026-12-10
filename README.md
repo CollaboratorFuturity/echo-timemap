@@ -50,7 +50,7 @@ echo-timemap/
 │   │   ├── search_words_prompt.md  # Instructions a language model follows to write seed_data/search_words.json
 │   │   ├── check_search.py      # Are the expected places there? (make search-check, make search-check-holdout; search_queries*.json)
 │   │   └── grade_search.py      # Does every stop fit? (make search-graded; search_graded.json)
-│   ├── alembic/versions/        # 33d890b0e3d2_timemap_tables.py, 7c2e9a41b6d5_record_images.py, b84d1f7a3c20_record_links.py, e3a9c5d2f118_search_documents.py, 4d7b0e62a9f3_search_embeddings.py, a6c81d4f0b37_search_keywords.py, c2f5d90e7a14_search_words.py
+│   ├── alembic/versions/        # 33d890b0e3d2_timemap_tables.py, 7c2e9a41b6d5_record_images.py, b84d1f7a3c20_record_links.py, e3a9c5d2f118_search_documents.py, 4d7b0e62a9f3_search_embeddings.py, a6c81d4f0b37_search_keywords.py, c2f5d90e7a14_search_words.py, d5a3f7c91e62_search_phrases.py
 │   ├── tests/                   # pytest (sqlite, no Docker)
 │   ├── requirements.txt
 │   ├── .dockerignore            # Keeps .venv and caches out of the image
@@ -74,7 +74,7 @@ echo-timemap/
 │   │   │   ├── SideMenu.tsx     # Journey stops, search and filters in folding sections
 │   │   │   ├── MenuSection.tsx  # A folding section of the side menu
 │   │   │   ├── CountrySelect.tsx # Country filter: dropdown with record counts
-│   │   │   ├── TimeBar.tsx      # Play, sweep year, eras, and the folding slider track
+│   │   │   ├── TimeBar.tsx      # Play, sweep year, eras, and the folding track with start and end handles
 │   │   │   ├── DetailsPanel.tsx # Journey introduction, stop, detour or a single place
 │   │   │   ├── Gallery.tsx      # Photos with crossfade, slow zoom, pause, author and license
 │   │   │   ├── JourneyStart.tsx # Welcome card: "What would you like to discover?", themes
@@ -83,6 +83,7 @@ echo-timemap/
 │   │   │   ├── HelpDialog.tsx   # "How to read this map"
 │   │   │   ├── SitesTable.tsx   # Text alternative to the map for screen readers and keyboards
 │   │   │   ├── journeys.ts      # Journey API calls and types
+│   │   │   ├── theme.ts         # Light or dark: dark by default, the visitor's choice is remembered
 │   │   │   ├── recordExtras.ts  # Photos and related places of the open record, loaded on demand
 │   │   │   ├── focusTrap.ts     # Keeps Tab inside a modal dialog
 │   │   │   └── Icons.tsx        # Inline icons and the "5D" mark
@@ -121,13 +122,13 @@ echo-timemap/
 - **Record ids** follow the prototype scheme `<src>-<index>` (`unesco-0`, `nemo-23`, `echo-14`); `seq` keeps the original display order.
 - **Source registry:** the `sources` table (label, kind `site` or `point`, marker shape, color, default on, panel order). Point sources without a color get one from the fallback palette in `data.ts`.
 - **Map view and controls:** the map is flat, seen from straight above, north up; it never tilts or turns. Drag moves it, the wheel zooms, a click on a marker selects it on release (a drag that starts on a marker moves the map instead). Keys with the map focused: arrows move, plus and minus zoom. The opening zoom fits the mainland and the block of overseas tiles to the element's shape.
-- **Time model:** `sy`/`ey` are start/end years, negative = BCE. On the map a marker is small and faded until its start year has arrived on the timeline, then full size; the start year is also in the details panel and the timeline histogram. Markers no longer encode age by height.
+- **Time model:** `sy`/`ey` are start/end years, negative = BCE. On the map a marker is small and faded until its start year has arrived on the timeline, then full size; the timeline shows a span (start handle and sweep year), and a marker that began before the span's start is faded too. A source with no start year on any record (today the ECHO Consortium) is not on the timeline and is always full size; the start year is also in the details panel and the timeline histogram. Markers no longer encode age by height.
 - **No third-party requests at runtime.** The built site loads nothing from outside its own origin. External URLs (UNESCO listings, museum sites) are click-through links only.
 - **Backend pattern:** Routers -> Services -> Models. All routes under `/api/v1/`, health at `/health`. Public routes are read-only, rate-limited to 120 requests/minute per client IP, gzip-compressed, and sent with `Cache-Control: public, max-age=300`.
 - **Production traffic:** visitor -> Cloudflare tunnel -> frontend nginx (`127.0.0.1:8109` on medusa) -> static build; `/api/*` and `/uploads/*` proxied to `backend:8000` on the Docker network. Both published ports are bound to `127.0.0.1`.
 - **Record photos:** `scripts/fetch_images.py` matches each UNESCO record to Wikidata by its World Heritage ID and writes the photo list, with author and license, to `seed_data/images.json`. The seeder loads it into `record_images`. `make images` copies the files (960 and 330 px) into the `uploads` volume, and `/records/{id}/images` lists only photos that are on disk. The browser never contacts Wikimedia.
 - **Related links:** `app/services/links.py` compares every pair of records on theme, distance and era, keeps a link only when two reasons hold, and stores the facts (not sentences) in `record_links`, up to 8 per record. Links are recomputed from the records, so there is no seed file for them.
-- **Guided journeys:** `POST /api/v1/journeys` ranks the records against the visitor's words, (after applying the side-menu filters) reranks the best 30 with a multilingual reranker and drops those it finds far below the best, picks up to 7 dated stops with at most two per country, and returns them in order of start year with photos, related places and the facts to the next stop. Two rankings over `search_documents` are merged: by keyword and by meaning. Meaning uses a multilingual embedding model (FastEmbed) that runs inside the backend and is baked into its image, so a query in French or Polish works and nothing is sent to a third party. `make search-check`, `make search-check-holdout` and `make search-graded` measure result quality. Words that single out records decide what matches, and a query that names a place ("Gaudí", "Visby", "Kölner Dom") must match that name; records are also found by their topics and names in seven other languages and by generated search words in eight languages (hidden search words: `seed_data/search_glossary.json`, `search_names.json`, `search_words.json`); a generic word ("architecture") does not match on its own next to one. When only one or two places match, the journey starts with them and is completed to 3 with related places, which the interface labels as related.
+- **Guided journeys:** `POST /api/v1/journeys` ranks the records against the visitor's words, (after applying the side-menu filters) reranks the best 30 with a multilingual reranker and drops those it finds far below the best, picks up to 7 dated stops with at most two per country, and returns them in order of start year with photos, related places and the facts to the next stop. Two rankings over `search_documents` are merged: by keyword and by meaning. Meaning uses a multilingual embedding model (FastEmbed) that runs inside the backend and is baked into its image, so a query in French or Polish works and nothing is sent to a third party. `make search-check`, `make search-check-holdout` and `make search-graded` measure result quality. Words that single out records decide what matches, and a query that names a place ("Gaudí", "Visby", "Kölner Dom") must match that name; records are also found by their topics and names in seven other languages and by generated search words in eight languages (hidden search words: `seed_data/search_glossary.json`, `search_names.json`, `search_words.json`); a generic word ("architecture") does not match on its own next to one. When only one or two places match, the journey starts with them and is completed to 3 with related places, which the interface labels as related. Each matching stop also says which words it matched by ("Matched: astronomical clock"), or that it was found by meaning.
 - **Database:** `postgres:16-alpine` container, internal only, volume `pgdata`. Migrations run on backend startup, followed by the seed check.
 
 ## API Documentation

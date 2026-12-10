@@ -15,8 +15,8 @@
        With fewer than 3 matches, related places complete the journey to 3, each marked as such.
     3. The stops are put in order of start year, oldest first.
 
-Each stop carries its record, its photos, a few related places off the path, and the
-facts that lead to the next stop.
+Each stop carries its record, the words it matched by (search.matched_phrases), its photos,
+a few related places off the path, and the facts that lead to the next stop.
 """
 
 import asyncio
@@ -32,7 +32,8 @@ from app.services.reranker import Reranker
 from app.services.images import image_to_api, is_downloaded
 from app.services.links import describe, link_to_api
 from app.services.search import (
-    all_names, blend, covers, fuse, near_best, rank, searchable, similar, split_terms, tokens, without_generic,
+    all_names, blend, covers, fuse, matched_phrases, near_best, rank, searchable, similar, split_terms, tokens,
+    without_generic,
 )
 
 CANDIDATES = 30
@@ -165,6 +166,7 @@ async def build_journey(
         words = replace(words, named=[])
     ranked = rank(terms, [(record, searchable(doc.text, doc.keywords, doc.other_names, doc.words)) for record, doc in rows],
                   must=words.required, names={record.id: all_names(record.name, doc.other_names) for record, doc in rows})
+    by_keyword = {record.id for record, _ in ranked}  # the others on the final list were found by meaning
     # A query that names a place is answered by keyword alone: the name finds it, and the model, which
     # knows little about proper names, would add places that are only about the query's other words.
     if embedder is not None and not words.named:
@@ -198,6 +200,14 @@ async def build_journey(
     if len(stops) < MIN_STOPS:
         return {"query": query, "matches": len(ranked), "stops": [], "themes": list(THEMES)}
     matched_ids = {record.id for record in matched}
+    documents = {record.id: doc for record, doc in rows}
+
+    def words_found(stop: Record) -> list[str]:
+        """Why a stop is in the journey, in words. None for a related place, or one found by meaning."""
+        if stop.id not in matched_ids or stop.id not in by_keyword:
+            return []
+        doc = documents[stop.id]
+        return matched_phrases(terms, doc.text, doc.other_names, doc.keywords, doc.words)
 
     ids = [s.id for s in stops]
     images: dict[str, list[dict]] = {i: [] for i in ids}
@@ -222,6 +232,7 @@ async def build_journey(
         "themes": [],
         "stops": [
             {"record": record_to_api(stop), "via": "match" if stop.id in matched_ids else "related",
+             "matched": words_found(stop),
              "images": images[stop.id], "related": related[stop.id],
              "next": _next_stop(stop, stops[n + 1]) if n + 1 < len(stops) else None}
             for n, stop in enumerate(stops)

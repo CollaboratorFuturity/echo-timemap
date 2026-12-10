@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SourceDef } from "./data";
-import { fy, isNatural, km, LAYERS, layerTint, markerLook, nextStopSentence, pct, relatedSentence, siteFacts, years, type Rec } from "./records";
+import { fy, isNatural, km, LAYERS, layerTint, markerLook, matchedText, nextStopSentence, pct, relatedSentence, siteFacts, years, type Rec } from "./records";
 
 const site = (over: Partial<Rec> = {}): Rec => ({ id: "unesco-1", src: "unesco", n: "Pont du Gard", c: "France", la: 43.95, lo: 4.54, ...over });
 const SITES: SourceDef = { label: "UNESCO World Heritage", kind: "site", shape: "sphere", color: null, defaultOn: true, note: null };
@@ -102,5 +102,12 @@ describe("sentences about a link between two places", () => {
   it("explains why the next stop follows", () => {
     expect(nextStopSentence({ id: "x", n: "Notre-Dame Cathedral in Tournai", km: 593.2, gap: 72 })).toBe("It begins 72 years later, 593 km away.");
     expect(nextStopSentence({ id: "x", n: "Earlier place", km: 12, gap: -1, layer: "religion" })).toBe("Shares the religion theme. It begins 1 year earlier, 12 km away.");
+  });
+});
+
+describe("why a stop matched", () => {
+  it("lists the matching words, or says the place was found by meaning", () => {
+    expect(matchedText(["Prague", "astronomical clock"])).toBe("Prague, astronomical clock");
+    expect(matchedText([])).toBe("similar in meaning to your search");
   });
 });

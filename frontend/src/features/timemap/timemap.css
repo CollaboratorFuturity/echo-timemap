@@ -122,7 +122,8 @@
   .jstop small { display: block; font-size: 10.5px; font-weight: 500; color: var(--muted); }
 
   /* ── map ── */
-  .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; background: radial-gradient(var(--sea-dot) 1px, transparent 1.5px) 0 0/10px 10px, linear-gradient(180deg, var(--sea-1), var(--sea-2)); }
+  .stage { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; background: radial-gradient(var(--sea-dot) 1px, transparent 1.5px) 0 0/10px 10px, linear-gradient(180deg, var(--sea-1), var(--sea-2));
+    background-attachment: fixed, scroll; } /* the dots are laid out from the window's corner, so a panel opening on either side leaves them still */
   .callout { position: absolute; left: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 5px 16px 5px 5px; background: var(--paper); border: 1px solid var(--line); border-radius: 40px; box-shadow: var(--shadow); white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 22px)); animation: tm-pop .5s var(--spring) both; }
   .callout img, .callout .noimg { display: block; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .callout small { display: block; font-family: var(--title); font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
@@ -155,17 +156,23 @@
   .era { font-family: var(--title); font-size: 12px; min-height: 26px; padding: 5px 12px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--paper); transition: background .2s, transform .2s var(--spring); }
   .era:hover, .era[aria-pressed="true"] { background: var(--hi); border-color: var(--hi-line); }
   .era:hover { transform: translateY(-2px); }
+  .era.only, .era.only:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); font-weight: 700; } /* second press: only this era */
   .tbtn { margin-left: 10px; display: flex; align-items: center; gap: 7px; min-height: 28px; padding: 6px 12px; border-radius: 16px; border: 1px solid var(--line-2); background: var(--paper); font-family: var(--title); font-size: 11.5px; font-weight: 600; flex-shrink: 0; }
   .tbtn:hover { border-color: var(--ink); }
   .tbtn svg { width: 12px; height: 12px; transition: transform .35s ease; }
   .time.min .tbtn { margin-left: auto; }
   .time.min .tbtn svg { transform: rotate(180deg); }
+  .span { position: relative; }
   .track { position: relative; height: 56px; cursor: pointer; user-select: none; touch-action: none; }
   .bars { position: absolute; left: 0; right: 0; bottom: 26px; height: 26px; display: flex; align-items: flex-end; gap: 1px; pointer-events: none; }
-  .bars i { flex: 1; background: var(--bar); border-radius: 1px 1px 0 0; min-height: 1px; }
+  .bars i { flex: 1; background: var(--bar); border-radius: 1px 1px 0 0; min-height: 1px; transition: opacity .3s; }
+  .bars i.out { opacity: 0.35; } /* outside the span */
   .base { position: absolute; left: 0; right: 0; bottom: 26px; height: 1px; background: var(--line-2); }
   .fill { position: absolute; left: 0; bottom: 25px; height: 3px; background: var(--ink); border-radius: 2px; pointer-events: none; }
   .thumb { position: absolute; bottom: 19px; width: 15px; height: 15px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); transform: translateX(-50%); pointer-events: none; box-shadow: 0 2px 6px rgba(27,34,48,0.25); }
+  /* the start handle: a bar, so it reads apart from the round sweep handle; a 24px target */
+  .thumb.start { z-index: 2; bottom: 14px; width: 24px; height: 24px; border: none; border-radius: 6px; background: none; box-shadow: none; pointer-events: auto; cursor: ew-resize; touch-action: none; }
+  .thumb.start::after { content: ""; position: absolute; left: 9px; top: 2px; width: 6px; height: 20px; border-radius: 3px; background: var(--ink); box-shadow: 0 2px 6px rgba(27,34,48,0.25); }
   .ticks span { position: absolute; bottom: 0; font-size: 10.5px; line-height: 1; color: var(--muted); transform: translateX(-50%); pointer-events: none; }
   .tk { position: absolute; bottom: 21px; width: 11px; height: 11px; border-radius: 50%; background: var(--hi); border: 1.5px solid var(--ink); transform: translateX(-50%); pointer-events: none; animation: tm-pop .5s var(--spring) both; }
   .tk.here { background: var(--ink); }
@@ -197,6 +204,8 @@
   .meta { display: flex; flex-wrap: wrap; gap: 6px; }
   .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; background: var(--ivory); border: 1px solid var(--line); font-family: var(--title); font-size: 12px; font-weight: 500; color: var(--body); }
   .pill i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid rgba(27,34,48,0.2); }
+  .why { font-size: 12.5px; line-height: 1.5; color: var(--body); overflow-wrap: anywhere; }
+  .why b { color: var(--ink); }
   .story { font-size: 14.5px; line-height: 1.6; color: var(--body); }
   .facts { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 11px; }
   .facts li { position: relative; padding-left: 18px; font-size: 12.5px; line-height: 1.5; color: var(--body); }

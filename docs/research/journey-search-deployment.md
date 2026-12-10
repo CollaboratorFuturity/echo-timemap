@@ -42,13 +42,21 @@
 
 Fewer than 3 stops even then is not a journey: the response has `stops: []` and the preset `themes`.
 
+### Why a stop matched
+
+Each stop carries `matched` (`search.matched_phrases`): the words of the record's own text, or whole phrases of its hidden search words, that contain the query's words. The phrase explaining most words comes first ("astronomical clock" for "astronomical clock", not two separate words), the record's own text wins between equals, and at most 4 are given (`MATCHED_MAX`). A stop that keyword search did not find has an empty list, and the interface says "similar in meaning to your search"; a related stop shows no line. The details panel shows it as "Matched: …" on the stop (`DetailsPanel.tsx`, `matchedText` in `records.ts`). It does not change which places are picked.
+
+For this the hidden search words are stored one phrase per line (`PHRASE_BREAK`). Migration `d5a3f7c91e62` empties `search_documents`, so a database built before it is rebuilt and embedded on the next start.
+
+The line shows visitors words they could not see before, including wrong or weak ones (see Known issues).
+
 ### Searchable text
 
 One row per record in `search_documents`, joined from whichever of these fields the record fills in: name, description, heritage layer, period, city, country, organization type, role, network (`TEXT_FIELDS` in `search.py`). A new source needs no configuration.
 
 ### Hidden search words
 
-Three more columns of `search_documents` are searched by keyword and never shown. They exist because a visitor's word is often not in the English record. All are filled by `make search` (and by seeding) from files in `backend/app/seed_data/`.
+Three more columns of `search_documents` are searched by keyword and shown only as the phrase a stop matched by. They exist because a visitor's word is often not in the English record. All are filled by `make search` (and by seeding) from files in `backend/app/seed_data/`.
 
 | Column | What it holds | File | How the file is made |
 |--------|---------------|------|----------------------|
@@ -117,6 +125,8 @@ They depend only on the `records` table and the two files of hidden search words
 
 ## Known issues
 
+- **"Matched:" shows weak matches (seen 2026-12-10).** "holy buildings with tall coloured windows" gives stops that matched only "Holy"; "lieux de silence et de prière" matches the French word "lieux" ("places") in other names. The matches behaved this way before; now they are visible.
+- **`unesco-41` carries another site's UNESCO ID (found 2026-12-10).** The record is "Defence Systems of Međimurje" (Croatia), its listing link is `whc.unesco.org/en/list/1700`, and its other names and photos, fetched by that ID, are of the Landmarks of the Ancient Kingdom of Saba (Yemen). See `docs/TODO.md`.
 - **Fixed 2026-12-03: themes answered as place names.** Until then the place-name rule also applied to a theme's stored words: "salt" made "Wine and farming" a search for salt. A theme's words now never name a place. The test "every preset theme gives at least 3 stops" had passed throughout, because it does not look at which stops; `make search-check` now has expected places for each theme.
 - **A place near the named one can come first.** "catedral de Burgos" matches Burgos Cathedral and the Archaeological Site of Atapuerca, whose description mentions Burgos. Stops are in time order, so the journey starts at Atapuerca.
 - **A foreign word that happens to be a word of one record's name is taken for a named place.** Other names in seven languages make this more likely. Not seen in the check after 2026-11-25 ("arte" is now a generic word through the glossary).

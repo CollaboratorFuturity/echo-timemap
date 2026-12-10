@@ -19,10 +19,9 @@ import { fy, isNatural, LAYERS, YEAR_MAX, YEAR_MIN, type Rec } from "./records";
 import SideMenu from "./SideMenu";
 import SitesTable from "./SitesTable";
 import TimeBar from "./TimeBar";
+import { storedTheme, storeTheme } from "./theme";
 import Tutorial, { type TutorialTip } from "./Tutorial";
 
-type Theme = "light" | "dark";
-const THEME_KEY = "tm-theme"; // the visitor's theme
 const WELCOME_KEY = "tm-journey-welcome"; // the welcome card opens once per browser session
 const TUTORIAL_KEY = "tm-tutorial"; // the tutorial runs once per browser
 
@@ -47,13 +46,14 @@ const TIPS = (journey: ActiveJourney): TutorialTip[] => [
 ];
 
 export default function TimeMap() {
-  const [theme, setTheme] = useState<Theme>(() => (stored(local, THEME_KEY) === "dark" ? "dark" : "light"));
+  const [theme, setTheme] = useState(storedTheme);
   const [sideOpen, setSideOpen] = useState(true);
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState("All");
   const [sourcesOn, setSourcesOn] = useState(() => new Set(Object.keys(SOURCES).filter(k => SOURCES[k].defaultOn)));
   const [layersOn, setLayersOn] = useState(() => new Set(ALL_LAYERS));
   const [year, setYear] = useState(YEAR_MAX);
+  const [from, setFrom] = useState(YEAR_MIN); // start of the span on the timeline; YEAR_MIN = from the beginning
   const [playing, setPlaying] = useState(false);
   const [timeOpen, setTimeOpen] = useState(false);
   const [selected, setSelected] = useState<Rec | null>(null);
@@ -65,19 +65,38 @@ export default function TimeMap() {
   const journeyRef = useRef(journey);
   journeyRef.current = journey;
 
-  useEffect(() => store(local, THEME_KEY, theme), [theme]);
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    storeTheme(next);
+    setTheme(next);
+  };
 
   // ---- the year: set directly, glided to (when a stop is shown), or swept by Play ----
-  const glide = useRef(0), yearRef = useRef(year);
+  // The timeline shows a span: sites that began between `from` and `year`. A glide or Play starts the span
+  // at the beginning again; the handles and the era buttons set it.
+  const glide = useRef(0), yearRef = useRef(year), fromRef = useRef(from);
   yearRef.current = year;
+  fromRef.current = from;
   const setYearNow = useCallback((y: number) => {
     cancelAnimationFrame(glide.current);
     setPlaying(false);
-    setYear(Math.round(Math.max(YEAR_MIN, Math.min(YEAR_MAX, y))));
+    setYear(Math.round(Math.max(fromRef.current, Math.min(YEAR_MAX, y))));
+  }, []);
+  const setFromNow = useCallback((y: number) => {
+    cancelAnimationFrame(glide.current);
+    setPlaying(false);
+    setFrom(Math.round(Math.max(YEAR_MIN, Math.min(yearRef.current, y))));
+  }, []);
+  const setSpan = useCallback((start: number, end: number) => {
+    cancelAnimationFrame(glide.current);
+    setPlaying(false);
+    setFrom(start);
+    setYear(end);
   }, []);
   const glideYear = useCallback((to: number, ms: number) => {
     cancelAnimationFrame(glide.current);
     setPlaying(false);
+    setFrom(YEAR_MIN);
     const from = yearRef.current, t0 = performance.now(), target = Math.max(YEAR_MIN, Math.min(YEAR_MAX, to));
     if (reducedMotion()) { setYear(target); return; }
     const step = (now: number) => {
@@ -97,6 +116,7 @@ export default function TimeMap() {
   }, [playing]);
   const togglePlay = useCallback(() => {
     cancelAnimationFrame(glide.current);
+    if (!playing) setFrom(YEAR_MIN);
     if (!playing && yearRef.current >= YEAR_MAX) setYear(YEAR_MIN);
     setPlaying(p => !p);
   }, [playing]);
@@ -112,7 +132,8 @@ export default function TimeMap() {
   const shownSites = useMemo(() => (SITE_RECORDS as Rec[]).filter(r => passes(r, true)), [passes]);
   const shownPoints = useMemo(() => (POINT_RECORDS as Rec[]).filter(r => passes(r, true)), [passes]);
   const visible = useMemo(() => new Set([...shownSites, ...shownPoints].map(r => r.id)), [shownSites, shownPoints]);
-  const begun = useMemo(() => shownSites.filter(r => isNatural(r) || (r.sy != null && r.sy <= year)).length, [shownSites, year]);
+  const begun = useMemo(() => shownSites.filter(r => isNatural(r) || (r.sy != null && (from <= YEAR_MIN || r.sy >= from) && r.sy <= year)).length, [shownSites, from, year]);
+  const span = from > YEAR_MIN ? `between ${fy(from)} and ${fy(year)}` : `by ${fy(year)}`;
   const layerCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     (SITE_RECORDS as Rec[]).forEach(r => { if (passes(r, false)) counts[r.ht ?? "other"] = (counts[r.ht ?? "other"] ?? 0) + 1; });
@@ -206,15 +227,15 @@ export default function TimeMap() {
   const tips = useMemo(() => (journey ? TIPS(journey) : []), [journey?.stops]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeHelp = useCallback(() => { setHelpOpen(false); helpRef.current?.focus(); }, []);
-  const mapLabel = `Map of ${shownSites.length} heritage sites${shownPoints.length ? ` and ${shownPoints.length} institutions` : ""} in Europe, ${begun} begun by ${fy(year)}. Arrow keys move the map, plus and minus zoom. The sites table that follows lists every place shown.`;
+  const mapLabel = `Map of ${shownSites.length} heritage sites${shownPoints.length ? ` and ${shownPoints.length} institutions` : ""} in Europe, ${begun} begun ${span}. Arrow keys move the map, plus and minus zoom. The sites table that follows lists every place shown.`;
 
   return (
     <div className="tm" lang="en" data-theme={theme}>
-      <div className="sr" aria-live="polite">{`${begun} of ${shownSites.length} shown sites had begun by ${fy(year)}`}</div>
+      <div className="sr" aria-live="polite">{`${begun} of ${shownSites.length} shown sites had begun ${span}`}</div>
       <Header
         sites={SITE_RECORDS.length} institutions={POINT_RECORDS.length} dark={theme === "dark"} sideOpen={sideOpen} helpOpen={helpOpen}
         askRef={askRef} helpRef={helpRef}
-        onToggleSide={() => setSideOpen(o => !o)} onToggleTheme={() => setTheme(t => (t === "dark" ? "light" : "dark"))}
+        onToggleSide={() => setSideOpen(o => !o)} onToggleTheme={toggleTheme}
         onToggleHelp={() => setHelpOpen(o => !o)} onAsk={() => setStartOpen(true)}
       />
       <div className="main">
@@ -227,7 +248,7 @@ export default function TimeMap() {
         />
         <main className="center">
           <MapStage
-            records={RECORDS as Rec[]} visible={visible} year={year} selected={selected?.id ?? null} focus={selected}
+            records={RECORDS as Rec[]} visible={visible} from={from} year={year} selected={selected?.id ?? null} focus={selected}
             stops={stops} stopIndex={atStop && journey ? journey.index : journey ? Math.max(-1, journey.index) : -1}
             arrived={arrived} theme={theme} label={mapLabel} onPick={pick}
           >
@@ -235,9 +256,9 @@ export default function TimeMap() {
             {helpOpen && <HelpDialog onClose={closeHelp} />}
           </MapStage>
           <TimeBar
-            year={year} playing={playing} open={timeOpen} shown={shownSites} begun={begun}
+            from={from} year={year} playing={playing} open={timeOpen} shown={shownSites} begun={begun}
             stops={journey ? journey.stops.map(s => s.record.sy) : []} currentStop={journey?.index ?? -1}
-            onYear={setYearNow} onPlay={togglePlay} onToggle={() => setTimeOpen(o => !o)}
+            onYear={setYearNow} onFrom={setFromNow} onSpan={setSpan} onPlay={togglePlay} onToggle={() => setTimeOpen(o => !o)}
           />
         </main>
         {(selected || journey) && (

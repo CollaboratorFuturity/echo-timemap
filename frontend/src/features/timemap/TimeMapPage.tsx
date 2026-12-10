@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { fetchTimemapData, setTimemapData } from "./data";
+import { storedTheme } from "./theme";
 import "./timemap.css";
 
 // Three.js and the map component load as a separate chunk, in parallel with the data.
@@ -7,15 +8,6 @@ const loadMap = () => import("./TimeMap");
 const TimeMap = lazy(loadMap);
 
 type Status = "loading" | "ready" | "error";
-
-// Same theme choice as the map (stored key, else light) so the loading screen matches it.
-function storedTheme(): "light" | "dark" {
-  try {
-    return localStorage.getItem("tm-theme") === "dark" ? "dark" : "light";
-  } catch {
-    return "light"; // storage unavailable
-  }
-}
 
 function Screen({ children }: { children: React.ReactNode }) {
   return (

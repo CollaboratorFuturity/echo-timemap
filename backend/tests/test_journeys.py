@@ -245,7 +245,7 @@ def test_the_glossary_gives_a_record_its_topics_in_other_languages(tmp_path):
     path.write_text('{"about": "", "concepts": [{"en": ["monastery", "abbey"], "fr": ["monastère"], "de": ["Kloster"]},'
                     ' {"en": ["rock art"], "es": ["arte rupestre"]}]}', encoding="utf-8")
     glossary = search.load_glossary(path)
-    assert search.keywords_for("The Abbey of Lorsch", glossary) == "monastère Kloster"
+    assert search.keywords_for("The Abbey of Lorsch", glossary) == "monastère\nKloster"
     assert search.keywords_for("Prehistoric Rock Art Sites", glossary) == "arte rupestre"
     assert search.keywords_for("Art on a rock", glossary) == "arte rupestre"          # every word of a phrase, in any order
     assert search.keywords_for("Rock Drawings", glossary) is None                     # one word of a phrase is not enough
@@ -256,7 +256,7 @@ def test_other_names_are_loaded_per_record_and_searched_like_the_name(tmp_path):
     path = tmp_path / "names.json"
     path.write_text('[{"record_id": "a", "names": ["Kölner Dom", "Cathédrale de Cologne"]}]', encoding="utf-8")
     names = search.load_names(path)
-    assert names == {"a": "Kölner Dom Cathédrale de Cologne"}
+    assert names == {"a": "Kölner Dom\nCathédrale de Cologne"}
     assert search.load_names(tmp_path / "absent.json") == {}
     assert search.searchable("text", None, None) == "text"
     assert search.searchable("text", "Kloster", "Kölner Dom") == "text Kloster Kölner Dom"
@@ -293,7 +293,7 @@ async def test_a_place_can_be_asked_for_by_its_name_in_another_language(client, 
 def test_generated_words_are_loaded_per_record(tmp_path):
     path = tmp_path / "words.json"
     path.write_text('[{"record_id": "a", "words": {"en": ["lighthouse", "beacon"], "de": ["Leuchtturm"]}}]', encoding="utf-8")
-    assert search.load_words(path) == {"a": "lighthouse beacon Leuchtturm"}
+    assert search.load_words(path) == {"a": "lighthouse\nbeacon\nLeuchtturm"}
     assert search.load_words(tmp_path / "absent.json") == {}
 
 
@@ -310,3 +310,27 @@ async def test_a_record_is_found_by_a_generated_word(client, seeded):
     for query in ("Leuchtturm", "Kopernik"):                                       # in no record's text, glossary or names
         stops = (await _journey(client, q=query))["stops"]
         assert [s for s in stops if s["via"] == "match"], query
+
+
+# ---- why a stop matched ----
+
+def test_matched_words_are_given_as_written_with_hidden_phrases_whole():
+    text = "Historic Centre of Prague, Czech Republic"
+    hidden = "Charles Bridge\nastronomical instruments\nastronomical clock"
+    assert search.matched_phrases(["clock"], text, None, hidden) == ["astronomical clock"]
+    assert search.matched_phrases(["astronomical", "clock"], text, hidden) == ["astronomical clock"]    # one phrase for both words
+    assert search.matched_phrases(["prague", "bridge"], text, hidden) == ["Prague", "Charles Bridge"]   # the own text word by word
+    assert search.matched_phrases(["zzzz"], text, hidden) == []
+
+
+async def test_every_stop_says_why_it_matched(client, seeded):
+    stops = (await _journey(client, q="clocks"))["stops"]
+    assert stops and all(s["via"] == "match" for s in stops)
+    assert all(s["matched"] and all("clock" in phrase.lower() for phrase in s["matched"]) for s in stops)
+    assert "astronomical clock" in [phrase for s in stops for phrase in s["matched"]]
+
+
+async def test_a_related_stop_names_no_matching_words(client, seeded):
+    stops = (await _journey(client, q="Kölner Dom"))["stops"]
+    assert [s["matched"] for s in stops if s["via"] == "match"] == [["Kölner Dom"]]
+    assert all(s["matched"] == [] for s in stops if s["via"] == "related")

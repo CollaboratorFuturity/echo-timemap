@@ -62,6 +62,10 @@ NAMED_MAX = 3
 MIN_SIMILARITY = 0.5
 SIMILAR_CANDIDATES = 30
 FUSION_K = 60  # reciprocal rank fusion constant; the usual value
+# Hidden search words are stored one phrase per line, so a match can be shown as written ("astronomical clock").
+PHRASE_BREAK = "\n"
+MATCHED_MAX = 4  # most phrases named for one stop; a theme has up to nine words
+_EDGES = ".,;:!?()[]{}\"'“”‘’–—-"  # punctuation trimmed off a word of a record's own text
 
 _WORD = re.compile(r"[a-z0-9]+")
 # Words that carry no topic: English ones, and the articles, conjunctions and prepositions of the other
@@ -103,7 +107,7 @@ def load_glossary(path: Path = GLOSSARY_FILE) -> list[tuple[list[list[str]], str
         return []
     concepts = json.loads(path.read_text(encoding="utf-8"))["concepts"]
     return [([tokens(phrase) for phrase in concept["en"]],
-             " ".join(word for lang, words in concept.items() if lang != "en" for word in words)) for concept in concepts]
+             PHRASE_BREAK.join(word for lang, words in concept.items() if lang != "en" for word in words)) for concept in concepts]
 
 
 def keywords_for(text: str, glossary: list[tuple[list[list[str]], str]]) -> str | None:
@@ -111,21 +115,21 @@ def keywords_for(text: str, glossary: list[tuple[list[list[str]], str]]) -> str 
     words = set(tokens(text))
     found = [translations for phrases, translations in glossary
              if any(phrase and all(_matches(word, words) for word in phrase) for phrase in phrases)]
-    return " ".join(found) or None
+    return PHRASE_BREAK.join(found) or None
 
 
 def load_names(path: Path = NAMES_FILE) -> dict[str, str]:
-    """Record id -> its names in other languages, joined."""
+    """Record id -> its names in other languages, one per line."""
     if not path.exists():
         return {}
-    return {row["record_id"]: " ".join(row["names"]) for row in json.loads(path.read_text(encoding="utf-8"))}
+    return {row["record_id"]: PHRASE_BREAK.join(row["names"]) for row in json.loads(path.read_text(encoding="utf-8"))}
 
 
 def load_words(path: Path = WORDS_FILE) -> dict[str, str]:
-    """Record id -> its generated search words in every language, joined."""
+    """Record id -> its generated search words in every language, one phrase per line."""
     if not path.exists():
         return {}
-    return {row["record_id"]: " ".join(word for words in row["words"].values() for word in words)
+    return {row["record_id"]: PHRASE_BREAK.join(word for words in row["words"].values() for word in words)
             for row in json.loads(path.read_text(encoding="utf-8"))}
 
 
@@ -259,6 +263,28 @@ def covers(terms: list[str], text: str) -> bool:
     """Whether a text contains every one of the query's words (as rank matches them)."""
     words = set(tokens(text))
     return bool(terms) and all(_matches(term, words) for term in terms)
+
+
+def matched_phrases(terms: list[str], text: str, *hidden: str | None) -> list[str]:
+    """What in a record carries the query's words, as written there, for the visitor to read.
+
+    `text` is the record's own text, offered word by word; `hidden` are its hidden search words, offered
+    phrase by phrase. The phrase with most of the words still unexplained is taken first; between equals
+    the record's own text wins, then `hidden` in the order given.
+    """
+    phrases = [word.strip(_EDGES) for word in text.split()]
+    phrases += [phrase for part in hidden if part for phrase in part.split(PHRASE_BREAK)]
+    offered = [(phrase, set(tokens(phrase))) for phrase in phrases]
+    left = list(dict.fromkeys(terms))
+    found: list[str] = []
+    while left and offered and len(found) < MATCHED_MAX:
+        phrase, words = max(offered, key=lambda item: sum(_matches(term, item[1]) for term in left))
+        explained = [term for term in left if _matches(term, words)]
+        if not explained:
+            break
+        found.append(phrase)
+        left = [term for term in left if term not in explained]
+    return found
 
 
 def near_best(ranked: list[tuple[Record, float]], scores: list[float], margin: float,

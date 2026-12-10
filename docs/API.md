@@ -86,9 +86,9 @@ GET /api/v1/sources
   {"id": "unesco", "label": "UNESCO World Heritage", "kind": "site", "shape": "sphere",
    "color": null, "defaultOn": true, "note": "Marker color = heritage layer; height = start year"},
   {"id": "nemo", "label": "NE-MO museums", "kind": "point", "shape": "diamond",
-   "color": "#E0A93B", "defaultOn": false, "note": "Museums, height = founding year"},
+   "color": "#E0A93B", "defaultOn": true, "note": "Museums, height = founding year"},
   {"id": "echo", "label": "ECHO Consortium", "kind": "point", "shape": "cube",
-   "color": "#52C7C0", "defaultOn": false, "note": "Consortium partners, no time dimension yet"}
+   "color": "#52C7C0", "defaultOn": true, "note": "Consortium partners, no time dimension yet"}
 ]
 ```
 
@@ -179,6 +179,8 @@ curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application
   "stops": [
     {
       "record": {"id": "unesco-...", "src": "unesco", "n": "Pont du Gard (Roman Aqueduct)", "c": "France", "sy": 0, "...": "..."},
+      "via": "match",
+      "matched": ["Roman", "aqueduct"],
       "images": [{"url": "/uploads/images/.../0-960.jpg", "thumb": "...", "author": "...", "license": "...", "...": "..."}],
       "related": [{"id": "...", "n": "...", "km": 19.2, "gap": 2, "score": 3}],
       "next": {"id": "...", "n": "Frontiers of the Roman Empire – The Danube Limes (Western Segment)", "km": 856.5, "gap": 0}
@@ -196,7 +198,7 @@ curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application
 | Response field | Meaning |
 |----------------|---------|
 | `matches` | Records that matched before stops were chosen. With a reranker, those it found close to its best (at most 30) |
-| `stops` | Stops that match what was asked, in order of start year. When fewer than 3 places match, places related to them follow, also in order of start year. `via` is `match` or `related` and says which a stop is; the interface must show the difference. `record` as in `/records/{id}`; `images` as in `/records/{id}/images`; `related` as in `/records/{id}/related`, limited to 2 places that are not stops; `next` holds the distance, year gap and what is shared with the following stop, and is absent on the last stop |
+| `stops` | Stops that match what was asked, in order of start year. When fewer than 3 places match, places related to them follow, also in order of start year. `via` is `match` or `related` and says which a stop is; the interface must show the difference. `matched` lists up to 4 words or phrases of the place that match the search, as written in its own text or its hidden search words (for a theme, its stored words); it is empty for a place found by meaning and for a related place. `record` as in `/records/{id}`; `images` as in `/records/{id}/images`; `related` as in `/records/{id}/related`, limited to 2 places that are not stops; `next` holds the distance, year gap and what is shared with the following stop, and is absent on the last stop |
 | `themes` | Empty when there are stops. When there are fewer than 3 stops even with related places, `stops` is empty and this lists the preset themes to offer instead |
 
 Stop rules: a start year is required; at most two stops per country unless `country` is set; up to 7 stops. Search is by keyword and by meaning, then reranked (see [journey-search-deployment.md](research/journey-search-deployment.md), [vector-search-deployment.md](research/vector-search-deployment.md) and [reranker-deployment.md](research/reranker-deployment.md)).

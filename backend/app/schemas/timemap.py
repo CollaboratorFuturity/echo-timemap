@@ -90,6 +90,7 @@ class NextStopOut(BaseModel):
 class StopOut(BaseModel):
     record: RecordOut
     via: str = Field("match", description='"match": the place is about what was asked. "related": it was added because it is related to a matching stop, when fewer than 3 places match')
+    matched: list[str] = Field(default_factory=list, description="The words or phrases of this place that match the search, as written in its text or its hidden search words. Empty for a place found by meaning, and for a related place")
     images: list[ImageOut]
     related: list[RelatedOut] = Field(description="Related places that are not stops of this journey")
     next: NextStopOut | None = Field(None, description="Facts leading to the following stop; absent on the last stop")

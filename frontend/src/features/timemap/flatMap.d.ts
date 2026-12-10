@@ -17,12 +17,14 @@ export interface FlatMapData {
 
 export interface FlatMap {
   setVisible(ids: Set<string>): void;
-  setYear(year: number): void;
+  setYear(year: number): void; // end of the span on the timeline
+  setFrom(year: number): void; // start of the span; markers that began before it fade like those still to come
   setSelected(id: string | null): void;
   setJourney(records: Rec[]): void;
   setStop(index: number): void;
   setTheme(name: "light" | "dark"): void;
-  flyTo(record: Rec, close: boolean, done?: () => void): void;
+  /** `aimX`: viewport x where the marker should land; default the middle of the map element. */
+  flyTo(record: Rec, close: boolean, done?: () => void, aimX?: number): void;
   flyHome(): void;
   follow(record: Rec | null, at?: (x: number, y: number) => void): void;
   dispose(): void;
