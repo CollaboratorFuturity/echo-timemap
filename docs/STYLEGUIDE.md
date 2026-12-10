@@ -220,6 +220,7 @@ In CSS they are the variables `--title` and `--sans`. The fonts are the ones ech
 - Toggle state never relies on color alone (filled vs hollow markers, `aria-pressed`)
 - Loading and error screens (`TimeMapPage.tsx`) use `role="status"` and `role="alert"` and the same dark/light background as the map
 - Modal dialogs (welcome card, tutorial, help) keep Tab inside with `trapTab` from `focusTrap.ts`, close with Escape, and send focus somewhere sensible when they close
+- On/off choices are a native checkbox with `role="switch"`, drawn as a 40 x 24 px switch (`.tutor` in `timemap.css`), with its label clickable; forced-colors mode falls back to the plain checkbox
 - Buttons and links are at least 24 px high; a photo slideshow that advances by itself has a pause button and stays still under `prefers-reduced-motion`
 - Audit reference: [wcag-audit-5d-timemap.md](research/wcag-audit-5d-timemap.md)
 

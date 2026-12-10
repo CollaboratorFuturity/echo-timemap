@@ -254,6 +254,12 @@
   .chip i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(27,34,48,0.2); background: var(--c); }
   .askmsg { min-height: 20px; font-size: 13.5px; color: var(--body); }
   .askmsg.bad { color: var(--danger); }
+  .tutor { display: flex; align-items: center; gap: 10px; min-height: 24px; font-family: var(--title); font-size: 13.5px; text-align: left; cursor: pointer; }
+  .tutor input { appearance: none; position: relative; flex-shrink: 0; width: 40px; height: 24px; margin: 0; border-radius: 12px; border: 1.5px solid var(--muted); background: var(--paper); cursor: pointer; transition: background .2s, border-color .2s; }
+  .tutor input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 15px; height: 15px; border-radius: 50%; background: var(--muted); transition: left .2s var(--slide), background .2s; }
+  .tutor input:checked { border-color: var(--ink); background: var(--ink); }
+  .tutor input:checked::after { left: 19px; background: var(--paper); }
+  @media (forced-colors: active) { .tutor input { appearance: auto; width: 24px; } .tutor input::after { content: none; } }
   .skip { min-height: 24px; background: none; border: none; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 
   /* ── help dialog ── */

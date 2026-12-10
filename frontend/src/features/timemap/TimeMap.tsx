@@ -23,7 +23,7 @@ import { storedTheme, storeTheme } from "./theme";
 import Tutorial, { type TutorialTip } from "./Tutorial";
 
 const WELCOME_KEY = "tm-journey-welcome"; // the welcome card opens once per browser session
-const TUTORIAL_KEY = "tm-tutorial"; // the tutorial runs once per browser
+const TUTORIAL_KEY = "tm-tutorial"; // the tutorial runs by itself once per browser; the help dialog can replay it
 
 const ALL_LAYERS = Object.keys(LAYERS);
 const reducedMotion = () => typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -61,6 +61,7 @@ export default function TimeMap() {
   const [startOpen, setStartOpen] = useState(() => stored(session, WELCOME_KEY) !== "seen");
   const [helpOpen, setHelpOpen] = useState(false);
   const [tutorial, setTutorial] = useState(false);
+  const [offerTutorial, setOfferTutorial] = useState(false); // the welcome card was opened from the help dialog
   const askRef = useRef<HTMLButtonElement>(null), helpRef = useRef<HTMLButtonElement>(null);
   const journeyRef = useRef(journey);
   journeyRef.current = journey;
@@ -174,11 +175,12 @@ export default function TimeMap() {
   }, [mapRecord, glideYear]);
   const closeStart = useCallback(() => {
     setStartOpen(false);
+    setOfferTutorial(false);
     store(session, WELCOME_KEY, "seen");
-    askRef.current?.focus(); // keyboard focus returns to the button that opens the card
-  }, []);
+    (offerTutorial ? helpRef : askRef).current?.focus(); // keyboard focus returns to the button that led to the card
+  }, [offerTutorial]);
   const begin = useRef(0);
-  const startJourney = useCallback((result: JourneyResult) => {
+  const startJourney = useCallback((result: JourneyResult, showTutorial?: boolean) => {
     closeStart();
     window.clearTimeout(begin.current);
     const next: ActiveJourney = { query: result.query, matches: result.matches, stops: result.stops, index: -1 };
@@ -187,7 +189,7 @@ export default function TimeMap() {
     setSelected(null);
     const first = result.stops[0].record.sy;
     if (first != null) glideYear(first, 1200);
-    if (stored(local, TUTORIAL_KEY) !== "seen") {
+    if (showTutorial ?? stored(local, TUTORIAL_KEY) !== "seen") {
       // The tutorial points at the side menu and the timeline, so both are opened for it; it then starts the first stop.
       store(local, TUTORIAL_KEY, "seen");
       setSideOpen(true); setTimeOpen(true); setTutorial(true);
@@ -227,6 +229,7 @@ export default function TimeMap() {
   const tips = useMemo(() => (journey ? TIPS(journey) : []), [journey?.stops]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const closeHelp = useCallback(() => { setHelpOpen(false); helpRef.current?.focus(); }, []);
+  const howTo = useCallback(() => { setHelpOpen(false); setOfferTutorial(true); setStartOpen(true); }, []);
   const mapLabel = `Map of ${shownSites.length} heritage sites${shownPoints.length ? ` and ${shownPoints.length} institutions` : ""} in Europe, ${begun} begun ${span}. Arrow keys move the map, plus and minus zoom. The sites table that follows lists every place shown.`;
 
   return (
@@ -253,7 +256,7 @@ export default function TimeMap() {
             arrived={arrived} theme={theme} label={mapLabel} onPick={pick}
           >
             <SitesTable sites={shownSites} points={shownPoints} onOpen={open} />
-            {helpOpen && <HelpDialog onClose={closeHelp} />}
+            {helpOpen && <HelpDialog onClose={closeHelp} onHowTo={howTo} />}
           </MapStage>
           <TimeBar
             from={from} year={year} playing={playing} open={timeOpen} shown={shownSites} begun={begun}
@@ -269,7 +272,7 @@ export default function TimeMap() {
           />
         )}
       </div>
-      {startOpen && <JourneyStart filters={journeyFilters} onStart={startJourney} onClose={closeStart} />}
+      {startOpen && <JourneyStart filters={journeyFilters} offerTutorial={offerTutorial} onStart={startJourney} onClose={closeStart} />}
       {tutorial && journey && <Tutorial tips={tips} onDone={endTutorial} />}
     </div>
   );

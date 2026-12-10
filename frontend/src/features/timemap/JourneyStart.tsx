@@ -16,10 +16,12 @@ const THEME_COLORS: Record<string, string> = {
 /**
  * The welcome card: asks what the visitor would like to discover and starts a journey.
  * When too few places match, it says so and offers the preset themes.
+ * Opened from the help dialog (offerTutorial), it also has a switch that replays the tutorial.
  */
-export default function JourneyStart({ filters, onStart, onClose }: {
+export default function JourneyStart({ filters, offerTutorial, onStart, onClose }: {
   filters: JourneyFilters;
-  onStart: (journey: JourneyResult) => void;
+  offerTutorial: boolean;
+  onStart: (journey: JourneyResult, showTutorial?: boolean) => void; // undefined: the switch was not offered
   onClose: () => void;
 }) {
   const [text, setText] = useState("");
@@ -27,6 +29,7 @@ export default function JourneyStart({ filters, onStart, onClose }: {
   const [status, setStatus] = useState<Status>("idle");
   const [asked, setAsked] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const tutorialRef = useRef<HTMLInputElement>(null); // read when the journey arrives, so a late change counts
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -44,7 +47,7 @@ export default function JourneyStart({ filters, onStart, onClose }: {
     setStatus("loading");
     createJourney(q, filters)
       .then(result => {
-        if (result.stops.length) onStart(result);
+        if (result.stops.length) onStart(result, tutorialRef.current?.checked);
         else {
           if (result.themes.length) setThemes(result.themes);
           setStatus("none");
@@ -93,6 +96,12 @@ export default function JourneyStart({ filters, onStart, onClose }: {
                 </button>
               ))}
             </div>
+          )}
+          {offerTutorial && (
+            <label className="tutor">
+              <input ref={tutorialRef} type="checkbox" role="switch" defaultChecked />
+              Show the tutorial when the journey starts
+            </label>
           )}
           <div className={`askmsg${status === "error" ? " bad" : ""}`} role="status">
             {status === "loading" && `Looking for places about “${asked}”…`}
