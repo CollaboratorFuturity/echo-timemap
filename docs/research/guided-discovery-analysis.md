@@ -225,7 +225,7 @@ Settled in the mock-up. It keeps the current organization of the page: side menu
 | Markers | Flat dots, one size, color = heritage layer, white rim. Ring = period not standardized. Smaller and faded = not yet begun at the chosen year. Numbered badges for journey stops |
 | Inset tiles | One block of equal tiles, two per row, west of the mainland |
 | Timeline | Retractable strip. Hidden by default; opened during the tutorial; the visitor can open it any time. Stop markers appear on it during a journey |
-| Details panel | Photo gallery (crossfade with slow zoom, credit under each photo), description, facts, "Did you know?" notes with a detour link, "Next stop" line, Previous / Play / Next |
+| Details panel | Photo gallery (crossfade with slow zoom, credit under each photo), description, facts, "Did you know?" notes with a detour link, "Next stop" line, ← Previous / Play / Next → / × (the × ends the journey from any stop; until 2026-12-10 a row of stop dots stood left of the buttons) |
 | Themes | Light (default) and dark, using the Immersive ECHO palette |
 
 Tokens are in [STYLEGUIDE.md](../STYLEGUIDE.md) under "Planned redesign".

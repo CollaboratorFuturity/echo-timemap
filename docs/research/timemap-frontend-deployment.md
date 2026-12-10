@@ -98,7 +98,41 @@ See TODO for each item.
 - Rotation pivots on the screen center. After panning away from the selected marker it no longer pivots on that marker.
 - The look-at height is fixed at 4.5 while markers stand between 1.0 and 16.2.
 - There is no "reset view" control.
-- The timeline slider still sets the year on pointer-down (WCAG 2.5.2).
+- The timeline slider still sets the year on pointer-down (WCAG 2.5.2); since 2026-12-10 the start handle grabs on pointer-down too.
+
+## Timeline span and map view (2026-12-10)
+
+Code: `TimeBar.tsx`, `TimeMap.tsx`, `MapStage.tsx`, `flatMap.js`, `timemap.css`; the journey bar in `DetailsPanel.tsx`. Builds, type-checks and passes the unit tests; not yet tried in a browser.
+
+### Timeline span
+
+The timeline shows a span: `from` (start) and `year` (end, the sweep year), both state in `TimeMap.tsx`. The map and the "N of M sites begun" count take the sites that began inside the span (`flatMap.setFrom`, `setYear`). With `from` at `YEAR_MIN` there is no lower limit, because 30 records start before 3000 BCE.
+
+| Input | Effect |
+|-------|--------|
+| Start handle (bar at the left of the track) | Drag, or keys when focused (arrows ±10 years, Page Up/Down ±100, Home = the beginning, End = the end handle). It cannot pass the end handle |
+| End handle (the track, `role="slider"`) | As before. It cannot pass the start handle |
+| Click on the track | Moves the end handle while the span starts at the beginning; otherwise the nearer handle |
+| Era button, plain press | 1st: the beginning to the era's end. 2nd: only the era, its start to its end (button filled `--ink`). 3rd: back to the 1st. "Now" shows everything |
+| Era button with Shift, Cmd or Ctrl | Nothing chosen: only that era. After a 1st press on another era: both eras and those between. With a span of eras: adds the era (and those between), or takes it out if it is in the span: an end era shrinks the span, a middle era cuts it there keeping the eras before, the last one left returns to the whole timeline |
+| Play; a journey moving the timeline | The span starts at the beginning again |
+
+Details:
+- An era ends the year before the next one starts (Medieval is 1000 to 1499), so a site is in one era only.
+- `picked` in `TimeBar.tsx` holds the first and last era of a span of eras. It counts only while the handles sit on those eras' bounds, so dragging a handle away ends it. It also tells "only Antiquity" from "the beginning to the end of Antiquity", which are the same years.
+- With Enter or Space, the modifier is taken from the key event (`keyAdds`), since a click made from the keyboard (`detail === 0`) may not carry it. On a Mac, Ctrl with a click opens the context menu instead of clicking, so `onContextMenu` with Ctrl counts as a press with a modifier.
+- The histogram bars outside the span are faded (`.bars i.out`); the readout shows "1000 – 1499" and "Span" instead of one year and "Sweep year".
+
+### Map view
+
+- Closing the details panel or ending a journey keeps the view. `MapStage.tsx` no longer calls `flyHome()`; it stays in `flatMap.js` for a future reset-view control.
+- The ResizeObserver in `flatMap.js` keeps what is on screen when the map element changes size: the view moves by as much as the element's middle moved, horizontally once the visitor has moved the map, vertically always. A change of height (the timeline) scales the visible map height with it, so the zoom stays; the closest zoom (`limit.min`) scales too, and `limit.max` never drops below the current zoom. Only a change of width re-fits the opening view, and only before the visitor has moved the map.
+- The details panel slides in by animating `margin-right` from -384 px to 0 over 0.5 s, which narrows the map frame by frame. A fly aimed at the element's middle chased that moving middle and looked like two movements. `finalMiddle()` in `MapStage.tsx` returns where the middle will be once the panel is in (the margin still to go, ignored when the panel is `position: absolute` below 980 px), and `flyTo(..., aimX)` aims there; the resize handler moves a running fly's target with the view, so the marker lands on that point in one movement.
+- The dotted sea is a CSS background on `.stage`. Its dot layer has `background-attachment: fixed`, so it is laid out from the window's corner and stays still when the side menu changes the element's left edge. It does not move with the map when panned or zoomed (as before).
+
+### Journey bar
+
+At a journey stop, the bottom bar of the details panel (`.ctl` in `DetailsPanel.tsx`) holds `← Previous`, `Play`, `Next →` (`Finish` on the last stop) and `×`. The `×` (`.btn.quit`, `aria-label="End journey"`, same as its tooltip) calls `onEnd`, so a visitor can quit from any stop instead of stepping to the last one; on the last stop it and `Finish` do the same. The row of stop dots was removed: the stop's number is on the map's label and badge. The arrow in `← Previous` is `aria-hidden`, so the accessible name is "Previous" (it was an arrow-only button named "Previous stop"). The `.dots` styles stay: the tutorial uses them for its tips, and the panel's other bars use an empty `.dots` as a spacer.
 
 ## Local run
 
@@ -124,6 +158,8 @@ Target server: medusa. Ports, tunnel and paths are in [SERVER-INFRASTRUCTURE.md]
 
 ## Known issues
 
+- **Theme (2026-12-10):** dark by default (`theme.ts`). The choice is stored under `tm-theme-choice` only when the toggle is used; the old `tm-theme` key is ignored, so a visitor who had picked light sees dark once. A light-theme visitor may see a dark flash while loading (`index.html` has the dark background). Not yet deployed.
+- **Timeline span, map view and journey bar (2026-12-10):** built and unit-tested, not tried in a browser and not deployed. The four journey buttons nearly fill the 384 px panel; at the 320 px panel (below 980 px) they may not fit on one line. See [Timeline span and map view](#timeline-span-and-map-view-2026-12-10).
 - Map chunk above Vite's 500 kB warning threshold (see TODO).
 - No security headers yet in `frontend/nginx.conf` (see TODO).
 - Camera controls have no on-screen equivalents and no touch rotate or zoom (see [Known limits](#known-limits)).

@@ -56,7 +56,7 @@ Immersive ECHO palette. Brand colors: charcoal `#202124`, cream `#F7F3E0`, lilac
 | `--tint` | `#F7EFFC` | `#33263D` | Journey section, "Did you know?" cards |
 | `--line`, `--line-2` | `#E7E2D9`, `#D5DAE2` | cream at 11%, 24% | Dividers (decorative) |
 | `--field` | `#8A8F98` | cream at 45% | Borders of inputs and controls (3:1 or more) |
-| `--sea-1`, `--sea-2`, `--sea-dot` | `#FCFAFE`, `#F7F4FB`, `#E9E1F2` | `#1B1C1F`, `#161719`, lilac at 14% | The dotted sea behind the map |
+| `--sea-1`, `--sea-2`, `--sea-dot` | `#FCFAFE`, `#F7F4FB`, `#E9E1F2` | `#1B1C1F`, `#161719`, lilac at 14% | The dotted sea behind the map; the dot layer is fixed to the window (`background-attachment: fixed`), so panels opening beside the map do not move it |
 
 Map (`SKIN` in `flatMap.js`): land `#FFFEFA` / `#35363D`, land shadow `#E7DEF1` / `#0F1012`, coast `#A796BD` / `#7D6C97`.
 
@@ -120,6 +120,7 @@ In CSS they are the variables `--title` and `--sans`. The fonts are the ones ech
 | Detail panel width   | `312px` | Fixed (see Reflow TODO)        |
 | Timeline target      | `46px` tall | Click anywhere on the track; moves the nearer handle |
 | Timeline start handle | `24px` | A bar, so it reads apart from the round sweep handle |
+| Journey bar (details panel) | `← Previous`, `Play`, `Next →`, `×` | `.btn`; `×` is `.btn.quit`: pushed to the right end, at least 36 px wide, `aria-label="End journey"`; no stop dots |
 | Era button, only this era | filled `--ink`, text `--paper` | Second press, and every era in a span made with Shift/Cmd/Ctrl; first press uses `--hi` |
 | Minimum target size  | `24px`  | WCAG 2.5.8                     |
 

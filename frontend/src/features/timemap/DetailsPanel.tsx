@@ -21,7 +21,7 @@ function pointFacts(r: Rec, source: SourceDef): string[] {
 /**
  * The details panel. It shows one of four things:
  *   the introduction of a journey, before its first stop;
- *   a stop of the journey, with what leads to the next one and Previous / Play / Next;
+ *   a stop of the journey, with what leads to the next one and Previous / Play / Next / × (end the journey);
  *   a detour (another place opened during a journey), with the way back;
  *   a place opened on its own.
  */
@@ -143,12 +143,12 @@ export default function DetailsPanel({ record, source, journey, museums, known, 
       <div className="ctl">
         {atStop && journey ? (
           <>
-            <span className="dots" aria-hidden="true">{journey.stops.map((s, i) => <i key={s.record.id} className={i === index ? "on" : ""} />)}</span>
-            <button className="btn" type="button" onClick={() => onGo(index - 1)} disabled={index === 0} aria-label="Previous stop">←</button>
+            <button className="btn" type="button" onClick={() => onGo(index - 1)} disabled={index === 0}><span aria-hidden="true">← </span>Previous</button>
             <button className="btn" type="button" onClick={() => setPlaying(p => !p)} disabled={index >= last} aria-pressed={playing}>{playing ? "Pause" : "Play"}</button>
             {index < last
               ? <button className="btn go" type="button" onClick={() => onGo(index + 1)}>Next →</button>
               : <button className="btn go" type="button" onClick={onEnd}>Finish</button>}
+            <button className="btn quit" type="button" onClick={onEnd} aria-label="End journey" title="End journey"><span aria-hidden="true">×</span></button>
           </>
         ) : journey ? (
           <>

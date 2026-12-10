@@ -7,6 +7,24 @@
 
 ---
 
+## Addendum 2026-12-10: timeline span and era selection
+
+Assessed from the code; not measured in a browser and no screen-reader pass.
+
+- **4.1.2 Name, Role, Value / 2.1.1 Keyboard:** the timeline has two sliders. The new start handle is its own `role="slider"` ("Span start year", `aria-valuemin` 3000 BCE, `aria-valuemax` the end year, Home/End/arrows/Page keys) placed before the track in the DOM, so Tab reaches it first; it is a sibling of the track, not inside it, since a slider's children are presentational. The end slider's `aria-valuemin` is now the start year. Era buttons keep `aria-pressed`; a button in an "only" span adds hidden text with the span (", shown: 1000 to 1849"). The group's label says that a second press shows only the era and that Shift, Command or Control adds or takes out an era; the help dialog says the same. Shift/Cmd/Ctrl with Enter or Space works.
+- **4.1.3 Status Messages:** the `aria-live` count and the map's label say "begun between 1000 and 1499" when the span has a start.
+- **2.5.8 Target Size:** the start handle is a 24 x 24 px target (a 6 x 20 px bar drawn inside it).
+- **1.4.1 Use of Color / 1.4.3 Contrast:** an era in an "only" span is filled with `--ink` and its text is `--paper` and bold, the token pair used for body text, so contrast holds in both themes; it differs from the first press (`--hi`) by fill and weight, not hue only.
+- **2.5.7 Dragging Movements:** the start handle can be dragged; single-pointer alternatives are the era buttons and, once the span has a start, a click on the track (moves the nearer handle). While the span starts at the beginning, a click on the track moves only the end, so an arbitrary start year needs a drag, the keys or an era button first. Open, together with the map's own 2.5.7 item.
+- **2.5.2 Pointer Cancellation:** the start handle grabs on pointer-down, like the track. Already open in TODO.
+- **Journey bar:** the new `×` that ends the journey is icon-only with `aria-label="End journey"` (4.1.2) and is at least 36 px wide and as high as the other buttons (2.5.8). "← Previous" now shows its name; the arrow is hidden from assistive technology, so the name is "Previous" and matches the visible text (2.5.3; before, an arrow-only button named "Previous stop"). The removed stop dots were `aria-hidden` and carried no information for assistive technology. Not checked: whether the four buttons fit on one line in the 320 px panel (1.4.10).
+
+## Addendum 2026-12-10: dark default and fainter markers
+
+- **Theme:** dark is now the default; light is the toggle. No color changed, so the 2026-11-24 contrast measurements of both themes still apply.
+- **1.4.11 Non-text Contrast:** markers outside the timeline selection are drawn at 10% opacity (5% during a journey; before, 32% and 16%). They can still be clicked. At 10% a marker reaches no more than about 1.4:1 against the land (computed from the colors, not measured), far under 3:1. Hovering raises it to 50%, which helps neither keyboard nor touch users. Open, see [TODO](../TODO.md).
+- **1.4.1 Use of Color:** unchanged; these markers are still smaller as well as fainter.
+
 ## Addendum 2026-11-24 (later the same day): flat map and rebuilt page
 
 The page was rebuilt after the re-check below: flat map, class-based styles, new details panel. The same measurements were run again on the rebuilt page (light and dark; welcome card, journey stop, timeline and country list open).
