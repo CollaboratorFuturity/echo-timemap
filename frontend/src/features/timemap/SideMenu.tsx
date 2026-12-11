@@ -1,6 +1,6 @@
 import CountrySelect, { type CountryOption } from "./CountrySelect";
 import type { SourceDef } from "./data";
-import type { ActiveJourney } from "./journeys";
+import { stopYear, type ActiveJourney } from "./journeys";
 import MenuSection from "./MenuSection";
 import { fy, LAYERS } from "./records";
 
@@ -39,7 +39,7 @@ export default function SideMenu({ open, journey, onDetour, onGoToStop, search, 
                   <span>
                     <span className="sr">{`Stop ${i + 1}: `}</span>
                     {s.record.n}
-                    <small>{s.record.sy != null ? `${fy(s.record.sy)} · ` : ""}{s.record.c}{s.via === "related" ? " · related place" : ""}</small>
+                    <small>{stopYear(s) != null ? `${fy(stopYear(s)!)} · ` : ""}{s.record.c}{s.via === "related" ? " · related place" : ""}</small>
                   </span>
                 </button>
               </li>

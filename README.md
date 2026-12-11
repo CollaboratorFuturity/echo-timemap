@@ -10,7 +10,7 @@ Public 5D TimeMap for the ECHO project (deliverable D5.6): an interactive map of
 | Frontend    | React 18 + TypeScript + Vite 6, built on Node 22; the map is a plain-JavaScript Three.js r184 module (`flatMap.js`) |
 | State       | React local state in `TimeMap.tsx`; map data loaded once from the API into `features/timemap/data.ts` |
 | Auth        | None for visitors (public, read-only). JWT helpers and `X-Admin-Key` admin auth are scaffolded for Phase 3 |
-| Data        | PostgreSQL 16 tables `sources`, `records`, `basemap_countries`, `basemap_insets`, `record_images`, `record_links`, `search_documents`; seeded from `backend/app/seed_data/*.json` on first start |
+| Data        | PostgreSQL 16 tables `sources`, `records`, `basemap_countries`, `basemap_insets`, `record_images`, `record_links`, `search_documents`, `stories`, `story_stops`; seeded from `backend/app/seed_data/*.json` on first start |
 | Photos      | Wikimedia Commons, found through Wikidata; photo list in the seed data, files copied into the `uploads` volume by `make images` |
 | Deploy      | Docker Compose (db + backend + frontend nginx). Live at https://5dtimemap.echoimmersive.eu on server medusa (127.0.0.1:8109/8110 behind a Cloudflare tunnel); local defaults 3000/8000 |
 | Fonts       | Montserrat + Roboto (the fonts echoimmersive.eu uses), self-hosted via Fontsource (bundled by Vite) |
@@ -42,7 +42,8 @@ echo-timemap/
 │   │   ├── services/embeddings.py # Embedding model for search by meaning (baked into the image)
 │   │   ├── services/reranker.py # Reranks a journey's shortlist (model baked into the image)
 │   │   ├── services/journeys.py # Preset themes, stop rules, journey assembly
-│   │   └── seed_data/           # sources.json, records.json, countries.json, insets.json, images.json, search_glossary.json, search_names.json, search_words.json
+│   │   ├── services/stories.py  # Curated stories: list, and a story as a journey
+│   │   └── seed_data/           # sources.json, records.json, countries.json, insets.json, images.json, search_glossary.json, search_names.json, search_words.json, stories.json
 │   ├── scripts/
 │   │   ├── extract_prototype_data.py  # Rebuilds seed_data from a prototype .jsx
 │   │   ├── fetch_images.py      # Finds record photos on Wikidata/Wikipedia/Commons, writes seed_data/images.json
@@ -80,7 +81,7 @@ echo-timemap/
 │   │   │   ├── TimeBar.tsx      # Play, sweep year, eras, and the folding track with start and end handles
 │   │   │   ├── DetailsPanel.tsx # Journey introduction, stop, detour or a single place
 │   │   │   ├── Gallery.tsx      # Photos with crossfade, slow zoom, pause, author and license
-│   │   │   ├── JourneyStart.tsx # Journey search card: "What would you like to discover?", themes
+│   │   │   ├── JourneyStart.tsx # Journey search card: "What would you like to discover?", themes, curated stories
 │   │   │   ├── WelcomeCard.tsx  # Greeting after 2 s on the map: guided journey or explore
 │   │   │   ├── immersive-echo-logo.png # Logo for dark backgrounds, from the echoimmersive_web repository
 │   │   │   ├── Tutorial.tsx     # Four tips with a spotlight, shown with the first journey
@@ -134,6 +135,7 @@ echo-timemap/
 - **Record photos:** `scripts/fetch_images.py` matches each UNESCO record to Wikidata by its World Heritage ID and writes the photo list, with author and license, to `seed_data/images.json`. The seeder loads it into `record_images`. `make images` copies the files (960 and 330 px) into the `uploads` volume, and `/records/{id}/images` lists only photos that are on disk. The browser never contacts Wikimedia.
 - **Related links:** `app/services/links.py` compares every pair of records on theme, distance and era, keeps a link only when two reasons hold, and stores the facts (not sentences) in `record_links`, up to 8 per record. Links are recomputed from the records, so there is no seed file for them.
 - **Guided journeys:** `POST /api/v1/journeys` ranks the records against the visitor's words, (after applying the side-menu filters) reranks the best 30 with a multilingual reranker and drops those it finds far below the best, picks up to 7 dated stops with at most two per country, and returns them in order of start year with photos, related places and the facts to the next stop. Two rankings over `search_documents` are merged: by keyword and by meaning. Meaning uses a multilingual embedding model (FastEmbed) that runs inside the backend and is baked into its image, so a query in French or Polish works and nothing is sent to a third party. `make search-check`, `make search-check-holdout` and `make search-graded` measure result quality. Words that single out records decide what matches, and a query that names a place ("Gaudí", "Visby", "Kölner Dom") must match that name; records are also found by their topics and names in seven other languages and by generated search words in eight languages (hidden search words: `seed_data/search_glossary.json`, `search_names.json`, `search_words.json`); a generic word ("architecture") does not match on its own next to one. When only one or two places match, the journey starts with them and is completed to 3 with related places, which the interface labels as related. Each matching stop also says which words it matched by ("Matched: astronomical clock"), or that it was found by meaning. At a stop the details panel's bottom bar has ← Previous, Play, Next → (Finish on the last stop) and ×, which ends the journey from any stop; the stop's number is on the map, so the bar has no stop dots.
+- **Curated stories (2026-12-11):** a story is a journey put together by hand: the places, their order, and a note at each saying why it is there (`seed_data/stories.json`, tables `stories` and `story_stops`, `app/services/stories.py`). It does not depend on search, so it never changes when records are added, and the side-menu filters do not apply to it. `GET /api/v1/stories` lists them for the journey card, where they have their own section, "Curated stories", below the six themes; `GET /api/v1/stories/{id}` returns one in the journey shape. Each stop also carries `year`, the year of what its note tells (Prague's clock, 1410; the town's record starts in 1000): the timeline, the stop list, the map label and the "next stop" line use it. The note replaces the "Matched:" line. First story: "Clocks: keeping time since prehistory", 8 stops from Stonehenge (2500 BCE) to Jodrell Bank (1957). Stories are seeded when their table is empty; after editing `stories.json` on a database that has them, run `make seed-reset`. Notes are drafts until checked (see TODO).
 - **Database:** `postgres:16-alpine` container, internal only, volume `pgdata`. Migrations run on backend startup, followed by the seed check.
 
 ## API Documentation

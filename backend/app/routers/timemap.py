@@ -10,12 +10,13 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.rate_limit import limiter
 from app.models.timemap import RECORD_FIELDS, Country, Inset, Record, RecordImage, RecordLink, Source
-from app.schemas.timemap import BasemapOut, ImageOut, JourneyIn, JourneyOut, RecordOut, RelatedOut, SourceOut
+from app.schemas.timemap import BasemapOut, ImageOut, JourneyIn, JourneyOut, RecordOut, RelatedOut, SourceOut, StoryOut
 from app.services.embeddings import Embedder, get_embedder
 from app.services.images import image_to_api, is_downloaded
 from app.services.journeys import THEMES, build_journey
 from app.services.links import link_to_api
 from app.services.reranker import Reranker, get_reranker
+from app.services.stories import build_story, list_stories
 from app.services.visibility import hidden_record_ids
 
 router = APIRouter(prefix="/api/v1", tags=["timemap"])
@@ -137,6 +138,25 @@ async def create_journey(
         sources=body.sources, layers=body.layers, country=body.country, embedder=embedder, reranker=reranker,
         hidden=await hidden_record_ids(db),
     )
+
+
+@router.get("/stories", response_model=list[StoryOut])
+@limiter.limit(PUBLIC_LIMIT)
+async def get_stories(request: Request, response: Response, db: AsyncSession = Depends(get_db)):
+    """Curated stories for the journey card, in their order there."""
+    response.headers["Cache-Control"] = CACHE
+    return await list_stories(db, hidden=await hidden_record_ids(db))
+
+
+@router.get("/stories/{story_id}", response_model=JourneyOut, response_model_exclude_none=True)
+@limiter.limit(PUBLIC_LIMIT)
+async def get_story(request: Request, response: Response, story_id: str, db: AsyncSession = Depends(get_db)):
+    """A curated story as a journey: its stops in the story's order, each with its note."""
+    story = await build_story(db, story_id, record_to_api, Path(settings.UPLOAD_DIR), hidden=await hidden_record_ids(db))
+    if story is None:
+        raise HTTPException(status_code=404, detail="Story not found")
+    response.headers["Cache-Control"] = CACHE
+    return story
 
 
 @router.get("/basemap", response_model=BasemapOut)

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { SourceDef } from "./data";
 import Gallery from "./Gallery";
 import { External } from "./Icons";
-import { matchedStops, type ActiveJourney } from "./journeys";
+import { matchedStops, stopYear, type ActiveJourney } from "./journeys";
 import { useRecordExtras } from "./recordExtras";
 import { fy, layerTint, matchedText, nextStopSentence, relatedSentence, siteFacts, type Rec } from "./records";
 
@@ -58,13 +58,23 @@ export default function DetailsPanel({ record, source, journey, museums, known, 
     const first = journey.stops[0].record, final = journey.stops[last].record;
     const countries = new Set(journey.stops.map(s => s.record.c)).size;
     const matched = matchedStops(journey.stops), added = journey.stops.length - matched;
+    const from = stopYear(journey.stops[0]), to = stopYear(journey.stops[last]);
     return (
       <aside className="panel" id="tm-details" tabIndex={-1} aria-label={`Journey: ${journey.query}`}>
         <div className="gallery"><div className="ph" style={{ background: "var(--hi)", color: "var(--ink)" }}>{journey.query}</div></div>
         <div className="text">
-          <div className="kicker">Your journey</div>
+          <div className="kicker">{journey.story ? "Curated story" : "Your journey"}</div>
           <h2>{journey.query}</h2>
-          {added > 0 ? (
+          {journey.story ? (
+            // A curated story: its own introduction, then its extent.
+            <>
+              {journey.intro && <p className="story">{journey.intro}</p>}
+              <p className="story">
+                {`${journey.stops.length} stops across ${countries} ${countries === 1 ? "country" : "countries"}`}
+                {from != null && to != null ? `, from ${fy(from)} to ${fy(to)}.` : "."}
+              </p>
+            </>
+          ) : added > 0 ? (
             // Too few places are about what was asked: say so, and say what the other stops are.
             <p className="story">
               {`Only ${matched} ${matched === 1 ? "place matches" : "places match"} “${journey.query}”: ${journey.stops.slice(0, matched).map(s => s.record.n).join(" and ")}. `}
@@ -110,7 +120,8 @@ export default function DetailsPanel({ record, source, journey, museums, known, 
           {!isPoint && record.uc && <span className="pill">{record.uc}</span>}
         </div>
         {/* A related stop matched nothing: the line above its name already says what it is. */}
-        {atStop && stop?.matched && stop.via !== "related" && <p className="why"><b>Matched:</b> {matchedText(stop.matched)}</p>}
+        {atStop && stop?.note && <p className="storynote">{stop.note}</p>}
+        {atStop && stop?.matched && stop.via === "match" && <p className="why"><b>Matched:</b> {matchedText(stop.matched)}</p>}
         {record.d && <p className="story">{record.d.replace(/\.?$/, ".")}</p>}
         {facts.length > 0 && <ul className="facts">{facts.map(f => <li key={f}>{f}</li>)}</ul>}
         {notes.map(f => {
@@ -133,7 +144,7 @@ export default function DetailsPanel({ record, source, journey, museums, known, 
         {atStop && stop && (
           <div className="bridge">
             {stop.next ? (
-              <><small>Next stop</small><b>{stop.next.n}</b>{nextStopSentence(stop.next)}</>
+              <><small>Next stop</small><b>{stop.next.n}</b>{nextStopSentence(stop.next, stop.via === "story")}</>
             ) : (
               <><small>Journey complete</small><b>Where to next?</b>Keep exploring the map freely, or ask for another journey.</>
             )}

@@ -13,7 +13,7 @@ import DetailsPanel from "./DetailsPanel";
 import Header from "./Header";
 import HelpDialog from "./HelpDialog";
 import JourneyStart from "./JourneyStart";
-import { matchedStops, type ActiveJourney, type JourneyResult } from "./journeys";
+import { matchedStops, stopYear, type ActiveJourney, type JourneyResult } from "./journeys";
 import MapStage, { type StopLabel } from "./MapStage";
 import { fy, isNatural, LAYERS, YEAR_MAX, YEAR_MIN, type Rec } from "./records";
 import SideMenu from "./SideMenu";
@@ -39,12 +39,16 @@ function store(storage: () => Storage, key: string, value: string): void {
 const local = () => localStorage, session = () => sessionStorage;
 
 const TIPS = (journey: ActiveJourney): TutorialTip[] => [
-  { target: "tm-map", side: "center", title: "Your journey is on the map", text: matchedStops(journey.stops) < journey.stops.length
+  { target: "tm-map", side: "center", title: "Your journey is on the map", text: journey.story
+      ? `“${journey.query}” has ${journey.stops.length} stops, chosen and put in order by hand. The numbered path is the order you will visit them. The map still moves as always: click any pin, drag to move, scroll to zoom.`
+      : matchedStops(journey.stops) < journey.stops.length
       ? `Only ${matchedStops(journey.stops)} of these places matches “${journey.query}” directly; the others are related to it. The numbered path is the order you will visit them. The map still moves as always: click any pin, drag to move, scroll to zoom.`
       : `We found ${journey.matches} places for “${journey.query}” and picked ${journey.stops.length}. The numbered path is the order you will visit them, oldest first. The map still moves as always: click any pin, drag to move, scroll to zoom.` },
   { target: "tm-time", side: "top", title: "Time travels with you", text: "The time bar slides to the year each place began. The small markers are your stops. Drag it whenever you like to see what existed when." },
   { target: "tm-side", side: "right", title: "Your stops and the usual filters", text: "Your stops are listed at the top of the side menu. Search and filters still work if you want to wander off the path." },
-  { target: "tm-details", side: "left", title: "A story at every stop", text: "Photos, a short story, a few facts and the reason the next stop follows. Use Next, or let it play by itself." },
+  { target: "tm-details", side: "left", title: "A story at every stop", text: journey.story
+      ? "Why the place is in the story, photos, a short description, a few facts and the way to the next stop. Use Next, or let it play by itself."
+      : "Photos, a short story, a few facts and the reason the next stop follows. Use Next, or let it play by itself." },
 ];
 
 // Shown to a visitor who chooses to explore: the two controls, with nothing about journeys.
@@ -182,10 +186,10 @@ export default function TimeMap({ revealed = true }: { revealed?: boolean }) { /
   const goToStop = useCallback((i: number) => {
     const j = journeyRef.current;
     if (!j || i < 0 || i >= j.stops.length) return;
-    const record = mapRecord(j.stops[i].record);
+    const record = mapRecord(j.stops[i].record), year = stopYear(j.stops[i]);
     setJourney({ ...j, index: i });
     setSelected(record);
-    if (record.sy != null) glideYear(record.sy, 1600);
+    if (year != null) glideYear(year, 1600);
   }, [mapRecord, glideYear]);
   const dismissWelcome = useCallback(() => {
     setWelcomeDue(false);
@@ -218,11 +222,11 @@ export default function TimeMap({ revealed = true }: { revealed?: boolean }) { /
     closeStart();
     showSources(result.stops.map(s => s.record));
     window.clearTimeout(begin.current);
-    const next: ActiveJourney = { query: result.query, matches: result.matches, stops: result.stops, index: -1 };
+    const next: ActiveJourney = { query: result.query, story: result.story, intro: result.intro, matches: result.matches, stops: result.stops, index: -1 };
     journeyRef.current = next;
     setJourney(next);
     setSelected(null);
-    const first = result.stops[0].record.sy;
+    const first = stopYear(result.stops[0]);
     if (first != null) glideYear(first, 1200);
     if (showTutorial ?? stored(local, TUTORIAL_KEY) !== "seen") {
       // The tutorial points at the side menu and the timeline, so both are opened for it; it then starts the first stop.
@@ -260,7 +264,7 @@ export default function TimeMap({ revealed = true }: { revealed?: boolean }) { /
 
   const stops = useMemo(() => (journey ? journey.stops.map(s => mapRecord(s.record)) : []), [journey?.stops, mapRecord]); // eslint-disable-line react-hooks/exhaustive-deps
   const atStop = Boolean(journey && selected && journey.index >= 0 && journey.stops[journey.index].record.id === selected.id);
-  const arrived: StopLabel | null = atStop && journey ? { record: selected!, number: journey.index + 1, image: journey.stops[journey.index].images?.[0] } : null;
+  const arrived: StopLabel | null = atStop && journey ? { record: selected!, number: journey.index + 1, year: stopYear(journey.stops[journey.index]), image: journey.stops[journey.index].images?.[0] } : null;
   const tips = useMemo(() => (journey ? TIPS(journey) : []), [journey?.stops]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (selected || helpOpen) dismissWelcome(); }, [selected, helpOpen, dismissWelcome]);
@@ -296,7 +300,7 @@ export default function TimeMap({ revealed = true }: { revealed?: boolean }) { /
           </MapStage>
           <TimeBar
             from={from} year={year} playing={playing} open={timeOpen} shown={shownSites} begun={begun}
-            stops={journey ? journey.stops.map(s => s.record.sy) : []} currentStop={journey?.index ?? -1}
+            stops={journey ? journey.stops.map(stopYear) : []} currentStop={journey?.index ?? -1}
             onYear={setYearNow} onFrom={setFromNow} onSpan={setSpan} onPlay={togglePlay} onToggle={() => setTimeOpen(o => !o)}
           />
         </main>

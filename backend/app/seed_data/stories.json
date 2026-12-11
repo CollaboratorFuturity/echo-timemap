@@ -1,0 +1,17 @@
+[
+  {
+    "id": "clocks",
+    "title": "Clocks: keeping time since prehistory",
+    "intro": "Long before clocks, people in Europe read the time from the sky. This story starts with the sun framed by the stones of Stonehenge, then goes up the towers of medieval towns, into the observatory that set the world's time, and on to the watchmakers of the Jura.",
+    "stops": [
+      {"id": "unesco-460", "year": -2500, "note": "The great stones of Stonehenge, raised around 2500 BCE, frame the sunrise at the summer solstice and the sunset at the winter solstice. The year was measured by the sun."},
+      {"id": "unesco-13", "year": 1240, "note": "Belfry bells told medieval towns when to work, trade, open the gates and cover the fires at night. The belfry of Bruges, raised around 1240, still rings its carillon over the market square."},
+      {"id": "unesco-45", "year": 1410, "note": "The astronomical clock on Prague's Old Town Hall was made in 1410. Besides the hours, its dial shows the positions of the sun and the moon in the sky. It is one of the oldest such clocks still working."},
+      {"id": "unesco-290", "year": 1473, "note": "Nicolaus Copernicus was born in Toruń in 1473. His book of 1543 put the sun, not the Earth, at the center: the day became the Earth turning, and the year its journey around the sun."},
+      {"id": "unesco-475", "year": 1675, "note": "The Royal Observatory at Greenwich was founded in 1675 to help ships find their longitude, which comes down to knowing the exact time. In 1884 its meridian became the world's zero of longitude, the basis of time zones."},
+      {"id": "unesco-283", "year": 1774, "note": "Between 1774 and 1781 the wool comber Eise Eisinga built a moving model of the solar system into the ceiling of his living room in Franeker. Driven by a pendulum clock, it is the oldest planetarium still working."},
+      {"id": "unesco-445", "year": 1794, "note": "After the fire of 1794, La Chaux-de-Fonds was rebuilt on a grid made for watchmaking, with rows of houses and wide windows to light the workbenches. Le Locle followed the same plan. Watches are still made here."},
+      {"id": "unesco-487", "year": 1957, "note": "The Lovell Telescope at Jodrell Bank, completed in 1957, has spent decades timing pulsars: collapsed stars that spin so regularly that the steadiest of them rival atomic clocks."}
+    ]
+  }
+]

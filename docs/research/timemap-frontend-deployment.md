@@ -171,7 +171,7 @@ Target server: medusa. Ports, tunnel and paths are in [SERVER-INFRASTRUCTURE.md]
 
 - **Theme (2026-12-10):** dark by default (`theme.ts`). The choice is stored under `tm-theme-choice` only when the toggle is used; the old `tm-theme` key is ignored, so a visitor who had picked light sees dark once. A light-theme visitor may see a dark flash while loading (`index.html` has the dark background). Not yet deployed.
 - **Timeline span, map view and journey bar (2026-12-10):** built and unit-tested, not tried in a browser and not deployed. The four journey buttons nearly fill the 384 px panel; at the 320 px panel (below 980 px) they may not fit on one line. See [Timeline span and map view](#timeline-span-and-map-view-2026-12-10).
-- **Overseas tiles (2026-12-11):** four tiles in a block moved toward the mainland. Built and unit-tested, frontend container rebuilt locally; not tried in a browser and not deployed. See [Overseas tiles](#overseas-tiles-2026-12-11).
+- **Overseas tiles (2026-12-11):** four tiles in a block moved toward the mainland. Checked in the browser on the local stack; not deployed. See [Overseas tiles](#overseas-tiles-2026-12-11).
 - Map chunk above Vite's 500 kB warning threshold (see TODO).
 - No security headers yet in `frontend/nginx.conf` (see TODO).
 - Camera controls have no on-screen equivalents and no touch rotate or zoom (see [Known limits](#known-limits)).

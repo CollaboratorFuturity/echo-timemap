@@ -129,9 +129,11 @@ export function relatedSentence(f: LinkFacts): { before: string; after: string }
 /** Why a journey stop was picked: the words it matched by, or none of them when it was found by meaning. */
 export const matchedText = (phrases: string[]) => (phrases.length ? phrases.join(", ") : "similar in meaning to your search");
 
-/** Why the next stop follows this one. */
-export function nextStopSentence(f: LinkFacts): string {
+/** Why the next stop follows this one. In a curated story the gap is between the years the stops stand for,
+ *  not the places' start years, so it is not said to "begin" then. */
+export function nextStopSentence(f: LinkFacts, story = false): string {
   const both = shared(f);
-  const timing = when(f.gap, "It begins");
+  const plain = when(f.gap, "").trim();
+  const timing = story ? plain.charAt(0).toUpperCase() + plain.slice(1) : when(f.gap, "It begins");
   return `${both ? `Shares ${both}. ` : ""}${timing ? `${timing}, ` : ""}${Math.max(1, Math.round(f.km)).toLocaleString("en")} km away.`;
 }

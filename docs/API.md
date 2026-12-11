@@ -27,7 +27,7 @@ For echo-timemap, every visitor-facing endpoint is public and read-only. Write o
   3. [Health](#health) - Health check
 -->
 
-1. [TimeMap](#timemap-apiv1) - Sources, map records, photos, related records, journeys, basemap
+1. [TimeMap](#timemap-apiv1) - Sources, map records, photos, related records, journeys, curated stories, basemap
 2. [Health](#health) - Health check
 
 ---
@@ -75,6 +75,8 @@ Public, read-only data for the map. Every route is rate-limited to `120/minute` 
 | `GET`  | `/api/v1/records/{id}/related` | Up to 8 related records, strongest link first, with the facts behind each link; `[]` if it has none; `404` if the id is unknown | Public |
 | `GET`  | `/api/v1/journeys/themes` | Names of the preset themes for the welcome card | Public |
 | `POST` | `/api/v1/journeys` | A guided journey for a free-text interest or a theme name: up to 7 dated stops in order of start year | Public |
+| `GET`  | `/api/v1/stories` | Curated stories for the journey card, in their order there, each with its number of stops | Public |
+| `GET`  | `/api/v1/stories/{id}` | A curated story as a journey: its stops in its own order, each with a note; `404` if the id is unknown | Public |
 | `GET`  | `/api/v1/basemap` | Country outlines and overseas inset tiles | Public |
 
 **Hidden overseas tiles.** The inset tiles named in the backend setting `HIDDEN_INSETS` are left out of `/basemap`, and the records drawn on them (`ov` with coordinates inside the tile's `bbox`) are left out of every public endpoint: `/records`, `/records/{id}` and its `/images` and `/related` (`404` for such a record; never listed as related), and journeys (never a stop or a detour). Nothing is deleted. Default since 2026-12-11: `martinique,curacao,polynesia,austral,bermuda,henderson,gough`, so only Greenland, the Azores, Madeira and the Canary Islands are shown, and 7 UNESCO records are hidden. An empty value shows everything (`backend/app/services/visibility.py`).
@@ -204,6 +206,50 @@ curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application
 | `themes` | Empty when there are stops. When there are fewer than 3 stops even with related places, `stops` is empty and this lists the preset themes to offer instead |
 
 Stop rules: a start year is required; at most two stops per country unless `country` is set; up to 7 stops. Search is by keyword and by meaning, then reranked (see [journey-search-deployment.md](research/journey-search-deployment.md), [vector-search-deployment.md](research/vector-search-deployment.md) and [reranker-deployment.md](research/reranker-deployment.md)).
+
+**Example: curated stories**
+
+A curated story is a journey put together by hand (`backend/app/seed_data/stories.json`, tables `stories` and `story_stops`): which places, in which order, and a note at each saying why it is there. It does not depend on search, and the side-menu filters do not apply to it. Its answer has the journey shape above, so the interface follows it the same way.
+
+```bash
+GET /api/v1/stories
+# Response:
+[{"id": "clocks", "title": "Clocks: keeping time since prehistory", "intro": "Long before clocks, people in Europe read the time from the sky. ...", "stops": 8}]
+
+GET /api/v1/stories/clocks
+# Response (shape; one of 8 stops shown):
+{
+  "query": "Clocks: keeping time since prehistory",
+  "story": "clocks",
+  "intro": "Long before clocks, people in Europe read the time from the sky. ...",
+  "matches": 8,
+  "themes": [],
+  "stops": [
+    {
+      "record": {"id": "unesco-45", "n": "Historic Centre of Prague", "sy": 1000, "...": "..."},
+      "via": "story",
+      "matched": [],
+      "note": "The astronomical clock on Prague's Old Town Hall was made in 1410. ...",
+      "year": 1410,
+      "images": ["..."],
+      "related": ["..."],
+      "next": {"id": "unesco-290", "n": "Medieval Town of Toruń", "km": 437.6, "gap": 63}
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+|-------|---------|
+| `story`, `intro` | The story's id and introduction. Absent from a search journey |
+| `query` | The story's title |
+| `matches` | Its number of stops |
+| `stops[].via` | Always `story` |
+| `stops[].note` | Why the place is in the story. Absent from a search journey |
+| `stops[].year` | The year of what the note tells, an integer, negative = BCE (Prague's clock: 1410; the record's own start year is 1000). The interface moves the timeline there. When the seed file gives none, the record's start year. Absent from a search journey |
+| `stops[].next.gap` | Counted between the stops' `year`s, not their start years |
+
+A stop on a hidden overseas tile is left out of the story and of its count in `/stories`.
 
 **Example: basemap**
 ```bash
@@ -337,11 +383,13 @@ See [PROGRESS.md](PROGRESS.md) for upcoming API features by phase.
 | `basemap_insets` | `key` | `label`, `bbox`, `tile`, `outline` (JSONB), `seq` |
 | `search_documents` | `record_id` | One row per record (FK to `records.id`, cascade); `text`, its searchable words; `keywords`, its topics in other languages; `other_names`, its name in other languages; `words`, generated search words; `embedding`, `embedding_model`. Computed, never edited or returned by the API |
 | `record_links` | `id` (serial) | One row per link from `a_id` to `b_id` (both FK to `records.id`, cascade); `score`, `distance_km`, `year_gap`, `shared_layer`, `shared_criteria`. Unique (`a_id`, `b_id`). Computed, never edited |
+| `stories` | `id` | Curated stories: `title`, `intro`, `seq` (order on the journey card). Seeded from `stories.json` when empty |
+| `story_stops` | (`story_id`, `position`) | One row per stop: `story_id` FK to `stories.id` (cascade), `position` (0 = first), `record_id` FK to `records.id` (cascade), `year` (nullable), `note` |
 | `record_images` | `id` (serial) | One row per photo; `record_id` FK to `records.id` (cascade), `position`, `source`, `commons_title`, `commons_url`, `author`, `license`, `width`, `height`, `remote_url`. Unique (`record_id`, `position`) |
 
-Migrations: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`, `7c2e9a41b6d5_record_images.py`, `b84d1f7a3c20_record_links.py`, `e3a9c5d2f118_search_documents.py`, `4d7b0e62a9f3_search_embeddings.py`, `a6c81d4f0b37_search_keywords.py`, `c2f5d90e7a14_search_words.py`. Seed: `backend/app/seed_data/*.json`, loaded on first start (3 sources, 509 records, 38 countries, 8 insets, 1,155 photo rows).
+Migrations: `backend/alembic/versions/33d890b0e3d2_timemap_tables.py`, `7c2e9a41b6d5_record_images.py`, `b84d1f7a3c20_record_links.py`, `e3a9c5d2f118_search_documents.py`, `4d7b0e62a9f3_search_embeddings.py`, `a6c81d4f0b37_search_keywords.py`, `c2f5d90e7a14_search_words.py`, `d5a3f7c91e62_search_phrases.py`, `f1b6c8e2a453_stories.py`. Seed: `backend/app/seed_data/*.json`, loaded on first start (3 sources, 509 records, 38 countries, 8 insets, 1,155 photo rows).
 
 ---
 
-**Last Updated:** 2026-12-02
+**Last Updated:** 2026-12-11
 **API Version:** v1

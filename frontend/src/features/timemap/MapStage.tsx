@@ -19,6 +19,7 @@ function finalMiddle(stage: HTMLElement) {
 export interface StopLabel {
   record: Rec;
   number: number;
+  year?: number | null; // the year the stop stands for (see journeys.stopYear)
   image?: RecordImage;
 }
 
@@ -103,7 +104,7 @@ export default function MapStage({ records, visible, from, year, selected, focus
         <div className="callout" ref={calloutRef} aria-hidden="true">
           {callout.image ? <img src={callout.image.thumb} alt="" /> : <span className="noimg" style={{ background: layerTint(callout.record.ht) }} />}
           <span>
-            <small>{`Stop ${callout.number}${callout.record.sy != null ? ` · ${fy(callout.record.sy)}` : ""}`}</small>
+            <small>{`Stop ${callout.number}${callout.year != null ? ` · ${fy(callout.year)}` : ""}`}</small>
             <b>{callout.record.n}</b>
           </span>
         </div>

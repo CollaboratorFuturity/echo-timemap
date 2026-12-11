@@ -131,10 +131,34 @@ async def related_stops(session: AsyncSession, matched: list[Record], allowed: d
     return sorted(found, key=lambda r: (r.start_year, r.seq))
 
 
-def _next_stop(current: Record, following: Record) -> dict:
+def _next_stop(current: Record, following: Record, gap: int | None = None) -> dict:
+    """Facts leading to the following stop. gap replaces the difference of start years (a story's own years)."""
     facts = describe(current, following)
-    return {"id": following.id, "n": following.name, "km": facts["distance_km"], "gap": facts["year_gap"],
+    return {"id": following.id, "n": following.name, "km": facts["distance_km"],
+            "gap": facts["year_gap"] if gap is None else gap,
             "layer": facts["shared_layer"], "criteria": facts["shared_criteria"]}
+
+
+async def stop_extras(session: AsyncSession, stops: list[Record], upload_dir: Path,
+                      hidden: set[str] | None) -> tuple[dict[str, list[dict]], dict[str, list[dict]]]:
+    """Each stop's downloaded photos, and a few related places off the path (never a stop, never hidden)."""
+    ids = [s.id for s in stops]
+    images: dict[str, list[dict]] = {i: [] for i in ids}
+    for row in (await session.scalars(
+        select(RecordImage).where(RecordImage.record_id.in_(ids)).order_by(RecordImage.record_id, RecordImage.position)
+    )).all():
+        if is_downloaded(row, upload_dir):
+            images[row.record_id].append(image_to_api(row))
+
+    related: dict[str, list[dict]] = {i: [] for i in ids}
+    for link, other in (await session.execute(
+        select(RecordLink, Record).join(Record, Record.id == RecordLink.b_id)
+        .where(RecordLink.a_id.in_(ids), RecordLink.b_id.not_in([*ids, *(hidden or ())]))
+        .order_by(RecordLink.score.desc(), RecordLink.distance_km)
+    )).all():
+        if len(related[link.a_id]) < DETOURS_PER_STOP:
+            related[link.a_id].append(link_to_api(link, other))
+    return images, related
 
 
 async def build_journey(
@@ -223,23 +247,7 @@ async def build_journey(
         doc = documents[stop.id]
         return matched_phrases(terms, doc.text, doc.other_names, doc.keywords, doc.words)
 
-    ids = [s.id for s in stops]
-    images: dict[str, list[dict]] = {i: [] for i in ids}
-    for row in (await session.scalars(
-        select(RecordImage).where(RecordImage.record_id.in_(ids)).order_by(RecordImage.record_id, RecordImage.position)
-    )).all():
-        if is_downloaded(row, upload_dir):
-            images[row.record_id].append(image_to_api(row))
-
-    related: dict[str, list[dict]] = {i: [] for i in ids}
-    for link, other in (await session.execute(
-        select(RecordLink, Record).join(Record, Record.id == RecordLink.b_id)
-        .where(RecordLink.a_id.in_(ids), RecordLink.b_id.not_in([*ids, *(hidden or ())]))
-        .order_by(RecordLink.score.desc(), RecordLink.distance_km)
-    )).all():
-        if len(related[link.a_id]) < DETOURS_PER_STOP:
-            related[link.a_id].append(link_to_api(link, other))
-
+    images, related = await stop_extras(session, stops, upload_dir, hidden)
     return {
         "query": query,
         "matches": len(ranked),

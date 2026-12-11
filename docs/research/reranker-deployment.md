@@ -74,7 +74,7 @@ How far to trust these numbers:
 
 What changed, each from a traced failure:
 
-- **Places the reranker finds far below its best are not stops** (`near_best`, margin 5). Margins 4 and 3 lost more good stops and left two queries without a journey. A place containing every query word is kept whatever its score: the reranker cannot see the hidden search words, and without this rule the windmills of Öland and the Beemster were dropped.
+- **Places the reranker finds far below its best are not stops** (`near_best`, margin 5). Margins 4 and 3 lost more good stops and left two queries without a journey. A place containing every query word is kept whatever its score: the reranker cannot see the hidden search words, and without this rule the windmills of Öland and the Beemster were dropped. Since 2026-12-11 the six preset themes skip the margin: it is measured from the best score, and Ironbridge, whose text echoes "Industrial revolution", scored so far above the rest that only two places stayed (see journey-search-deployment.md, Known issues).
 - **Related places complete a journey to 3, not 7.** With the margin, journeys got shorter and the related places filling them up were mostly wrong.
 - **Ranking by words matched, and "-ies" plurals** (`search.py`, see journey-search-deployment.md, Scoring).
 - **The margin never takes a journey away.** "places to learn about printing" matches two places; the margin left one, which has one related place, so the visitor got the themes. Now all candidates are used when the close ones make no journey.

@@ -27,7 +27,8 @@ async def seeded(client):
 async def test_seed_counts(seeded):
     images = _seed_file("images") if (SEED_DIR / "images.json").exists() else []
     assert seeded.pop("links") > 0  # computed from the records; exact figures are checked in test_links.py
-    assert seeded == {"sources": 3, "records": 600, "countries": 43, "insets": 11, "images": len(images), "search": 600}
+    assert seeded == {"sources": 3, "records": 600, "countries": 43, "insets": 11, "images": len(images), "search": 600,
+                      "stories": len(_seed_file("stories"))}
 
 
 @pytest.mark.asyncio

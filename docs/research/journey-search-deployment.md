@@ -1,6 +1,6 @@
 # Journey Search (keyword) -- Deployment
 
-**Status:** Built (backend 2026-11-23, interface 2026-11-24), verified on the local Docker stack; not yet on medusa. This document covers the keyword half; search by meaning is in [vector-search-deployment.md](./vector-search-deployment.md). The journey interface is built (`frontend/src/features/timemap/JourneyStart.tsx` for the welcome card, `DetailsPanel.tsx` for the stops, `flatMap.js` for the path): it sends the side-menu filters with the query, and when fewer than 3 places match it shows the preset themes.
+**Status:** Built (backend 2026-11-23, interface 2026-11-24; curated stories 2026-12-11), verified on the local Docker stack; not yet on medusa. This document covers the keyword half; search by meaning is in [vector-search-deployment.md](./vector-search-deployment.md). The journey interface is built (`frontend/src/features/timemap/JourneyStart.tsx` for the welcome card, `DetailsPanel.tsx` for the stops, `flatMap.js` for the path): it sends the side-menu filters with the query, and when fewer than 3 places match it shows the preset themes.
 **Design:** [guided-discovery-analysis.md](./guided-discovery-analysis.md) section 7.
 
 ## What it does
@@ -81,6 +81,27 @@ Three more columns of `search_documents` are searched by keyword and shown only 
 - A record matching more of the query's words comes first: "Moorish palaces" puts Sintra and the Alhambra (both words) before the palaces that match one; the reranker can still mix them afterwards. Among records matching as many words, a word counts more when it is rare across the records, and three times as much when it is in the record's name. Until 2026-11-25 only the sum counted, so a common word in a name ("Palace of Versailles", "Old Town") outranked places matching every word.
 - Words of 6 letters or more also match by prefix ("industr" finds "industrial"); shorter words must match whole, so "roman" does not find "romanesque".
 - A theme name sent as `q` is replaced by the theme's stored words (`THEMES` in `journeys.py`).
+- A theme skips the reranker margin (`near_best`, see reranker-deployment.md): its words were chosen by hand, and the reranker reads only its name, which one description can echo word for word. The reranker still has its say in the order.
+
+## Curated stories (2026-12-11)
+
+A curated story is a journey put together by hand, beside the six themes (which are stored searches). It exists for stories search cannot tell: the places of "Clocks: keeping time since prehistory" share no word (Stonehenge is a stone circle, Greenwich an observatory), so no query brings them together, and a search result changes whenever records are added (as "Industrial revolution" did with the UK sites).
+
+| Part | Where |
+|------|-------|
+| Content | `backend/app/seed_data/stories.json`: per story `id`, `title`, `intro`, and `stops` in order, each `{"id": record id, "year": integer or omitted, "note": text}` |
+| Tables | `stories` (`id`, `title`, `intro`, `seq`) and `story_stops` (`story_id`, `position`, `record_id`, `year`, `note`); migration `f1b6c8e2a453_stories.py` |
+| Loading | `seed_stories()` in `app/services/seed.py`: on first start and whenever `stories` is empty. A stop naming an unknown record stops the load with an error instead of being skipped |
+| Endpoints | `GET /api/v1/stories` (list with stop counts), `GET /api/v1/stories/{id}` (journey shape), `app/services/stories.py` |
+| Interface | `JourneyStart.tsx` (section "Curated stories" below the theme chips), `DetailsPanel.tsx` (introduction, the note at each stop), `journeys.stopYear` (timeline, stop list, map label) |
+
+Rules:
+
+- The stops keep the story's order; nothing is sorted, filtered by country or capped at 7. The side-menu filters do not apply. A place on a hidden overseas tile is left out.
+- `year` is the year of what the note tells: Prague's stop is the clock of 1410, while the record (the historic center) starts in 1000. The timeline glides there and the "next stop" line counts from it ("63 years later, 438 km away", without "It begins"). Without a `year`, the record's start year.
+- The note replaces the "Matched:" line; the place's own description follows it unchanged.
+
+The first story, "Clocks: keeping time since prehistory", has 8 stops: Stonehenge (2500 BCE), the belfry of Bruges, the astronomical clock of Prague, Copernicus in Toruń, Greenwich, the Eisinga Planetarium, La Chaux-de-Fonds and Le Locle, Jodrell Bank (1957). Drafted with 13 stops; Newgrange, Maeshowe, Bourges, Bern and Strasbourg were taken out the same day by the owner. Its notes and years were written from the records and general knowledge and are drafts until someone checks them (see TODO).
 
 ## Differences from the design
 
@@ -107,6 +128,7 @@ They depend only on the `records` table and the two files of hidden search words
 | Measure a change to search | `make search-check` and `make search-check-holdout` (are the expected places there?), `make search-graded` (does every stop fit? 60 queries graded place by place). Grade the stops it lists as not graded yet by the rules in `search_graded.json` and add them; do not tune against its `check` set |
 | Try a journey | `curl -X POST http://localhost:8000/api/v1/journeys -H "Content-Type: application/json" -d '{"q": "Roman engineering"}'` |
 | Add or change a theme | Edit `THEMES` in `backend/app/services/journeys.py`, rebuild the backend |
+| Add or change a curated story | Edit `backend/app/seed_data/stories.json`, rebuild the backend (`sudo docker compose up -d --build backend`), then `make stories-reload`. Check with `curl http://localhost:8000/api/v1/stories/<id>` |
 
 ## Verification (2026-11-23, local Docker stack)
 
@@ -127,6 +149,7 @@ They depend only on the `records` table and the two files of hidden search words
 
 - **"Matched:" shows weak matches (seen 2026-12-10).** "holy buildings with tall coloured windows" gives stops that matched only "Holy"; "lieux de silence et de prière" matches the French word "lieux" ("places") in other names. The matches behaved this way before; now they are visible.
 - **`unesco-41` carries another site's UNESCO ID (found 2026-12-10).** The record is "Defence Systems of Međimurje" (Croatia), its listing link is `whc.unesco.org/en/list/1700`, and its other names and photos, fetched by that ID, are of the Landmarks of the Ancient Kingdom of Saba (Yemen). See `docs/TODO.md`.
+- **Fixed 2026-12-11: a theme cut short by one place, a theme with the wrong words.** After the UK sites came in, "Industrial revolution" gave Ironbridge, Wallonia and one related place: Ironbridge's description calls it the "symbol of the Industrial Revolution", so the reranker scored it +2.2 and every continental site 6 to 11 points lower, beyond the margin of 5. Themes now skip the margin; the journey is Nord-Pas de Calais, Ironbridge, Blaenavon, Wallonia, Zollverein, the Four Lifts and Zeche Hannover. "Prehistoric art" searched for "prehistoric cave megalithic neolithic palaeolithic bronze" and left out Altamira: the Antequera dolmens and the Mediterranean rock art took Spain's two places, and a burial site and a flint mine got in. Its words are now "prehistoric cave rock art painting carving engraving palaeolithic"; the journey is Swabian Jura, Altamira, Vézère, Côa Valley, Valcamonica, the Mediterranean rock art and Tanum. Tried and not taken: measuring the margin from the 2nd or 3rd best score for every search (search check 46 and 47 of 48, but wrong stops in the graded check set, related places left out, 13% and 15% instead of 8%).
 - **Fixed 2026-12-03: themes answered as place names.** Until then the place-name rule also applied to a theme's stored words: "salt" made "Wine and farming" a search for salt. A theme's words now never name a place. The test "every preset theme gives at least 3 stops" had passed throughout, because it does not look at which stops; `make search-check` now has expected places for each theme.
 - **A place near the named one can come first.** "catedral de Burgos" matches Burgos Cathedral and the Archaeological Site of Atapuerca, whose description mentions Burgos. Stops are in time order, so the journey starts at Atapuerca.
 - **A foreign word that happens to be a word of one record's name is taken for a named place.** Other names in seven languages make this more likely. Not seen in the check after 2026-11-25 ("arte" is now a generic word through the glossary).

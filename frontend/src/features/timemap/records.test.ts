@@ -102,6 +102,10 @@ describe("sentences about a link between two places", () => {
   it("explains why the next stop follows", () => {
     expect(nextStopSentence({ id: "x", n: "Notre-Dame Cathedral in Tournai", km: 593.2, gap: 72 })).toBe("It begins 72 years later, 593 km away.");
     expect(nextStopSentence({ id: "x", n: "Earlier place", km: 12, gap: -1, layer: "religion" })).toBe("Shares the religion theme. It begins 1 year earlier, 12 km away.");
+    // In a curated story the years are the story's, not the places' start years.
+    expect(nextStopSentence({ id: "x", n: "Old City of Berne", km: 640.4, gap: 57 }, true)).toBe("57 years later, 640 km away.");
+    expect(nextStopSentence({ id: "x", n: "Same year", km: 3, gap: 0 }, true)).toBe("Around the same time, 3 km away.");
+    expect(nextStopSentence({ id: "x", n: "Undated", km: 3 }, true)).toBe("3 km away.");
   });
 });
 

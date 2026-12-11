@@ -89,18 +89,29 @@ class NextStopOut(BaseModel):
 
 class StopOut(BaseModel):
     record: RecordOut
-    via: str = Field("match", description='"match": the place is about what was asked. "related": it was added because it is related to a matching stop, when fewer than 3 places match')
+    via: str = Field("match", description='"match": the place is about what was asked. "related": it was added because it is related to a matching stop, when fewer than 3 places match. "story": a stop of a curated story')
     matched: list[str] = Field(default_factory=list, description="The words or phrases of this place that match the search, as written in its text or its hidden search words. Empty for a place found by meaning, and for a related place")
+    note: str | None = Field(None, description="Curated story only: why the place is in the story")
+    year: int | None = Field(None, description="Curated story only: the year of what the note tells (negative = BCE), which can differ from the place's start year")
     images: list[ImageOut]
     related: list[RelatedOut] = Field(description="Related places that are not stops of this journey")
     next: NextStopOut | None = Field(None, description="Facts leading to the following stop; absent on the last stop")
 
 
 class JourneyOut(BaseModel):
-    query: str
-    matches: int = Field(description="How many records matched before the stops were chosen")
-    stops: list[StopOut] = Field(description="Matching stops in order of start year, then any related stops in order of start year; empty when there are fewer than 3 in all")
+    query: str = Field(description="What was asked; for a curated story, its title")
+    story: str | None = Field(None, description="Curated story only: the story's id")
+    intro: str | None = Field(None, description="Curated story only: its introduction")
+    matches: int = Field(description="How many records matched before the stops were chosen; for a curated story, its number of stops")
+    stops: list[StopOut] = Field(description="Search: matching stops in order of start year, then any related stops in order of start year; empty when there are fewer than 3 in all. Curated story: its stops in the story's order")
     themes: list[str] = Field(description="Preset themes to offer instead, when there are no stops")
+
+
+class StoryOut(BaseModel):
+    id: str = Field(description="Send to GET /stories/{id} to follow the story")
+    title: str
+    intro: str
+    stops: int = Field(description="Number of stops")
 
 
 class InsetOut(BaseModel):

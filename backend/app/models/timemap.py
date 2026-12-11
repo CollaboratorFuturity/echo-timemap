@@ -128,6 +128,35 @@ class SearchDocument(Base):
     embedding_model: Mapped[str | None] = mapped_column(String(120))  # which model produced it
 
 
+class Story(Base):
+    """A curated story: places chosen and put in order by hand, each with a note on why it belongs.
+
+    Unlike a theme (a stored search, app/services/journeys.py THEMES), a story does not depend on search.
+    Seeded from seed_data/stories.json.
+    """
+
+    __tablename__ = "stories"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)  # slug, e.g. "clocks"
+    title: Mapped[str] = mapped_column(String(200))
+    intro: Mapped[str] = mapped_column(Text)
+    seq: Mapped[int] = mapped_column(Integer, index=True)  # order on the journey card
+
+
+class StoryStop(Base):
+    """One stop of a story, in the story's own order."""
+
+    __tablename__ = "story_stops"
+
+    story_id: Mapped[str] = mapped_column(ForeignKey("stories.id", ondelete="CASCADE"), primary_key=True)
+    position: Mapped[int] = mapped_column(Integer, primary_key=True)  # 0 = first stop
+    record_id: Mapped[str] = mapped_column(ForeignKey("records.id", ondelete="CASCADE"), index=True)
+    # The year of what this stop tells (Prague's clock: 1410), not the place's start year (the town: 1000).
+    # Integer, negative = BCE. The timeline goes there; null means the place's own start year.
+    year: Mapped[int | None] = mapped_column(Integer)
+    note: Mapped[str] = mapped_column(Text)  # why the place is in the story, shown at the stop
+
+
 class Country(Base):
     """Basemap outline: one country with its polygon rings as [lon, lat] pairs."""
 
