@@ -43,6 +43,8 @@ services:
       RERANKER_ENABLED: ${RERANKER_ENABLED:-true}
       RERANKER_THREADS: ${RERANKER_THREADS:-4}
       RERANKER_CACHE_SIZE: ${RERANKER_CACHE_SIZE:-20000}
+      # Overseas tiles left off the map (backend/app/core/config.py). "-" not ":-": an empty value in .env shows every tile.
+      HIDDEN_INSETS: ${HIDDEN_INSETS-martinique,curacao,polynesia,austral,bermuda,henderson,gough}
     volumes:
       - uploads:/app/uploads
     ports:

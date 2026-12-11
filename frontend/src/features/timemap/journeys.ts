@@ -24,7 +24,7 @@ export interface JourneyResult {
 
 /** The side-menu filters; a journey only visits records they allow. */
 export interface JourneyFilters {
-  sources: string[];
+  sources: string[] | null; // null = every source
   layers: string[] | null;
   country: string | null;
 }

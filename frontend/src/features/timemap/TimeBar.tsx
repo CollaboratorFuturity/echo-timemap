@@ -115,7 +115,7 @@ export default function TimeBar({ from, year, playing, open, shown, begun, stops
         </button>
         <div className="yr">
           <b>{spanned ? `${fy(from)} – ${fy(year)}` : fy(year)}</b>
-          <span>{spanned ? "Span" : "Sweep year"} · {begun} of {shown.length} sites begun</span>
+          <span>{spanned ? "Span" : "Sweep year"} · {shown.length ? `${begun} of ${shown.length} sites begun` : "no sites shown"}</span>
         </div>
         <div className="eras" role="group" aria-label="Jump to era. Press an era again to show only that era; hold Shift, Command or Control to add an era or take it out">
           {ERAS.map(([name], i) => {

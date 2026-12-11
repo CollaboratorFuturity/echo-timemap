@@ -41,8 +41,17 @@ class Settings(BaseSettings):
     # about 650 searches of 30 candidates and a few MB of memory. 0 = remember nothing.
     RERANKER_CACHE_SIZE: int = 20000
 
+    # Overseas tiles left off the public map, by key in basemap_insets (comma-separated). The records placed
+    # on them are hidden too (app/services/visibility.py); nothing is deleted. Empty = every tile is shown.
+    # Since 2026-12-11 only Greenland, the Azores, Madeira and the Canary Islands are shown.
+    HIDDEN_INSETS: str = "martinique,curacao,polynesia,austral,bermuda,henderson,gough"
+
     # Sent to Wikimedia when collecting and downloading record photos (their policy asks for a contact)
     IMAGES_USER_AGENT: str = "echo-timemap/0.1 (https://5dtimemap.echoimmersive.eu; ECHO project)"
+
+    @property
+    def hidden_insets(self) -> set[str]:
+        return {key.strip() for key in self.HIDDEN_INSETS.split(",") if key.strip()}
 
     @property
     def cors_origins(self) -> list[str]:

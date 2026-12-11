@@ -223,7 +223,7 @@ Settled in the mock-up. It keeps the current organization of the page: side menu
 | Side menu | Retractable. Sections fold: Your journey (stops), Search, Country (custom dropdown with site counts), Data sources, Heritage layer with All / None |
 | Map | Flat, seen from straight above, north up. Drag moves it, the wheel zooms, pins are clickable. White land with thin borders and a soft shadow on a pale dotted sea |
 | Markers | Flat dots, one size, color = heritage layer, white rim. Ring = period not standardized. Smaller and faded = not yet begun at the chosen year. Numbered badges for journey stops |
-| Inset tiles | One block of equal tiles, two per row, west of the mainland |
+| Inset tiles | One block of equal tiles, two per row, west of the mainland (since 2026-12-11: four tiles, below Iceland and west of Ireland) |
 | Timeline | Retractable strip. Hidden by default; opened during the tutorial; the visitor can open it any time. Stop markers appear on it during a journey |
 | Details panel | Photo gallery (crossfade with slow zoom, credit under each photo), description, facts, "Did you know?" notes with a detour link, "Next stop" line, ← Previous / Play / Next → / × (the × ends the journey from any stop; until 2026-12-10 a row of stop dots stood left of the buttons) |
 | Themes | Light (default) and dark, using the Immersive ECHO palette |

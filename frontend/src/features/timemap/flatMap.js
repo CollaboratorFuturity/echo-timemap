@@ -27,8 +27,13 @@ const STOP_DIST = 52;                  // zoom level when flying to a journey st
 const SAMPLES = 28;                    // points per leg of the journey path
 const SIZE = { begun: 18, waiting: 13, stop: 27, selected: 32 };   // marker diameters in screen pixels
 
-// Overseas territories: a block of equal tiles, two per row, in the Atlantic west of the mainland.
-const INSET = { width: 10, depth: 8, gapX: 2, gapZ: 3.4, left: -43, top: -47 };
+// Overseas territories: a block of equal tiles in the Atlantic west of the mainland, two per row, or three
+// per row when there are more than eight (the block would otherwise reach below the mainland).
+// Two per row: the block sits close to the mainland, below Iceland and west of Ireland, about 5 units off
+// the Irish coast. Three per row: the block is wider and taller, so it starts further west, below Iceland,
+// which the right-hand column would otherwise touch.
+const INSET = { width: 10, depth: 8, gapX: 2, gapZ: 3.4 };
+const insetLayout = count => (count > 8 ? { columns: 3, left: -43, top: -42 } : { columns: 2, left: -28, top: -40 });
 
 const SKIN = {
   light: { land: 0xfffefa, shadow: 0xe7def1, coast: 0xa796bd, tile: 0xffffff, frame: 0xa796bd, outline: 0x6b5a85, path: 0x202124, ghost: 0x9aa8ba, ink: "#202124", badge: "#FFFFFF" },
@@ -71,10 +76,10 @@ export function createFlatMap(wrap, data, on) {
   let skin = SKIN.light;
 
   // ---- where things are ----
-  const insets = {};
+  const insets = {}, layout = insetLayout(Object.keys(data.insets).length);
   Object.entries(data.insets).forEach(([key, it], i) => {
-    const col = i % 2, row = Math.floor(i / 2);
-    insets[key] = { ...it, tile: [INSET.left + INSET.width / 2 + col * (INSET.width + INSET.gapX), INSET.top + INSET.depth / 2 + row * (INSET.depth + INSET.gapZ), INSET.width, INSET.depth] };
+    const col = i % layout.columns, row = Math.floor(i / layout.columns);
+    insets[key] = { ...it, tile: [layout.left + INSET.width / 2 + col * (INSET.width + INSET.gapX), layout.top + INSET.depth / 2 + row * (INSET.depth + INSET.gapZ), INSET.width, INSET.depth] };
   });
   const insetXZ = (key, lat, lon) => {
     const it = insets[key], [a, b, c, d] = it.bbox, [sx, sz, w, dp] = it.tile;
@@ -152,7 +157,7 @@ export function createFlatMap(wrap, data, on) {
   let year = 2025, from = -Infinity, selectedId = null, tour = [], tourIds = new Set(), at = -1, follow = null;
 
   // ---- camera ----
-  const home = { tx: -8, tz: -4, dist: 100 }, limit = { min: 30, max: 110 };
+  const home = { tx: CX - TGT_X, tz: CZ - TGT_Z, dist: 70 }, limit = { min: 30, max: 110 };   // opens on continental Europe
   const view = { ...home };
   let fly = null, drag = null, moved = false, aspect = 1;
   let edges = null;   // the element's box on screen (left, right, top, bottom) and size when the canvas was last sized
@@ -328,7 +333,7 @@ export function createFlatMap(wrap, data, on) {
     const widthChanged = !edges || w !== edges.w;
     edges = { left: box.left, right: box.right, top: box.top, bottom: box.bottom, w, h };
     rndr.setSize(w, h); aspect = w / h;
-    home.dist = Math.max(37, 63 / aspect) / VIEW_H; limit.max = Math.max(home.dist * 1.06, view.dist);   // never zooms in on its own
+    home.dist = Math.max(24, 30 / aspect) / VIEW_H; limit.max = Math.max(Math.max(37, 63 / aspect) / VIEW_H * 1.06, view.dist);   // zooms out far enough for the overseas tiles;   // never zooms in on its own
     if (!moved && !fly && widthChanged) view.dist = home.dist;
     // Resizing the canvas clears it, and the browser may paint before the next frame: the map would blink
     // (opening the timeline resizes it many times). So it is drawn again here, before that paint.

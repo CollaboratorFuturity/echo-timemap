@@ -1,6 +1,6 @@
 # TimeMap Database and API -- Deployment
 
-**Status:** Deployed 2026-11-09 on medusa (see timemap-frontend-deployment.md for the server steps). Verified on PostgreSQL 16 in the sandbox 2026-11-05.
+**Status:** Deployed 2026-11-09 on medusa (see timemap-frontend-deployment.md for the server steps). Verified on PostgreSQL 16 in the sandbox 2026-11-05. European countries added 2026-12-11, local only: a deployed database needs `make seed-reset` to load them.
 
 ## Components
 
@@ -46,10 +46,27 @@ Güímar (Tenerife) is flagged `ov: true` so it draws on the Canary Islands tile
 
 Cross-check of the remaining 66 `photon` pins against OpenStreetMap by name: 37 matched, 35 of them within 1 km and 2 within 2.4 km (National Museum of Ireland and Prague City Museum, both multi-site); 29 had no name match in OpenStreetMap and keep their automatic coordinates.
 
+## European countries added (2026-12-11)
+
+The 402 UNESCO sites of the handoff cover exactly the 27 EU member states. The map is meant to be European, so the World Heritage sites of 14 more countries were added: United Kingdom 35, Switzerland 13, Norway 8, Ukraine 8, Bosnia and Herzegovina 5, Albania 4, Montenegro 4, Serbia 4, Iceland 3, North Macedonia 2, Vatican City 2, Andorra 1, Moldova 1, San Marino 1. Together 91 records (`unesco-402` to `unesco-492`), 493 UNESCO sites, 600 records.
+
+Left out until decided (see `docs/TODO.md`): Belarus, Turkey, Georgia, Armenia, Azerbaijan, Russia, and the Medieval Monuments in Kosovo (listed by UNESCO under Serbia). Liverpool is not included: it was removed from the World Heritage List in 2021.
+
+1. **Dev machine, terminal, project root:** `docker run --rm -v "$PWD/backend:/app" -w /app echo-timemap-backend python scripts/fetch_unesco.py` writes `backend/scripts/unesco_wikidata.json`: every Wikidata item with a World Heritage ID (`P757`) in one of the 14 countries (`P17`), with labels, coordinates, criteria (`P2614`), year of inscription (qualifier of `P1435`), website and location. Wikidata is CC0. 95 site-and-country pairs; four were not used (Liverpool, Kosovo, and two country errors on Wikidata, listed under `left_out` in the draft).
+2. `backend/scripts/unesco_new_sites.json` holds the fields that need judgment, one entry per site and country: official name, city, coordinates and their source, year that country's part was inscribed, period (`ap`, `sy`, `ey`, `og`, `cf`, `fl`), heritage layer, one-line description. **Drafted by Claude (a language model) on 2026-12-11 and not yet reviewed by a person.**
+3. **Same place:** `... python scripts/add_unesco_sites.py` merges them into `records.json`. Criteria, category (Cultural, Natural, Mixed, from the criteria) and website come from the Wikidata facts. UNESCO records stay in order of country, and `seq` is renumbered for all records in file order; ids of existing records are unchanged and no existing record changed otherwise. The script prints where the draft's year of inscription differs from Wikidata's: 7 places, all one country's part added after the first inscription (Beech Forests in Albania 2017, Bosnia and Herzegovina, North Macedonia and Switzerland 2021; Ohrid in Albania 2019; Moravian Church Settlements in the United Kingdom 2024; the Holy See's properties in Rome 1990), as for the EU records of the same sites.
+
+Conventions followed from the EU records: a site that spans several countries is one record per country, placed at one of its parts in that country; a natural site without a known start has `ap` "natural formation" and no `sy`; the Beech Forests are "Post-glacial", -10000; an ongoing period ends in 2025.
+
+**Coordinates and `gx`.** New records carry `gx`: `wikidata` (the site's own item, or the item of its part in that country, named in the draft's `coord_from`) or `manual` (one record: the Albanian part of the Ohrid region, placed at Lin by hand). The 402 EU sites still have no `gx` (TODO).
+
+**Base map.** `countries.json` gained Serbia, Kosovo, Malta, Georgia and Andorra (43 countries), from Natural Earth 1:50m admin-0 (public domain), simplified to the detail of the existing outlines (Douglas-Peucker at 0.03°, rounded to 0.1°). Serbia was needed for the new sites; Kosovo, Malta and Georgia already had museums (Malta also 3 UNESCO sites) that sat on blank sea; Andorra left a hole between France and Spain. San Marino and the Vatican lie on Italy's outline. `insets.json` gained three tiles for UK overseas sites, with Natural Earth 1:10m outlines: Bermuda, Henderson Island, Gough Island (11 tiles). The tile block in `flatMap.js` now has three columns and starts lower, below Iceland.
+
 ## Operations
 
 | Task | Machine, command |
 |------|------------------|
+| Show hidden overseas tiles again (and the places on them) | Server or dev: `HIDDEN_INSETS=` (empty) in `.env`, then `sudo docker compose up -d backend`; or list only the tiles to keep hidden. No reseed |
 | Reload seed data (wipes TimeMap tables) | Server or dev, project root: `make seed-reset` |
 | Seed by hand only if empty | Server or dev, project root: `sudo docker compose exec backend python -m app.services.seed` |
 | Count rows | Server or dev, project root: `sudo docker compose exec db psql -U echo_timemap -c "select src, count(*) from records group by src;"` |

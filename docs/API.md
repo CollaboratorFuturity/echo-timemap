@@ -77,6 +77,8 @@ Public, read-only data for the map. Every route is rate-limited to `120/minute` 
 | `POST` | `/api/v1/journeys` | A guided journey for a free-text interest or a theme name: up to 7 dated stops in order of start year | Public |
 | `GET`  | `/api/v1/basemap` | Country outlines and overseas inset tiles | Public |
 
+**Hidden overseas tiles.** The inset tiles named in the backend setting `HIDDEN_INSETS` are left out of `/basemap`, and the records drawn on them (`ov` with coordinates inside the tile's `bbox`) are left out of every public endpoint: `/records`, `/records/{id}` and its `/images` and `/related` (`404` for such a record; never listed as related), and journeys (never a stop or a detour). Nothing is deleted. Default since 2026-12-11: `martinique,curacao,polynesia,austral,bermuda,henderson,gough`, so only Greenland, the Azores, Madeira and the Canary Islands are shown, and 7 UNESCO records are hidden. An empty value shows everything (`backend/app/services/visibility.py`).
+
 **Example: sources**
 ```bash
 GET /api/v1/sources
@@ -84,7 +86,7 @@ GET /api/v1/sources
 # Response:
 [
   {"id": "unesco", "label": "UNESCO World Heritage", "kind": "site", "shape": "sphere",
-   "color": null, "defaultOn": true, "note": "Marker color = heritage layer; height = start year"},
+   "color": null, "defaultOn": false, "note": "Marker color = heritage layer; height = start year"},
   {"id": "nemo", "label": "NE-MO museums", "kind": "point", "shape": "diamond",
    "color": "#E0A93B", "defaultOn": true, "note": "Museums, height = founding year"},
   {"id": "echo", "label": "ECHO Consortium", "kind": "point", "shape": "cube",

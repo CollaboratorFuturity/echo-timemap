@@ -1,0 +1,7066 @@
+[
+ {
+  "wh_id": "99",
+  "country": "Albania",
+  "own": [
+   {
+    "item": "Q2215414",
+    "label": "Natural and Cultural Heritage of the Ohrid region",
+    "description": "World Heritage Site in North Macedonia",
+    "countries": [
+     "North Macedonia",
+     "Albania"
+    ],
+    "coords": [
+     [
+      41.1181,
+      20.8133
+     ],
+     [
+      40.9007,
+      20.664
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iii",
+     "iv",
+     "vii",
+     "iii",
+     "iv",
+     "vii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Ohrid Municipality",
+     "Struga Municipality",
+     "Debarca Municipality"
+    ],
+    "enwiki": "Natural and Cultural Heritage of the Ohrid Region (Albania)"
+   },
+   {
+    "item": "Q2215414",
+    "label": "Natural and Cultural Heritage of the Ohrid region",
+    "description": "World Heritage Site in North Macedonia",
+    "countries": [
+     "North Macedonia",
+     "Albania"
+    ],
+    "coords": [
+     [
+      41.1181,
+      20.8133
+     ],
+     [
+      40.9007,
+      20.664
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iii",
+     "iv",
+     "vii",
+     "iii",
+     "iv",
+     "vii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Ohrid Municipality",
+     "Struga Municipality",
+     "Debarca Municipality"
+    ],
+    "enwiki": "Natural and Cultural Heritage of the Ohrid Region (Albania)"
+   },
+   {
+    "item": "Q2215414",
+    "label": "Natural and Cultural Heritage of the Ohrid region",
+    "description": "World Heritage Site in North Macedonia",
+    "countries": [
+     "North Macedonia",
+     "Albania"
+    ],
+    "coords": [
+     [
+      41.1181,
+      20.8133
+     ],
+     [
+      40.9007,
+      20.664
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iii",
+     "iv",
+     "vii",
+     "iii",
+     "iv",
+     "vii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Ohrid Municipality",
+     "Struga Municipality",
+     "Debarca Municipality"
+    ],
+    "enwiki": "Natural and Cultural Heritage of the Ohrid Region (Albania)"
+   },
+   {
+    "item": "Q2215414",
+    "label": "Natural and Cultural Heritage of the Ohrid region",
+    "description": "World Heritage Site in North Macedonia",
+    "countries": [
+     "North Macedonia",
+     "Albania"
+    ],
+    "coords": [
+     [
+      41.1181,
+      20.8133
+     ],
+     [
+      40.9007,
+      20.664
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iii",
+     "iv",
+     "vii",
+     "iii",
+     "iv",
+     "vii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Ohrid Municipality",
+     "Struga Municipality",
+     "Debarca Municipality"
+    ],
+    "enwiki": "Natural and Cultural Heritage of the Ohrid Region (Albania)"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "569",
+  "country": "Albania",
+  "own": [
+   {
+    "item": "Q3664670",
+    "label": "Historic Centres of Berat and Gjirokastër",
+    "description": "World Heritage Site in Albania",
+    "countries": [
+     "Albania"
+    ],
+    "coords": [
+     [
+      40.0742,
+      20.1408
+     ],
+     [
+      40.7079,
+      19.9383
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2005,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Berat",
+     "Gjirokastër"
+    ],
+    "enwiki": "Historic Centres of Berat and Gjirokastër"
+   }
+  ],
+  "components_here": 2,
+  "components_sample": [
+   {
+    "item": "Q64418451",
+    "label": "historic center of Gjirokastra",
+    "description": "historic center of Gjirokastra, Albania",
+    "countries": [
+     "Albania"
+    ],
+    "coords": [
+     [
+      40.0742,
+      20.1408
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Gjirokastër municipality"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64418433",
+    "label": "historic center of Berat",
+    "description": "historic center of Berat, Albania",
+    "countries": [
+     "Albania"
+    ],
+    "coords": [
+     [
+      40.7022,
+      19.9469
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Berat Municipality"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "570",
+  "country": "Albania",
+  "own": [
+   {
+    "item": "Q188694",
+    "label": "Butrint",
+    "description": "ancient city of Albania",
+    "countries": [
+     "Albania"
+    ],
+    "coords": [
+     [
+      39.7571,
+      20.0166
+     ]
+    ],
+    "criteria": [
+     "iii"
+    ],
+    "inscribed": 1992,
+    "removed": null,
+    "website": "https://www.butrint.al/",
+    "located_in": [
+     "Sarandë municipality",
+     "Vlorë County"
+    ],
+    "enwiki": "Butrint"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1133",
+  "country": "Albania",
+  "own": [
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q2254455",
+    "label": "Sonian Forest",
+    "description": "forest southeast of Brussels, Belgium",
+    "countries": [
+     "Q31"
+    ],
+    "coords": [
+     [
+      50.7706,
+      4.4467
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.foret-de-soignes.be",
+    "located_in": [
+     "Brussels-Capital Region",
+     "Flemish Region",
+     "Wallonia"
+    ],
+    "enwiki": "Sonian Forest"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1160",
+  "country": "Andorra",
+  "own": [
+   {
+    "item": "Q332800",
+    "label": "Madriu-Perafita-Claror Valley",
+    "description": "glacial valley in Andorra",
+    "countries": [
+     "Andorra"
+    ],
+    "coords": [
+     [
+      42.4921,
+      1.5944
+     ]
+    ],
+    "criteria": [
+     "v"
+    ],
+    "inscribed": 2004,
+    "removed": null,
+    "website": "https://www.madriu-perafita-claror.ad",
+    "located_in": [
+     "Encamp",
+     "Andorra la Vella",
+     "Sant Julià de Lòria"
+    ],
+    "enwiki": "Madriu-Perafita-Claror Valley"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "100",
+  "country": "Bosnia and Herzegovina",
+  "own": [
+   {
+    "item": "Q3364446",
+    "label": "Durmitor National Park",
+    "description": "national park in Montenegro",
+    "countries": [
+     "Montenegro"
+    ],
+    "coords": [
+     [
+      43.1532,
+      19.0369
+     ]
+    ],
+    "criteria": [
+     "vii",
+     "viii",
+     "x"
+    ],
+    "inscribed": 1980,
+    "removed": null,
+    "website": "http://nparkovi.me/np-durmitor/",
+    "located_in": [
+     "Montenegro"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q2574575",
+    "label": "Tara River Canyon",
+    "description": "river canyon in Montenegro and Bosnia and Herzegovina",
+    "countries": [
+     "Montenegro",
+     "Bosnia and Herzegovina"
+    ],
+    "coords": [
+     [
+      43.2508,
+      19.0085
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Pljevlja Municipality",
+     "Foča Municipality"
+    ],
+    "enwiki": "Tara River Canyon"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "946",
+  "country": "Bosnia and Herzegovina",
+  "own": [
+   {
+    "item": "Q16333723",
+    "label": "Old Bridge Area of the Old City of Mostar",
+    "description": "UNESCO World Heritage Site - Core Zone with the Old Bridge Area of the Old City of Mostar",
+    "countries": [
+     "Bosnia and Herzegovina"
+    ],
+    "coords": [],
+    "criteria": [
+     "vi"
+    ],
+    "inscribed": 2005,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Herzegovina-Neretva Canton"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1133",
+  "country": "Bosnia and Herzegovina",
+  "own": [
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q2254455",
+    "label": "Sonian Forest",
+    "description": "forest southeast of Brussels, Belgium",
+    "countries": [
+     "Q31"
+    ],
+    "coords": [
+     [
+      50.7706,
+      4.4467
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.foret-de-soignes.be",
+    "located_in": [
+     "Brussels-Capital Region",
+     "Flemish Region",
+     "Wallonia"
+    ],
+    "enwiki": "Sonian Forest"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1260",
+  "country": "Bosnia and Herzegovina",
+  "own": [
+   {
+    "item": "Q210055",
+    "label": "Mehmed Paša Sokolović Bridge",
+    "description": "bridge in Bosnia and Herzegovina",
+    "countries": [
+     "Bosnia and Herzegovina"
+    ],
+    "coords": [
+     [
+      43.7825,
+      19.2879
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Republika Srpska"
+    ],
+    "enwiki": "Mehmed Paša Sokolović Bridge"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1504",
+  "country": "Bosnia and Herzegovina",
+  "own": [
+   {
+    "item": "Q29000652",
+    "label": null,
+    "description": "cemeteries in Southeast Europe",
+    "countries": [
+     "Bosnia and Herzegovina",
+     "Q224",
+     "Montenegro",
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.0922,
+      17.9241
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "vi"
+    ],
+    "inscribed": 2016,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   }
+  ],
+  "components_here": 20,
+  "components_sample": [
+   {
+    "item": "Q43951677",
+    "label": "Necropolis of stecci at Radimlja, the historic site",
+    "description": "Medieval necropolis near Stolac, Bosnia and Herzegovina",
+    "countries": [
+     "Bosnia and Herzegovina"
+    ],
+    "coords": [
+     [
+      43.0926,
+      17.9232
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Stolac"
+    ],
+    "enwiki": "Stećak necropolis Radimlja"
+   },
+   {
+    "item": "Q19407128",
+    "label": "Grćka Glavica necropolis",
+    "description": "stećak necropolis and church ruins, historic area, Bosnia and Herzegovina",
+    "countries": [
+     "Bosnia and Herzegovina"
+    ],
+    "coords": [
+     [
+      43.4963,
+      18.1215
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "City of Konjic"
+    ],
+    "enwiki": "Grčka Glavica necropolis"
+   },
+   {
+    "item": "Q19407134",
+    "label": "Kalufi necropolis",
+    "description": "Medieval stećak necropolis near Nevesinje, Bosnia and Herzegovina",
+    "countries": [
+     "Bosnia and Herzegovina"
+    ],
+    "coords": [
+     [
+      43.3136,
+      18.1962
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Nevesinje"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q19407129",
+    "label": "Borak necropolis",
+    "description": "stećak necropolis, Bosnia and Herzegovina",
+    "countries": [
+     "Bosnia and Herzegovina"
+    ],
+    "coords": [
+     [
+      43.8379,
+      18.8845
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Rogatica Municipality"
+    ],
+    "enwiki": "Borak necropolis"
+   },
+   {
+    "item": "Q13085327",
+    "label": "Stećak necropolis Maculje",
+    "description": "necropolis with stećak tombstones, Novi Travnik",
+    "countries": [
+     "Bosnia and Herzegovina"
+    ],
+    "coords": [
+     [
+      44.0504,
+      17.6752
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Novi Travnik"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1673",
+  "country": "Bosnia and Herzegovina",
+  "own": [
+   {
+    "item": "Q2880621",
+    "label": "Vjetrenica",
+    "description": "Cave in Bosnia and Herzegovina",
+    "countries": [
+     "Bosnia and Herzegovina"
+    ],
+    "coords": [
+     [
+      42.8458,
+      17.9839
+     ]
+    ],
+    "criteria": [
+     "x"
+    ],
+    "inscribed": 2024,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Zavala"
+    ],
+    "enwiki": "Vjetrenica Cave"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1152",
+  "country": "Iceland",
+  "own": [
+   {
+    "item": "Q107370",
+    "label": "Thingvellir National Park",
+    "description": "national park in Iceland",
+    "countries": [
+     "Iceland"
+    ],
+    "coords": [
+     [
+      64.2581,
+      -21.125
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "vi"
+    ],
+    "inscribed": 2004,
+    "removed": null,
+    "website": "https://www.thingvellir.is/en",
+    "located_in": [
+     "Bláskógabyggð",
+     "Grímsnes- og Grafningshreppur"
+    ],
+    "enwiki": "Þingvellir"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1267",
+  "country": "Iceland",
+  "own": [
+   {
+    "item": "Q178124",
+    "label": "Surtsey",
+    "description": "volcanic island located in the Vestmannaeyjar archipelago off the southern coast of Iceland",
+    "countries": [
+     "Iceland"
+    ],
+    "coords": [
+     [
+      63.304,
+      -20.6047
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2008,
+    "removed": null,
+    "website": "https://surtsey.is/",
+    "located_in": [
+     "Vestmannaeyjar"
+    ],
+    "enwiki": "Surtsey"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1604",
+  "country": "Iceland",
+  "own": [
+   {
+    "item": "Q1353292",
+    "label": "Vatnajökull National Park",
+    "description": "national park in Iceland",
+    "countries": [
+     "Iceland"
+    ],
+    "coords": [
+     [
+      64.5,
+      -17
+     ]
+    ],
+    "criteria": [
+     "viii"
+    ],
+    "inscribed": 2019,
+    "removed": null,
+    "website": "https://www.vatnajokulsthjodgardur.is/",
+    "located_in": [
+     "Eastern Region",
+     "Northeastern Region",
+     "Southern Region"
+    ],
+    "enwiki": "Vatnajökull National Park"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1187",
+  "country": "Moldova",
+  "own": [
+   {
+    "item": "Q192243",
+    "label": "Struve Geodetic Arc",
+    "description": "meridian arc from Hammerfest in Norway to the Black Sea",
+    "countries": [
+     "Q159",
+     "Q184",
+     "Q33",
+     "Norway",
+     "Q34",
+     "Q191",
+     "Q211",
+     "Q37",
+     "Moldova",
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      52.2894,
+      25.6494
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "vi",
+     "iv"
+    ],
+    "inscribed": 2005,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Jyväskylä",
+     "Tornio",
+     "Lapinjärvi"
+    ],
+    "enwiki": "Struve Geodetic Arc"
+   }
+  ],
+  "components_here": 1,
+  "components_sample": [
+   {
+    "item": "Q7376933",
+    "label": "Rudi Geodetic Point",
+    "description": "historical and technological monument of national importance in Moldova",
+    "countries": [
+     "Moldova"
+    ],
+    "coords": [
+     [
+      48.3188,
+      27.8764
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Rudi"
+    ],
+    "enwiki": "Rudi Geodetic Point"
+   }
+  ]
+ },
+ {
+  "wh_id": "100",
+  "country": "Montenegro",
+  "own": [
+   {
+    "item": "Q3364446",
+    "label": "Durmitor National Park",
+    "description": "national park in Montenegro",
+    "countries": [
+     "Montenegro"
+    ],
+    "coords": [
+     [
+      43.1532,
+      19.0369
+     ]
+    ],
+    "criteria": [
+     "vii",
+     "viii",
+     "x"
+    ],
+    "inscribed": 1980,
+    "removed": null,
+    "website": "http://nparkovi.me/np-durmitor/",
+    "located_in": [
+     "Montenegro"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q2574575",
+    "label": "Tara River Canyon",
+    "description": "river canyon in Montenegro and Bosnia and Herzegovina",
+    "countries": [
+     "Montenegro",
+     "Bosnia and Herzegovina"
+    ],
+    "coords": [
+     [
+      43.2508,
+      19.0085
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Pljevlja Municipality",
+     "Foča Municipality"
+    ],
+    "enwiki": "Tara River Canyon"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "125",
+  "country": "Montenegro",
+  "own": [
+   {
+    "item": "Q3511938",
+    "label": "Natural and Culturo-Historical Region of Kotor",
+    "description": "UNESCO World Heritage Site",
+    "countries": [
+     "Montenegro"
+    ],
+    "coords": [
+     [
+      42.43,
+      18.77
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Kotor"
+    ],
+    "enwiki": "Natural and Culturo-Historical Region of Kotor"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1504",
+  "country": "Montenegro",
+  "own": [
+   {
+    "item": "Q29000652",
+    "label": null,
+    "description": "cemeteries in Southeast Europe",
+    "countries": [
+     "Bosnia and Herzegovina",
+     "Q224",
+     "Montenegro",
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.0922,
+      17.9241
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "vi"
+    ],
+    "inscribed": 2016,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   }
+  ],
+  "components_here": 3,
+  "components_sample": [
+   {
+    "item": "Q64468643",
+    "label": "Grčko groblje",
+    "description": "cemetery in Žabljak, Montenegro",
+    "countries": [
+     "Montenegro"
+    ],
+    "coords": [
+     [
+      43.0948,
+      19.1492
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Žabljak"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64468649",
+    "label": "Bare Žugića",
+    "description": "cemetery in Montenegro",
+    "countries": [
+     "Montenegro"
+    ],
+    "coords": [
+     [
+      43.1001,
+      19.1667
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Žabljak"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64468766",
+    "label": "Grčko groblje",
+    "description": "cemetery in Plužine, Montenegro",
+    "countries": [
+     "Montenegro"
+    ],
+    "coords": [
+     [
+      43.3417,
+      18.8501
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Plužine"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1533",
+  "country": "Montenegro",
+  "own": [
+   {
+    "item": "Q32797097",
+    "label": "Venetian Works of Defence between the 16th and 17th centuries: Stato da Terra – Western Stato da Mar",
+    "description": "serial World Heritage Site in Italy, Croatia and Montenegro",
+    "countries": [
+     "Q38",
+     "Montenegro",
+     "Q224"
+    ],
+    "coords": [
+     [
+      45.7033,
+      9.6636
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2017,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": "Venetian Works of Defence between the 16th and 17th centuries: Stato da Terra – Western Stato da Mar"
+   }
+  ],
+  "components_here": 1,
+  "components_sample": [
+   {
+    "item": "Q12907852",
+    "label": "Fortifications of Kotor",
+    "description": "UNESCO World Heritage Site",
+    "countries": [
+     "Montenegro"
+    ],
+    "coords": [
+     [
+      42.4249,
+      18.771
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Kotor"
+    ],
+    "enwiki": "Fortifications of Kotor"
+   }
+  ]
+ },
+ {
+  "wh_id": "99",
+  "country": "North Macedonia",
+  "own": [
+   {
+    "item": "Q2215414",
+    "label": "Natural and Cultural Heritage of the Ohrid region",
+    "description": "World Heritage Site in North Macedonia",
+    "countries": [
+     "North Macedonia",
+     "Albania"
+    ],
+    "coords": [
+     [
+      41.1181,
+      20.8133
+     ],
+     [
+      40.9007,
+      20.664
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iii",
+     "iv",
+     "vii",
+     "iii",
+     "iv",
+     "vii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Ohrid Municipality",
+     "Struga Municipality",
+     "Debarca Municipality"
+    ],
+    "enwiki": "Natural and Cultural Heritage of the Ohrid Region (Albania)"
+   },
+   {
+    "item": "Q2215414",
+    "label": "Natural and Cultural Heritage of the Ohrid region",
+    "description": "World Heritage Site in North Macedonia",
+    "countries": [
+     "North Macedonia",
+     "Albania"
+    ],
+    "coords": [
+     [
+      41.1181,
+      20.8133
+     ],
+     [
+      40.9007,
+      20.664
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iii",
+     "iv",
+     "vii",
+     "iii",
+     "iv",
+     "vii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Ohrid Municipality",
+     "Struga Municipality",
+     "Debarca Municipality"
+    ],
+    "enwiki": "Natural and Cultural Heritage of the Ohrid Region (Albania)"
+   },
+   {
+    "item": "Q2215414",
+    "label": "Natural and Cultural Heritage of the Ohrid region",
+    "description": "World Heritage Site in North Macedonia",
+    "countries": [
+     "North Macedonia",
+     "Albania"
+    ],
+    "coords": [
+     [
+      41.1181,
+      20.8133
+     ],
+     [
+      40.9007,
+      20.664
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iii",
+     "iv",
+     "vii",
+     "iii",
+     "iv",
+     "vii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Ohrid Municipality",
+     "Struga Municipality",
+     "Debarca Municipality"
+    ],
+    "enwiki": "Natural and Cultural Heritage of the Ohrid Region (Albania)"
+   },
+   {
+    "item": "Q2215414",
+    "label": "Natural and Cultural Heritage of the Ohrid region",
+    "description": "World Heritage Site in North Macedonia",
+    "countries": [
+     "North Macedonia",
+     "Albania"
+    ],
+    "coords": [
+     [
+      41.1181,
+      20.8133
+     ],
+     [
+      40.9007,
+      20.664
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iii",
+     "iv",
+     "vii",
+     "iii",
+     "iv",
+     "vii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Ohrid Municipality",
+     "Struga Municipality",
+     "Debarca Municipality"
+    ],
+    "enwiki": "Natural and Cultural Heritage of the Ohrid Region (Albania)"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1133",
+  "country": "North Macedonia",
+  "own": [
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q2254455",
+    "label": "Sonian Forest",
+    "description": "forest southeast of Brussels, Belgium",
+    "countries": [
+     "Q31"
+    ],
+    "coords": [
+     [
+      50.7706,
+      4.4467
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.foret-de-soignes.be",
+    "located_in": [
+     "Brussels-Capital Region",
+     "Flemish Region",
+     "Wallonia"
+    ],
+    "enwiki": "Sonian Forest"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "55",
+  "country": "Norway",
+  "own": [
+   {
+    "item": "Q19387263",
+    "label": "Røros Mining Town and the Circumference",
+    "description": "World Heritage site in Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      62.5739,
+      11.3856
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "iv",
+     "v"
+    ],
+    "inscribed": 1980,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Røros Municipality"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "58",
+  "country": "Norway",
+  "own": [
+   {
+    "item": "Q210678",
+    "label": "Urnes Stave Church",
+    "description": "church building in Luster, Vestland, Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      61.2981,
+      7.3225
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": "http://www.fortidsminneforeningen.no/properties/56/98",
+    "located_in": [
+     "Luster Municipality"
+    ],
+    "enwiki": "Urnes Stave Church"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "59",
+  "country": "Norway",
+  "own": [
+   {
+    "item": "Q153430",
+    "label": "Bryggen",
+    "description": "series of Hanseatic commercial buildings in Bergen, Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      60.3975,
+      5.3233
+     ]
+    ],
+    "criteria": [
+     "iii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": "http://www.stiftelsenbryggen.no",
+    "located_in": [
+     "Bergen Municipality"
+    ],
+    "enwiki": "Bryggen"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "352",
+  "country": "Norway",
+  "own": [
+   {
+    "item": "Q433634",
+    "label": "Rock carvings at Alta",
+    "description": "cave paintings located in and around the municipality of Alta in the county of Finnmark in northern Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      69.9469,
+      23.1878
+     ]
+    ],
+    "criteria": [
+     "iii"
+    ],
+    "inscribed": 1985,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Alta"
+    ],
+    "enwiki": "Rock carvings at Alta"
+   }
+  ],
+  "components_here": 5,
+  "components_sample": [
+   {
+    "item": "Q3737552",
+    "label": "Jiepmaluokta",
+    "description": "bay in Alta, Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      69.9517,
+      23.1839
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Alta"
+    ],
+    "enwiki": "Jiepmaluokta"
+   },
+   {
+    "item": "Q64520529",
+    "label": "Storsteinen",
+    "description": "petroglyphic art zone in Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      69.9664,
+      23.2446
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   },
+   {
+    "item": "Q11957751",
+    "label": "Amtmannsnes",
+    "description": "cultural heritage site in Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      69.9916,
+      23.2963
+     ],
+     [
+      69.9888,
+      23.2936
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Alta"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q14754967",
+    "label": "Kåfjord",
+    "description": "village in Alta, Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      69.9389,
+      23.0286
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Alta"
+    ],
+    "enwiki": "Kåfjord, Alta"
+   },
+   {
+    "item": "Q64520531",
+    "label": "Transferdalen",
+    "description": "petroglyphic art zone in Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      69.9972,
+      23.4891
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1143",
+  "country": "Norway",
+  "own": [
+   {
+    "item": "Q829084",
+    "label": "Vegaøyan",
+    "description": "archipelago and World Heritage Site in Vega, Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      65.6333,
+      11.9
+     ]
+    ],
+    "criteria": [
+     "v"
+    ],
+    "inscribed": 2004,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Vega Municipality"
+    ],
+    "enwiki": "Vegaøyan"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1187",
+  "country": "Norway",
+  "own": [
+   {
+    "item": "Q192243",
+    "label": "Struve Geodetic Arc",
+    "description": "meridian arc from Hammerfest in Norway to the Black Sea",
+    "countries": [
+     "Q159",
+     "Q184",
+     "Q33",
+     "Norway",
+     "Q34",
+     "Q191",
+     "Q211",
+     "Q37",
+     "Moldova",
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      52.2894,
+      25.6494
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "vi",
+     "iv"
+    ],
+    "inscribed": 2005,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Jyväskylä",
+     "Tornio",
+     "Lapinjärvi"
+    ],
+    "enwiki": "Struve Geodetic Arc"
+   }
+  ],
+  "components_here": 4,
+  "components_sample": [
+   {
+    "item": "Q64520669",
+    "label": "Fuglenes survey marker",
+    "description": "survey marker in Norvay",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      70.67,
+      23.6633
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Hammerfest"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q4574494",
+    "label": "Raipas",
+    "description": "mountain in Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      69.9386,
+      23.3604
+     ],
+     [
+      69.9385,
+      23.3603
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Alta"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64520670",
+    "label": "Luvddiidčohkka",
+    "description": "survey marker in Norvay",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      69.6644,
+      23.6022
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Kautokeino Municipality"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64520671",
+    "label": "Bælljašvarri",
+    "description": "survey marker in Norvay",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      69.0286,
+      23.3053
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1195",
+  "country": "Norway",
+  "own": [
+   {
+    "item": "Q12269990",
+    "label": "West Norwegian Fjords",
+    "description": "World Heritage Site in Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      60.9658,
+      6.9777
+     ]
+    ],
+    "criteria": [
+     "vii",
+     "viii"
+    ],
+    "inscribed": 2005,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Western Norway"
+    ],
+    "enwiki": "West Norwegian Fjords"
+   }
+  ],
+  "components_here": 2,
+  "components_sample": [
+   {
+    "item": "Q193989",
+    "label": "Geirangerfjord",
+    "description": "fjord in Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      62.0944,
+      7.0806
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Stranda Municipality"
+    ],
+    "enwiki": "Geirangerfjord"
+   },
+   {
+    "item": "Q212205",
+    "label": "Nærøyfjord",
+    "description": "fjord in Vestland county, Norway",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      60.9436,
+      6.9314
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Aurland Municipality"
+    ],
+    "enwiki": "Nærøyfjord"
+   }
+  ]
+ },
+ {
+  "wh_id": "1486",
+  "country": "Norway",
+  "own": [
+   {
+    "item": "Q20643889",
+    "label": "Rjukan–Notodden Industrial Heritage Site",
+    "description": "Norwegian industrial World Heritage Site",
+    "countries": [
+     "Norway"
+    ],
+    "coords": [
+     [
+      59.8786,
+      8.5936
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 2015,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Tinn",
+     "Notodden Municipality"
+    ],
+    "enwiki": "Rjukan–Notodden Industrial Heritage Site"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1245",
+  "country": "San Marino",
+  "own": [
+   {
+    "item": "Q15613336",
+    "label": "San Marino Historic Centre and Mount Titano",
+    "description": "UNESCO World Heritage site",
+    "countries": [
+     "San Marino"
+    ],
+    "coords": [
+     [
+      43.9328,
+      12.4519
+     ]
+    ],
+    "criteria": [
+     "iii"
+    ],
+    "inscribed": 2008,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "San Marino",
+     "Borgo Maggiore"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "96",
+  "country": "Serbia",
+  "own": [
+   {
+    "item": "Q10913999",
+    "label": "Stari Ras and Sopoćani",
+    "description": "world heritage site in Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.1189,
+      20.4228
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iii"
+    ],
+    "inscribed": 1979,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Novi Pazar"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 4,
+  "components_sample": [
+   {
+    "item": "Q917814",
+    "label": "Stari Ras",
+    "description": "archaeological site in Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.1189,
+      20.4228
+     ],
+     [
+      43.1283,
+      20.4157
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Novi Pazar"
+    ],
+    "enwiki": "Stari Ras"
+   },
+   {
+    "item": "Q1142337",
+    "label": "Sopoćani monastery",
+    "description": "monastery in Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.1189,
+      20.4228
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.manastirsopocani.org/",
+    "located_in": [
+     "Novi Pazar City"
+    ],
+    "enwiki": "Sopoćani"
+   },
+   {
+    "item": "Q1559411",
+    "label": "Church of Saint Apostles Peter and Paul",
+    "description": "church building in Novi Pazar, Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.1576,
+      20.5295
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Novi Pazar"
+    ],
+    "enwiki": "Church of the Holy Apostles Peter and Paul, Ras"
+   },
+   {
+    "item": "Q592512",
+    "label": "Đurđevi stupovi",
+    "description": "church in Serbia, Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.1656,
+      20.4939
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.stupovi.rs",
+    "located_in": [
+     "Novi Pazar"
+    ],
+    "enwiki": "Đurđevi stupovi"
+   }
+  ]
+ },
+ {
+  "wh_id": "389",
+  "country": "Serbia",
+  "own": [
+   {
+    "item": "Q143042",
+    "label": "Studenica monastery",
+    "description": "Serbian Church historic UNESCO site in Kraljevo, Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.4867,
+      20.5316
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iv",
+     "vi"
+    ],
+    "inscribed": 1986,
+    "removed": null,
+    "website": "https://manastirstudenica.rs/",
+    "located_in": [
+     "Raška District"
+    ],
+    "enwiki": "Studenica Monastery"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "724",
+  "country": "Serbia",
+  "own": [
+   {
+    "item": "Q1982106",
+    "label": "Medieval Monuments in Kosovo",
+    "description": "UNESCO World Heritage Site in Autonomous province of Kosovo, Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      42.6611,
+      20.2656
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2004,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Kosovo and Metohija"
+    ],
+    "enwiki": "Medieval Monuments in Kosovo"
+   }
+  ],
+  "components_here": 4,
+  "components_sample": [
+   {
+    "item": "Q849517",
+    "label": "Visoki Dečani",
+    "description": "Serbian Orthodox monastery and cultural heritage monument in Kosovo",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      42.5469,
+      20.2664
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2004,
+    "removed": null,
+    "website": "https://www.decani.org",
+    "located_in": [
+     "Deçan Municipality"
+    ],
+    "enwiki": "Visoki Dečani"
+   },
+   {
+    "item": "Q969047",
+    "label": "Patriarchate of Peć",
+    "description": "UNESCO World Heritage Site in Kosovo",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      42.6612,
+      20.2656
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Peja",
+     "Peja Municipality"
+    ],
+    "enwiki": "Patriarchate of Peć (monastery)"
+   },
+   {
+    "item": "Q890652",
+    "label": "Our Lady of Promise",
+    "description": "cultural heritage monument of Kosovo",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      42.2114,
+      20.7358
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2004,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Prizren",
+     "Prizren Municipality"
+    ],
+    "enwiki": "Our Lady of Ljeviš"
+   },
+   {
+    "item": "Q1137661",
+    "label": "Gračanica monastery",
+    "description": "cultural heritage monument of Kosovo",
+    "countries": [
+     "Q1246",
+     "Serbia"
+    ],
+    "coords": [
+     [
+      42.5983,
+      21.1933
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.manastirgracanica.rs",
+    "located_in": [
+     "Gračanica"
+    ],
+    "enwiki": "Gračanica Monastery"
+   }
+  ]
+ },
+ {
+  "wh_id": "1253",
+  "country": "Serbia",
+  "own": [
+   {
+    "item": "Q904128",
+    "label": "Gamzigrad",
+    "description": "Аrchaeological site and UNESCO World Heritage Site in Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.8993,
+      22.1862
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Zaječar District"
+    ],
+    "enwiki": "Gamzigrad"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1504",
+  "country": "Serbia",
+  "own": [
+   {
+    "item": "Q29000652",
+    "label": null,
+    "description": "cemeteries in Southeast Europe",
+    "countries": [
+     "Bosnia and Herzegovina",
+     "Q224",
+     "Montenegro",
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.0922,
+      17.9241
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "vi"
+    ],
+    "inscribed": 2016,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   }
+  ],
+  "components_here": 3,
+  "components_sample": [
+   {
+    "item": "Q295408",
+    "label": "Mramorje",
+    "description": "cemetery in Perućac, Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.9504,
+      19.4275
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bajina Bašta Municipality"
+    ],
+    "enwiki": "Mramorje"
+   },
+   {
+    "item": "Q64495118",
+    "label": "Mramorje",
+    "description": "cemetery in Rastište, Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.9458,
+      19.3536
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Rastište"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64495121",
+    "label": "Grčko groblje, Hrta",
+    "description": "cemetery in Hrta, Serbia",
+    "countries": [
+     "Serbia"
+    ],
+    "coords": [
+     [
+      43.2989,
+      19.6244
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Rastište"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "267",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q687973",
+    "label": "Old City of Bern",
+    "description": "old town of Bern, Switzerland and UNESCO World Heritage Site",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.9481,
+      7.4503
+     ]
+    ],
+    "criteria": [
+     "iii"
+    ],
+    "inscribed": 1983,
+    "removed": null,
+    "website": "https://weltkulturerbebern.ch",
+    "located_in": [
+     "Bern"
+    ],
+    "enwiki": "Old City (Bern)"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "268",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q155699",
+    "label": "Abbey of Saint Gall",
+    "description": "abolished monastery and collegiate district with cathedral in the city of St. Gallen, Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      47.4231,
+      9.3772
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 1983,
+    "removed": null,
+    "website": "https://www.stiftsbibliothek.ch/",
+    "located_in": [
+     "St. Gallen"
+    ],
+    "enwiki": "Abbey of Saint Gall"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "269",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q757067",
+    "label": "Saint John Abbey, Müstair",
+    "description": "Benedictine convent in Müstair, in the canton of Grisons, Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.6298,
+      10.4483
+     ]
+    ],
+    "criteria": [
+     "iii"
+    ],
+    "inscribed": 1983,
+    "removed": null,
+    "website": "http://www.muestair.ch",
+    "located_in": [
+     "Val Müstair"
+    ],
+    "enwiki": "Saint John Abbey, Müstair"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "884",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q510279",
+    "label": "Three Castles of Bellinzona",
+    "description": "complex of multiple built objects",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.1928,
+      9.0222
+     ]
+    ],
+    "criteria": [
+     "iv"
+    ],
+    "inscribed": 2000,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bellinzona"
+    ],
+    "enwiki": "Castles of Bellinzona"
+   }
+  ],
+  "components_here": 3,
+  "components_sample": [
+   {
+    "item": "Q664376",
+    "label": "Castelgrande",
+    "description": "One of three castles in Bellinzona",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.193,
+      9.0225
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bellinzona"
+    ],
+    "enwiki": "Castle of Castelgrande"
+   },
+   {
+    "item": "Q664346",
+    "label": "Montebello Castle",
+    "description": "One of three castles in Bellinzona",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.1912,
+      9.0268
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bellinzona"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q663436",
+    "label": "Sasso Corbaro Castle",
+    "description": "One of three castles in Bellinzona",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.1882,
+      9.03
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bellinzona"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1037",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q616912",
+    "label": "Jungfrau-Aletsch protected area",
+    "description": "World Heritage site in the Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.5,
+      8.0333
+     ]
+    ],
+    "criteria": [
+     "vii",
+     "viii",
+     "ix"
+    ],
+    "inscribed": 2001,
+    "removed": null,
+    "website": "http://www.jungfraualetsch.ch/en.html",
+    "located_in": [
+     "Canton of Berne",
+     "Canton of Valais"
+    ],
+    "enwiki": "Jungfrau-Aletsch protected area"
+   },
+   {
+    "item": "Q616912",
+    "label": "Jungfrau-Aletsch protected area",
+    "description": "World Heritage site in the Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.5,
+      8.0333
+     ]
+    ],
+    "criteria": [
+     "vii",
+     "viii",
+     "ix"
+    ],
+    "inscribed": 2001,
+    "removed": null,
+    "website": "http://www.jungfraualetsch.ch/en.html",
+    "located_in": [
+     "Canton of Berne",
+     "Canton of Valais"
+    ],
+    "enwiki": "Jungfrau-Aletsch protected area"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1090",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q3485435",
+    "label": "Monte San Giorgio site fossils",
+    "description": "fossils site in Switzerland",
+    "countries": [
+     "Q38",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      45.8893,
+      8.9146
+     ]
+    ],
+    "criteria": [
+     "viii"
+    ],
+    "inscribed": 2003,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Canton of Ticino",
+     "Province of Varese"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q3485435",
+    "label": "Monte San Giorgio site fossils",
+    "description": "fossils site in Switzerland",
+    "countries": [
+     "Q38",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      45.8893,
+      8.9146
+     ]
+    ],
+    "criteria": [
+     "viii"
+    ],
+    "inscribed": 2003,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Canton of Ticino",
+     "Province of Varese"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q16648",
+    "label": "Monte San Giorgio",
+    "description": "mountain on the border of Switzerland and Italy",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      45.9167,
+      8.95
+     ]
+    ],
+    "criteria": [
+     "viii"
+    ],
+    "inscribed": 2003,
+    "removed": null,
+    "website": "http://www.montesangiorgio.ch",
+    "located_in": [
+     "Canton of Ticino"
+    ],
+    "enwiki": "Monte San Giorgio"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1133",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q2254455",
+    "label": "Sonian Forest",
+    "description": "forest southeast of Brussels, Belgium",
+    "countries": [
+     "Q31"
+    ],
+    "coords": [
+     [
+      50.7706,
+      4.4467
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.foret-de-soignes.be",
+    "located_in": [
+     "Brussels-Capital Region",
+     "Flemish Region",
+     "Wallonia"
+    ],
+    "enwiki": "Sonian Forest"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1179",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q312118",
+    "label": "Glarus thrust",
+    "description": "thrust fault in the Glarus Alps, Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.9167,
+      9.25
+     ]
+    ],
+    "criteria": [
+     "viii"
+    ],
+    "inscribed": 2008,
+    "removed": null,
+    "website": "http://www.glarusoverthrust.org",
+    "located_in": [
+     "Canton of the Grisons"
+    ],
+    "enwiki": "Glarus thrust"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1243",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q688060",
+    "label": "Lavaux",
+    "description": "region of terraced vineyards in Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.4919,
+      6.7461
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "iv",
+     "v"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": "https://www.lavaux-unesco.ch",
+    "located_in": [
+     "Canton of Vaud"
+    ],
+    "enwiki": "Lavaux"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1276",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q2962401",
+    "label": "Rhaetian Railway in the Albula / Bernina Landscapes",
+    "description": "World Heritage site in Italy and Switzerland",
+    "countries": [
+     "Q38",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.4089,
+      10.0197
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 2008,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Canton of the Grisons",
+     "Province of Sondrio"
+    ],
+    "enwiki": "Rhaetian Railway in the Albula / Bernina Landscapes"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1302",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q3207298",
+    "label": "La Chaux-de-Fonds / Le Locle, Watchmaking Town Planning",
+    "description": "World Heritage site in the Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      47.08,
+      6.78
+     ]
+    ],
+    "criteria": [
+     "iv"
+    ],
+    "inscribed": 2009,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Montagnes region"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1321",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q55619850",
+    "label": "The Architectural Work of Le Corbusier",
+    "description": "serial World Heritage Site in seven countries around the world",
+    "countries": [
+     "Q414",
+     "Q31",
+     "Q142",
+     "Q183",
+     "Q17",
+     "Q668",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.4684,
+      6.8293
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "vi"
+    ],
+    "inscribed": 2016,
+    "removed": null,
+    "website": "http://www.sites-le-corbusier.org/",
+    "located_in": [],
+    "enwiki": "The Architectural Work of Le Corbusier"
+   }
+  ],
+  "components_here": 2,
+  "components_sample": [
+   {
+    "item": "Q1519685",
+    "label": "Le Lac villa",
+    "description": "villa in Corseaux in the canton of Vaud, Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.4684,
+      6.8294
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "https://www.villalelac.ch",
+    "located_in": [
+     "Corseaux"
+    ],
+    "enwiki": "Villa Le Lac"
+   },
+   {
+    "item": "Q663110",
+    "label": "Immeuble Clarté",
+    "description": "Apartment building in Geneva designed by Le Corbusier and Pierre Jeanneret (1928-32)",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      46.2,
+      6.1567
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "vi"
+    ],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Geneva"
+    ],
+    "enwiki": "Immeuble Clarté"
+   }
+  ]
+ },
+ {
+  "wh_id": "1363",
+  "country": "Switzerland",
+  "own": [
+   {
+    "item": "Q4580",
+    "label": "prehistoric pile dwellings around the Alps",
+    "description": "series of stilt houses built near the Alps mountain range",
+    "countries": [
+     "Q142",
+     "Q40",
+     "Q38",
+     "Q215",
+     "Switzerland",
+     "Q183"
+    ],
+    "coords": [
+     [
+      47.6746,
+      9.121
+     ]
+    ],
+    "criteria": [
+     "iv",
+     "v"
+    ],
+    "inscribed": 2011,
+    "removed": null,
+    "website": "http://www.palafittes.org/",
+    "located_in": [],
+    "enwiki": "Prehistoric pile dwellings around the Alps"
+   }
+  ],
+  "components_here": 57,
+  "components_sample": [
+   {
+    "item": "Q2894013",
+    "label": "Ägelmoos",
+    "description": "archaeological site in Beinwil am See in the canton of Aargau, Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      47.2774,
+      8.2065
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Beinwil am See"
+    ],
+    "enwiki": "Beinwil am See–Ägelmoos"
+   },
+   {
+    "item": "Q3477679",
+    "label": "Riesi",
+    "description": "archaeological site in Seengen in the canton of Aargau, Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      47.3173,
+      8.2025
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Seengen"
+    ],
+    "enwiki": "Seengen–Riesi"
+   },
+   {
+    "item": "Q2901819",
+    "label": "Biel-Vingelz–Hafen",
+    "description": "archaeological site in Biel, Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      47.131,
+      7.222
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Biel/Bienne"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q3272162",
+    "label": "Dorfstation",
+    "description": "archaeological site in Lüscherz in the canton of Bern, Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      47.0487,
+      7.1501
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Lüscherz"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q664706",
+    "label": "Lobsigensee",
+    "description": "small kettle lake and archaeological site in Seedorf in the canton of Bern, Switzerland",
+    "countries": [
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      47.0308,
+      7.2981
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Seedorf"
+    ],
+    "enwiki": "Lobsigensee"
+   }
+  ]
+ },
+ {
+  "wh_id": "527",
+  "country": "Ukraine",
+  "own": [
+   {
+    "item": "Q16363487",
+    "label": "Kyiv: Saint-Sophia Cathedral and Related Monastic Buildings, Kyiv-Pechersk Lavra",
+    "description": null,
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      50.4526,
+      30.5169
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 1990,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Kyiv"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 3,
+  "components_sample": [
+   {
+    "item": "Q830054",
+    "label": "Saint Sophia Cathedral",
+    "description": "cathedral in Kyiv, Ukraine",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      50.4528,
+      30.5144
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 1990,
+    "removed": null,
+    "website": "http://sophia.sophiakievska.org/",
+    "located_in": [
+     "Kyiv"
+    ],
+    "enwiki": "Saint Sophia Cathedral, Kyiv"
+   },
+   {
+    "item": "Q242711",
+    "label": "Kyiv Pechersk Lavra",
+    "description": "historic Orthodox Christian monastery in Kyiv",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      50.4341,
+      30.5583
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.lavra.ua/",
+    "located_in": [
+     "Kyiv"
+    ],
+    "enwiki": "Kyiv Pechersk Lavra"
+   },
+   {
+    "item": "Q2524402",
+    "label": "Church of the Saviour at Berestove",
+    "description": "church building in Kyiv, Ukraine",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      50.4373,
+      30.555
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 1990,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Kyiv"
+    ],
+    "enwiki": "Church of the Saviour at Berestove"
+   }
+  ]
+ },
+ {
+  "wh_id": "588",
+  "country": "Ukraine",
+  "own": [
+   {
+    "item": "Q184429",
+    "label": "Danube Delta",
+    "description": "river delta in Eastern Europe located on the territory of Romania and Ukraine",
+    "countries": [
+     "Q218",
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      45.2,
+      29.5
+     ]
+    ],
+    "criteria": [
+     "vii",
+     "x"
+    ],
+    "inscribed": 1991,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Tulcea County",
+     "Izmail Raion"
+    ],
+    "enwiki": "Danube Delta"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "865",
+  "country": "Ukraine",
+  "own": [
+   {
+    "item": "Q2592613",
+    "label": "Old Town of Lviv",
+    "description": "historic centre of the western Ukrainian city of Lviv",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      49.8417,
+      24.0319
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "v"
+    ],
+    "inscribed": 1998,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Lviv"
+    ],
+    "enwiki": "Old Town (Lviv)"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1133",
+  "country": "Ukraine",
+  "own": [
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q156011",
+    "label": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe",
+    "description": "transnational UNESCO world heritage site",
+    "countries": [
+     "Q183",
+     "Q214",
+     "Ukraine",
+     "Albania",
+     "Q31",
+     "Q219",
+     "Q38",
+     "Q224",
+     "Q218",
+     "Q215",
+     "Q29",
+     "Q40",
+     "Bosnia and Herzegovina",
+     "Q213",
+     "Q142",
+     "North Macedonia",
+     "Q36",
+     "Switzerland"
+    ],
+    "coords": [
+     [
+      49,
+      15
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2007,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Podkarpackie Voivodeship"
+    ],
+    "enwiki": "Ancient and Primeval Beech Forests of the Carpathians and Other Regions of Europe"
+   },
+   {
+    "item": "Q2254455",
+    "label": "Sonian Forest",
+    "description": "forest southeast of Brussels, Belgium",
+    "countries": [
+     "Q31"
+    ],
+    "coords": [
+     [
+      50.7706,
+      4.4467
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.foret-de-soignes.be",
+    "located_in": [
+     "Brussels-Capital Region",
+     "Flemish Region",
+     "Wallonia"
+    ],
+    "enwiki": "Sonian Forest"
+   }
+  ],
+  "components_here": 5,
+  "components_sample": [
+   {
+    "item": "Q4513927",
+    "label": null,
+    "description": null,
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      48.1275,
+      24.4047
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Zakarpattia Oblast"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q12115573",
+    "label": "Kuzii protected area",
+    "description": null,
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      47.9384,
+      24.1096
+     ],
+     [
+      48.0303,
+      24.2008
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Zakarpattia Oblast"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q4281073",
+    "label": null,
+    "description": null,
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      47.9053,
+      24.2719
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   },
+   {
+    "item": "Q4469611",
+    "label": "Uzhanskyi National Nature Park",
+    "description": "national nature park in Uzhhorod Raion, Zakarpattia Oblast, Ukraine",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      49.0233,
+      22.6
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Zakarpattia Oblast"
+    ],
+    "enwiki": "Uzh National Nature Park"
+   },
+   {
+    "item": "Q4410694",
+    "label": "Svydovets protected massif",
+    "description": "protected area in the Ukrainian Carpathians",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      48.1589,
+      24.2161
+     ],
+     [
+      48.1981,
+      24.2556
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Zakarpattia Oblast"
+    ],
+    "enwiki": "Svydovets Protected Massif"
+   }
+  ]
+ },
+ {
+  "wh_id": "1187",
+  "country": "Ukraine",
+  "own": [
+   {
+    "item": "Q192243",
+    "label": "Struve Geodetic Arc",
+    "description": "meridian arc from Hammerfest in Norway to the Black Sea",
+    "countries": [
+     "Q159",
+     "Q184",
+     "Q33",
+     "Norway",
+     "Q34",
+     "Q191",
+     "Q211",
+     "Q37",
+     "Moldova",
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      52.2894,
+      25.6494
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "vi",
+     "iv"
+    ],
+    "inscribed": 2005,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Jyväskylä",
+     "Tornio",
+     "Lapinjärvi"
+    ],
+    "enwiki": "Struve Geodetic Arc"
+   }
+  ],
+  "components_here": 4,
+  "components_sample": [
+   {
+    "item": "Q64526754",
+    "label": "Katerinowka geodetic point",
+    "description": "geodetic point in Ukraine",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      49.5658,
+      26.7561
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Katerynivka"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64526756",
+    "label": "Felschtyn geodetic point",
+    "description": "geodetic point in Ukraine",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      49.33,
+      26.6819
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Hvardiyske"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64526758",
+    "label": "Baranivka geodetic point",
+    "description": "geodetic point in Ukraine",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      49.1486,
+      26.9917
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Baranivka"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64526926",
+    "label": "Stara Nekrasivka geodetic point",
+    "description": "geodetic point in Ukraine",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      45.3317,
+      28.9281
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Stara Nekrasivka"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1330",
+  "country": "Ukraine",
+  "own": [
+   {
+    "item": "Q156067",
+    "label": "Residence of Bukovinian and Dalmatian Metropolitans",
+    "description": "architectural ensemble in Chernivtsi, Ukraine",
+    "countries": [
+     "Ukraine",
+     "Q131964",
+     "Q28513"
+    ],
+    "coords": [
+     [
+      48.2966,
+      25.9249
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2011,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Chernivtsi"
+    ],
+    "enwiki": "Residence of Bukovinian and Dalmatian Metropolitans"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1411",
+  "country": "Ukraine",
+  "own": [
+   {
+    "item": "Q17990810",
+    "label": "Ancient City of Tauric Chersonese and its Chora",
+    "description": "World Heritage site in Crimea",
+    "countries": [
+     "Q159",
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      44.6108,
+      33.4914
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "v"
+    ],
+    "inscribed": 2013,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Sevastopol"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 8,
+  "components_sample": [
+   {
+    "item": "Q638445",
+    "label": "Chersonesus",
+    "description": "ancient city in today's Sevastopol, Crimea",
+    "countries": [
+     "Q159",
+     "Ukraine",
+     "Q321371",
+     "Q2277",
+     "Q12544",
+     "Q178913",
+     "Q12560"
+    ],
+    "coords": [
+     [
+      44.6116,
+      33.4933
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "v"
+    ],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://chersonesos-sev.ru/",
+    "located_in": [
+     "Sevastopol"
+    ],
+    "enwiki": "Chersonesus"
+   },
+   {
+    "item": "Q64533630",
+    "label": "Chora plot in the Yukharina Gully",
+    "description": "ancient khora de Chersonese",
+    "countries": [
+     "Q159",
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      44.5503,
+      33.47
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   },
+   {
+    "item": "Q64533632",
+    "label": "Chora plot in Berman’s Gully",
+    "description": "ancient khora de Chersonese",
+    "countries": [
+     "Q159",
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      44.5239,
+      33.5008
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   },
+   {
+    "item": "Q64533634",
+    "label": "Chora plot on the Bezymyannaya Height",
+    "description": "ancient khora de Chersonese",
+    "countries": [
+     "Q159",
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      44.5261,
+      33.5467
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   },
+   {
+    "item": "Q64533637",
+    "label": "Chora plot in the Streletskaya Gully",
+    "description": "ancient khora de Chersonese",
+    "countries": [
+     "Q159",
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      44.5708,
+      33.4775
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1424",
+  "country": "Ukraine",
+  "own": [
+   {
+    "item": "Q8032604",
+    "label": "Wooden Tserkvas of the Carpathian Region in Poland and Ukraine",
+    "description": "World Heritage Site in Poland and Ukraine",
+    "countries": [
+     "Q36",
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      49.5339,
+      21.0322
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2013,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Lesser Poland Voivodeship",
+     "Podkarpackie Voivodeship",
+     "Lviv Oblast"
+    ],
+    "enwiki": "Wooden Tserkvas of the Carpathian Region in Poland and Ukraine"
+   }
+  ],
+  "components_here": 8,
+  "components_sample": [
+   {
+    "item": "Q1992190",
+    "label": "St. George's Church in Drohobych",
+    "description": "church in Drohobych, Ukraine",
+    "countries": [
+     "Ukraine",
+     "Q131964",
+     "Q28513"
+    ],
+    "coords": [
+     [
+      49.3478,
+      23.4994
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Drohobych"
+    ],
+    "enwiki": "St. George's Church, Drohobych"
+   },
+   {
+    "item": "Q11689669",
+    "label": "Saint Demetrius church, Matkiv",
+    "description": "church building in Matkiv, Ukraine",
+    "countries": [
+     "Ukraine",
+     "Q131964",
+     "Q28513"
+    ],
+    "coords": [
+     [
+      48.9155,
+      23.1089
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Matkiv"
+    ],
+    "enwiki": "Church of the Synaxis of the Blessed Virgin Mary, Matkiv"
+   },
+   {
+    "item": "Q14753174",
+    "label": "Church of Nativity of the Theotokos, Nyzhnii Verbizh",
+    "description": null,
+    "countries": [
+     "Ukraine",
+     "Q131964",
+     "Q28513"
+    ],
+    "coords": [
+     [
+      48.4986,
+      25.0113
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Nyzhnii Verbizh"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q9187387",
+    "label": "Church of the Holy Spirit",
+    "description": "church building in Potylicz, Ukraine",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      50.2086,
+      23.5508
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Potelych"
+    ],
+    "enwiki": "Descent of the Holy Spirit Church"
+   },
+   {
+    "item": "Q12168573",
+    "label": "Church of the Holy Spirit in Rohatyn",
+    "description": "church building in Rohatyn, Ukraine",
+    "countries": [
+     "Ukraine",
+     "Q131964",
+     "Q28513"
+    ],
+    "coords": [
+     [
+      49.4102,
+      24.6029
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://museum-rogatyn.at.ua/index/0-4",
+    "located_in": [
+     "Rohatyn"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1703",
+  "country": "Ukraine",
+  "own": [
+   {
+    "item": "Q15041608",
+    "label": "Historic Centre of Odesa",
+    "description": "World Heritage site in Ukraine",
+    "countries": [
+     "Ukraine"
+    ],
+    "coords": [
+     [
+      46.485,
+      30.741
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 2023,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Prymorskyi Raion"
+    ],
+    "enwiki": "Historic Centre of Odesa"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "369",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q106187",
+    "label": "Giant's Causeway",
+    "description": "rock formation on the Antrim coast of Northern Ireland",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      55.2408,
+      -6.5117
+     ]
+    ],
+    "criteria": [
+     "vii",
+     "viii"
+    ],
+    "inscribed": 1986,
+    "removed": null,
+    "website": "http://www.giantscausewayofficialguide.com/Home.aspx",
+    "located_in": [
+     "County Antrim",
+     "Causeway Coast and Glens"
+    ],
+    "enwiki": "Giant's Causeway"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "370",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q15732525",
+    "label": "Durham Castle and Cathedral",
+    "description": "World Heritage site in Durham, County Durham, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      54.7747,
+      -1.5761
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv",
+     "vi"
+    ],
+    "inscribed": 1986,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "City of Durham"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q752266",
+    "label": "Durham Castle",
+    "description": "Grade I listed historic house museum in Durham, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      54.7749,
+      -1.5756
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv",
+     "vi"
+    ],
+    "inscribed": null,
+    "removed": null,
+    "website": "https://www.dur.ac.uk/durham.castle",
+    "located_in": [
+     "City of Durham"
+    ],
+    "enwiki": "Durham Castle"
+   },
+   {
+    "item": "Q15732525",
+    "label": "Durham Castle and Cathedral",
+    "description": "World Heritage site in Durham, County Durham, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      54.7747,
+      -1.5761
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv",
+     "vi"
+    ],
+    "inscribed": 1986,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "City of Durham"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "371",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q647958",
+    "label": "Ironbridge Gorge",
+    "description": "canyon in The Gorge, Telford and Wrekin, Shropshire, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      52.6264,
+      -2.4728
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iv",
+     "vi"
+    ],
+    "inscribed": 1986,
+    "removed": null,
+    "website": "http://www.ironbridgegorge.com",
+    "located_in": [
+     "The Gorge"
+    ],
+    "enwiki": "Ironbridge Gorge"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "372",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q16363480",
+    "label": "Studley Royal Park including the Ruins of Fountains Abbey",
+    "description": "group of structures in North Yorkshire, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      54.1161,
+      -1.5731
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iv"
+    ],
+    "inscribed": 1986,
+    "removed": null,
+    "website": "https://www.nationaltrust.org.uk/fountains-abbey-and-studley-royal-water-garden",
+    "located_in": [
+     "Lindrick with Studley Royal and Fountains",
+     "Studley Roger",
+     "Markington with Wallerthwaite"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q540237",
+    "label": "Fountains Abbey",
+    "description": "ruined Cistercian abbey in Yorkshire, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      54.1097,
+      -1.5814
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iv"
+    ],
+    "inscribed": 1986,
+    "removed": null,
+    "website": "https://www.nationaltrust.org.uk/fountains-abbey-and-studley-royal-water-garden",
+    "located_in": [
+     "Lindrick with Studley Royal and Fountains"
+    ],
+    "enwiki": "Fountains Abbey"
+   }
+  ],
+  "components_here": 1,
+  "components_sample": [
+   {
+    "item": "Q259173",
+    "label": "Studley Royal Park",
+    "description": "18th Century water garden in Yorkshire, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      54.1161,
+      -1.5731
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "https://www.nationaltrust.org.uk/fountains-abbey-and-studley-royal-water-garden",
+    "located_in": [
+     "Aldfield",
+     "Lindrick with Studley Royal and Fountains",
+     "Littlethorpe"
+    ],
+    "enwiki": "Studley Royal Park"
+   }
+  ]
+ },
+ {
+  "wh_id": "373",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q587584",
+    "label": "Stonehenge, Avebury and Associated Sites",
+    "description": "World Heritage Site",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.1789,
+      -1.8253
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii"
+    ],
+    "inscribed": 1986,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Winterbourne Stoke",
+     "Shrewton",
+     "Durrington"
+    ],
+    "enwiki": "Stonehenge, Avebury and Associated Sites"
+   },
+   {
+    "item": "Q39671",
+    "label": "Stonehenge",
+    "description": "Neolithic henge monument in Amesbury, Wiltshire, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.1789,
+      -1.8261
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii"
+    ],
+    "inscribed": null,
+    "removed": null,
+    "website": "https://www.english-heritage.org.uk/stonehenge",
+    "located_in": [
+     "Amesbury"
+    ],
+    "enwiki": "Stonehenge"
+   }
+  ],
+  "components_here": 2,
+  "components_sample": [
+   {
+    "item": "Q64817808",
+    "label": "Stonehenge and Associated Monuments",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.1789,
+      -1.8254
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Amesbury"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64817813",
+    "label": "Avebury and Associated Monuments",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.4287,
+      -1.8539
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Avebury",
+     "Wiltshire",
+     "Winterbourne Monkton"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "374",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q837627",
+    "label": "Castles and Town Walls of King Edward in Gwynedd",
+    "description": "World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.1397,
+      -4.2769
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 1986,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     null,
+     "Wales",
+     "Meirionnydd"
+    ],
+    "enwiki": "Castles and Town Walls of King Edward in Gwynedd"
+   }
+  ],
+  "components_here": 4,
+  "components_sample": [
+   {
+    "item": "Q756815",
+    "label": "Beaumaris Castle",
+    "description": "castle in Beaumaris, Anglesey, Wales",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.2649,
+      -4.0896
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.beaumaris.com",
+    "located_in": [
+     "Beaumaris"
+    ],
+    "enwiki": "Beaumaris Castle"
+   },
+   {
+    "item": "Q64809868",
+    "label": "Caernarfon Castle and Town Walls",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.1397,
+      -4.2769
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Caernarfon"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64809869",
+    "label": "Conwy Castle and Town Walls",
+    "description": "part of a World Heritage site in Wales",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.2803,
+      -3.8254
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Conwy County Borough"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q540964",
+    "label": "Harlech Castle",
+    "description": "castle in Harlech, Gwynedd, Wales",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      52.86,
+      -4.1092
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "https://cadw.gov.wales/visit/places-to-visit/harlech-castle",
+    "located_in": [
+     null
+    ],
+    "enwiki": "Harlech Castle"
+   }
+  ]
+ },
+ {
+  "wh_id": "387",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q166479",
+    "label": "St Kilda",
+    "description": "archipelago in Outer Hebrides, Scotland, United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      57.815,
+      -8.5875
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "v",
+     "vii",
+     "ix",
+     "x"
+    ],
+    "inscribed": 1986,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Harris",
+     "Outer Hebrides"
+    ],
+    "enwiki": "St Kilda, Scotland"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "422",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q211778",
+    "label": "Lake District",
+    "description": "mountainous region in North West England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      54.5,
+      -3.1667
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "v",
+     "vi"
+    ],
+    "inscribed": 2017,
+    "removed": null,
+    "website": "http://www.lakedistrict.gov.uk/",
+    "located_in": [
+     "Cumbria",
+     "North Yorkshire"
+    ],
+    "enwiki": "Lake District"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "425",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q208181",
+    "label": "Blenheim Palace",
+    "description": "country house near Woodstock, Oxfordshire, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.8414,
+      -1.3609
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 1987,
+    "removed": null,
+    "website": "https://www.blenheimpalace.com/",
+    "located_in": [
+     "Blenheim",
+     "Woodstock"
+    ],
+    "enwiki": "Blenheim Palace"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "426",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q10344038",
+    "label": "Palace of Westminster and Westminster Abbey including Saint Margaret's Church",
+    "description": "UNESCO World Heritage Site",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.5006,
+      -0.1269
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iv"
+    ],
+    "inscribed": 1987,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "City of Westminster"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "428",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q4986623",
+    "label": "Buildings and architecture of Bath",
+    "description": "aspect of the city in Somerset, England",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.3667,
+      -2.35
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iv"
+    ],
+    "inscribed": 1987,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bath"
+    ],
+    "enwiki": "Buildings and architecture of Bath"
+   },
+   {
+    "item": "Q22889",
+    "label": "Bath",
+    "description": "city in Somerset, England, United Kingdom",
+    "countries": [
+     "United Kingdom",
+     "Q174193",
+     "Q161885",
+     "Q179876"
+    ],
+    "coords": [
+     [
+      51.3814,
+      -2.3597
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iv"
+    ],
+    "inscribed": 1987,
+    "removed": null,
+    "website": "http://www.mayorofbath.co.uk/",
+    "located_in": [
+     "Bath and North East Somerset"
+    ],
+    "enwiki": "Bath, Somerset"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "429",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q743108",
+    "label": "New Lanark",
+    "description": "village in South Lanarkshire, Scotland, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      55.6636,
+      -3.7814
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv",
+     "vi"
+    ],
+    "inscribed": 2001,
+    "removed": null,
+    "website": "https://www.newlanark.org/",
+    "located_in": [
+     "South Lanarkshire",
+     "Lanark"
+    ],
+    "enwiki": "New Lanark"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "430",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q4147903",
+    "label": "borders of the Roman Empire",
+    "description": "world heritage site (limes in Germany and UK)",
+    "countries": [
+     "Q183",
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      54.9926,
+      -2.601
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 1987,
+    "removed": null,
+    "website": null,
+    "located_in": [],
+    "enwiki": "Borders of the Roman Empire"
+   }
+  ],
+  "components_here": 2,
+  "components_sample": [
+   {
+    "item": "Q57357",
+    "label": "Hadrian's Wall",
+    "description": "defensive fortification in Roman Britain",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      55.0242,
+      -2.2925
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 1987,
+    "removed": null,
+    "website": "https://www.english-heritage.org.uk/visit/places/hadrians-wall",
+    "located_in": [
+     "Northumberland",
+     "Cumbria"
+    ],
+    "enwiki": "Hadrian's Wall"
+   },
+   {
+    "item": "Q210957",
+    "label": "Antonine Wall",
+    "description": "defensive fortification in Roman Britain",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      55.967,
+      -4.067
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 1987,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Scotland"
+    ],
+    "enwiki": "Antonine Wall"
+   }
+  ]
+ },
+ {
+  "wh_id": "487",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q379759",
+    "label": "Henderson Island",
+    "description": "atoll in the Pitcairn Islands, British Overseas Territories",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      -24.375,
+      -128.325
+     ]
+    ],
+    "criteria": [
+     "vii",
+     "x"
+    ],
+    "inscribed": 1988,
+    "removed": null,
+    "website": "http://www.winthrop.dk/hender.html",
+    "located_in": [
+     "Pitcairn Islands"
+    ],
+    "enwiki": "Henderson Island (Pitcairn Islands)"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "488",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q62378",
+    "label": "Tower of London",
+    "description": "castle in central London, United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.5082,
+      -0.0762
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 1988,
+    "removed": null,
+    "website": "http://www.hrp.org.uk/tower-of-london/",
+    "located_in": [
+     "London Borough of Tower Hamlets",
+     "London"
+    ],
+    "enwiki": "Tower of London"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "496",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q15924897",
+    "label": "Canterbury Cathedral, St Augustine's Abbey, and St Martin's Church",
+    "description": "World Heritage site in Canterbury, Kent, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.28,
+      1.0833
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "vi"
+    ],
+    "inscribed": 1988,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Canterbury",
+     "Kent"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 3,
+  "components_sample": [
+   {
+    "item": "Q29265",
+    "label": "Canterbury Cathedral",
+    "description": "cathedral in Canterbury, Kent, England, founded in 597",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.2798,
+      1.083
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "vi"
+    ],
+    "inscribed": null,
+    "removed": null,
+    "website": "https://www.canterbury-cathedral.org/",
+    "located_in": [
+     "Canterbury",
+     "Canterbury"
+    ],
+    "enwiki": "Canterbury Cathedral"
+   },
+   {
+    "item": "Q334303",
+    "label": "St Augustine's Abbey",
+    "description": "monastery in Canterbury, Kent, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.2781,
+      1.0882
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.english-heritage.org.uk/daysout/properties/st-augustines-abbey/",
+    "located_in": [
+     "Canterbury",
+     "Canterbury",
+     "England"
+    ],
+    "enwiki": "St Augustine's Abbey"
+   },
+   {
+    "item": "Q840462",
+    "label": "St Martin's Church",
+    "description": "church in Canterbury, Kent, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.278,
+      1.0937
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.martinpaul.org",
+    "located_in": [
+     "Canterbury"
+    ],
+    "enwiki": "St Martin's Church, Canterbury"
+   }
+  ]
+ },
+ {
+  "wh_id": "514",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q1334966",
+    "label": "Heart of Neolithic Orkney",
+    "description": "World Heritage site in Orkney Islands, Scotland, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      58.9975,
+      -3.215
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 1999,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Orkney Islands"
+    ],
+    "enwiki": "Heart of Neolithic Orkney"
+   },
+   {
+    "item": "Q1334966",
+    "label": "Heart of Neolithic Orkney",
+    "description": "World Heritage site in Orkney Islands, Scotland, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      58.9975,
+      -3.215
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 1999,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Orkney Islands"
+    ],
+    "enwiki": "Heart of Neolithic Orkney"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "728",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q15260680",
+    "label": "Old and New Towns of Edinburgh",
+    "description": "group of structures or buildings in City of Edinburgh, Scotland, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      55.95,
+      -3.2167
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 1995,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "City of Edinburgh"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "740",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q16891784",
+    "label": "Gough and Inaccessible Islands",
+    "description": "World Heritage Site",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      -37.3,
+      -12.68
+     ]
+    ],
+    "criteria": [
+     "vii",
+     "x"
+    ],
+    "inscribed": 1995,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Tristan da Cunha"
+    ],
+    "enwiki": "Gough and Inaccessible Islands"
+   },
+   {
+    "item": "Q16891784",
+    "label": "Gough and Inaccessible Islands",
+    "description": "World Heritage Site",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      -37.3,
+      -12.68
+     ]
+    ],
+    "criteria": [
+     "vii",
+     "x"
+    ],
+    "inscribed": 1995,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Tristan da Cunha"
+    ],
+    "enwiki": "Gough and Inaccessible Islands"
+   }
+  ],
+  "components_here": 2,
+  "components_sample": [
+   {
+    "item": "Q505935",
+    "label": "Gough Island",
+    "description": "island in the South Atlantic",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      -40.32,
+      -9.94
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Tristan da Cunha"
+    ],
+    "enwiki": "Gough Island"
+   },
+   {
+    "item": "Q914225",
+    "label": "Inaccessible Island",
+    "description": "island in Tristan Da Cunha archipelago",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      -37.3025,
+      -12.6744
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": "http://www.uclan.ac.uk/ldu/resources/accessibility/island/index.htm",
+    "located_in": [
+     "Tristan da Cunha"
+    ],
+    "enwiki": "Inaccessible Island"
+   }
+  ]
+ },
+ {
+  "wh_id": "795",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q16921416",
+    "label": "Maritime Greenwich",
+    "description": "World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.4778,
+      0
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iv",
+     "vi"
+    ],
+    "inscribed": 1997,
+    "removed": null,
+    "website": "https://www.greenwichworldheritage.org/",
+    "located_in": [
+     "Royal Borough of Greenwich"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "983",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q7865260",
+    "label": "St George and Related Fortifications",
+    "description": "17th-century World Heritage Site in Bermuda",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      32.3794,
+      -64.6778
+     ]
+    ],
+    "criteria": [
+     "iv"
+    ],
+    "inscribed": 2000,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bermuda",
+     "St. George's"
+    ],
+    "enwiki": "Historic Town of St George and Related Fortifications, Bermuda"
+   }
+  ],
+  "components_here": 24,
+  "components_sample": [
+   {
+    "item": "Q64816567",
+    "label": "St. George's historic town",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      32.3795,
+      -64.6779
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "St. George's"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64816691",
+    "label": "Devonshire Redoubt",
+    "description": "redoubt in Bermuda",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      32.3415,
+      -64.6736
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bermuda"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64816692",
+    "label": "Landward Fort",
+    "description": "fort in Bermuda",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      32.34,
+      -64.6748
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bermuda"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64816693",
+    "label": "Seaward Fort",
+    "description": "fort in Bermuda",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      32.3405,
+      -64.6718
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bermuda"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64816694",
+    "label": "Southampton Fort",
+    "description": "fort in Bermuda",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      32.3421,
+      -64.6691
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Bermuda"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "984",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q23818211",
+    "label": "Blaenavon Industrial Landscape",
+    "description": "World Heritage Site in Blaenavon, south-east Wales",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.7703,
+      -3.0922
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2000,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Torfaen"
+    ],
+    "enwiki": "Blaenavon Industrial Landscape"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1028",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q838920",
+    "label": "Saltaire",
+    "description": "Victorian model village located in Shipley, City of Bradford Metropolitan District, West Yorkshire, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.8372,
+      -1.7903
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 2001,
+    "removed": null,
+    "website": "http://www.saltairevillage.info",
+    "located_in": [
+     "Shipley"
+    ],
+    "enwiki": "Saltaire"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1029",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q575976",
+    "label": "Jurassic Coast",
+    "description": "World Heritage Site in England",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.7056,
+      -2.9899
+     ]
+    ],
+    "criteria": [
+     "viii"
+    ],
+    "inscribed": 2001,
+    "removed": null,
+    "website": "http://www.jurassiccoast.com",
+    "located_in": [
+     "Dorset",
+     "Devon"
+    ],
+    "enwiki": "Jurassic Coast"
+   }
+  ],
+  "components_here": 8,
+  "components_sample": [
+   {
+    "item": "Q64819193",
+    "label": "Orcombe Rocks to Chit Rocks, Sidmouth",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.6603,
+      -3.2773
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Devon"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64819258",
+    "label": "River Sid, Sidmouth to Seaton Hole",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.6871,
+      -3.1265
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Devon"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64819261",
+    "label": "River Axe, Axmouth to The Cobb, Lyme Regis",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.7056,
+      -2.9899
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Dorset",
+     "Devon"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64819264",
+    "label": "Lyme Regis to West Bay",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.7223,
+      -2.842
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Dorset"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64819269",
+    "label": "Chesil, the Fleet and Portland Coast",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.6314,
+      -2.5696
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Dorset"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1030",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q646076",
+    "label": "Derwent Valley Mills",
+    "description": "World Heritage Site, where water-powered cotton-spinning mills were first built in the UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.108,
+      -1.556
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 2001,
+    "removed": null,
+    "website": "http://www.derwentvalleymills.org",
+    "located_in": [
+     "Belper"
+    ],
+    "enwiki": "Derwent Valley Mills"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1084",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q18748726",
+    "label": "Royal Botanic Gardens, Kew",
+    "description": "government botanical research institute in the UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.4787,
+      -0.2956
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": null,
+    "removed": null,
+    "website": "https://www.kew.org/",
+    "located_in": [
+     "London"
+    ],
+    "enwiki": "Royal Botanic Gardens, Kew"
+   },
+   {
+    "item": "Q188617",
+    "label": "Kew Gardens",
+    "description": "botanical garden and world's largest collection of living plants in the London Borough of Richmond upon Thames",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      51.4789,
+      -0.2936
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2003,
+    "removed": null,
+    "website": "http://www.kew.org/",
+    "located_in": [
+     "London Borough of Richmond upon Thames"
+    ],
+    "enwiki": "Kew Gardens"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1150",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q2021552",
+    "label": "Liverpool Maritime Mercantile City",
+    "description": "former UNESCO designated World Heritage Site in Liverpool, England",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.4067,
+      -2.9944
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2004,
+    "removed": 2021,
+    "website": "https://www.liverpoolworldheritage.com/",
+    "located_in": [
+     "Liverpool"
+    ],
+    "enwiki": "Liverpool Maritime Mercantile City"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1215",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q464566",
+    "label": "Cornwall and West Devon Mining Landscape",
+    "description": "mining landscape in Cornwall and Devon, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.1361,
+      -5.3836
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2006,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Cornwall",
+     "West Devon"
+    ],
+    "enwiki": "Cornwall and West Devon Mining Landscape"
+   }
+  ],
+  "components_here": 10,
+  "components_sample": [
+   {
+    "item": "Q64809999",
+    "label": "St Just Mining District",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.1333,
+      -5.65
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "St Just"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64810426",
+    "label": "Hayle Harbour",
+    "description": "historic harbour in Hayle, Cornwall, England UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.1833,
+      -5.4167
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Hayle"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64810512",
+    "label": "Tregonning and Gwinear Mining Districts with Trewavas",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.1333,
+      -5.3833
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Cornwall"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64810745",
+    "label": "Wendron Mining District",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.15,
+      -5.2
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Wendron"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q64810747",
+    "label": "Camborne and Redruth Mining District with Wheal Peevor and Portreath Harbour",
+    "description": "part of a World Heritage site in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      50.2167,
+      -5.25
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Camborne",
+     "Redruth"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1303",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q158822",
+    "label": "Pontcysyllte Aqueduct",
+    "description": "navigable aqueduct in Wales",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      52.9702,
+      -3.0878
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iv"
+    ],
+    "inscribed": 2009,
+    "removed": null,
+    "website": "http://www.pontcysyllte-aqueduct.co.uk/",
+    "located_in": [
+     "Llangollen Rural"
+    ],
+    "enwiki": "Pontcysyllte Aqueduct"
+   },
+   {
+    "item": "Q24677919",
+    "label": "Pontcysyllte Aqueduct and Canal",
+    "description": "World Heritage site in Weston Rhyn, Shropshire, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      52.9721,
+      -3.0873
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iv"
+    ],
+    "inscribed": 2009,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Wrexham County Borough",
+     "Weston Rhyn"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1468",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q3197288",
+    "label": "Christiansfeld",
+    "description": "town in Denmark",
+    "countries": [
+     "Q35"
+    ],
+    "coords": [
+     [
+      55.3567,
+      9.4831
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2015,
+    "removed": null,
+    "website": "http://www.christiansfeldcentret.dk/",
+    "located_in": [
+     "Kolding Municipality"
+    ],
+    "enwiki": "Christiansfeld"
+   },
+   {
+    "item": "Q128009257",
+    "label": "Moravian Church Settlements",
+    "description": "World Heritage Site in Denmark, Germany, USA and the UK",
+    "countries": [
+     "Q35",
+     "United Kingdom",
+     "Q30",
+     "Q183"
+    ],
+    "coords": [
+     [
+      55.3556,
+      9.4814
+     ],
+     [
+      51.0156,
+      14.7442
+     ],
+     [
+      40.6192,
+      -75.3808
+     ],
+     [
+      54.8536,
+      -6.3269
+     ]
+    ],
+    "criteria": [
+     "iii",
+     "iv"
+    ],
+    "inscribed": 2015,
+    "removed": null,
+    "website": "https://moravianchurchsettlements.org/",
+    "located_in": [],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1485",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q275",
+    "label": "Forth Bridge",
+    "description": "railway bridge in eastern Scotland",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      55.9984,
+      -3.3876
+     ]
+    ],
+    "criteria": [
+     "i",
+     "iv"
+    ],
+    "inscribed": 2015,
+    "removed": null,
+    "website": "https://www.theforthbridges.org/",
+    "located_in": [
+     "City of Edinburgh",
+     "Inverkeithing",
+     "Edinburgh"
+    ],
+    "enwiki": "Forth Bridge"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1500",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q60346199",
+    "label": "Gorham's Cave complex",
+    "description": null,
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      36.1225,
+      -5.3419
+     ]
+    ],
+    "criteria": [
+     "iii"
+    ],
+    "inscribed": 2016,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Gibraltar"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1594",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q1569783",
+    "label": "Jodrell Bank Observatory",
+    "description": "astronomical observatory in Cheshire, England, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.2362,
+      -2.3071
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iv",
+     "vi"
+    ],
+    "inscribed": 2019,
+    "removed": null,
+    "website": "https://www.jodrellbank.manchester.ac.uk/",
+    "located_in": [
+     "Lower Withington"
+    ],
+    "enwiki": "Jodrell Bank Observatory"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1613",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q16064866",
+    "label": "Great Spa Towns of Europe",
+    "description": "transnational UNESCO World Heritage site",
+    "countries": [
+     "Q31",
+     "Q142",
+     "Q40",
+     "Q213",
+     "Q183",
+     "Q38",
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      48.01,
+      16.2336
+     ],
+     [
+      50.4922,
+      5.8669
+     ],
+     [
+      50.1172,
+      12.3506
+     ],
+     [
+      50.2231,
+      12.8836
+     ],
+     [
+      49.965,
+      12.7013
+     ],
+     [
+      46.1236,
+      3.4203
+     ],
+     [
+      50.3306,
+      7.7286
+     ],
+     [
+      48.7575,
+      8.2425
+     ],
+     [
+      50.1978,
+      10.075
+     ],
+     [
+      43.8886,
+      10.7794
+     ],
+     [
+      51.3813,
+      -2.3591
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iii"
+    ],
+    "inscribed": 2021,
+    "removed": null,
+    "website": "https://www.greatspatownsofeurope.eu",
+    "located_in": [],
+    "enwiki": "Great Spa Towns of Europe"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "1633",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q107719670",
+    "label": "Slate Landscape of Northwest Wales",
+    "description": "UK World Heritage Site from July 2021",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.1208,
+      -4.115
+     ]
+    ],
+    "criteria": [
+     "ii",
+     "iv"
+    ],
+    "inscribed": 2021,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Wales"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 6,
+  "components_sample": [
+   {
+    "item": "Q108040339",
+    "label": "Penrhyn Slate Quarry and Bethesda, and the Ogwen valley to Port Penrhyn",
+    "description": "part of the World Heritage site “The Slate Landscape of Northwest Wales” in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.1761,
+      -4.0736
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Wales"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q108040340",
+    "label": "Dinorwig Slate Quarry Mountain Landscape",
+    "description": "part of the World Heritage site “The Slate Landscape of Northwest Wales” in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.1208,
+      -4.115
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Wales"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q108040342",
+    "label": "Nantlle Valley Slate Quarry Landscape",
+    "description": "part of the World Heritage site “The Slate Landscape of Northwest Wales” in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      53.0567,
+      -4.2361
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Wales"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q108040343",
+    "label": "Gorseddau and Prince of Wales Slate Quarries, Railways and Mill",
+    "description": "part of the World Heritage site “The Slate Landscape of Northwest Wales” in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      52.9867,
+      -4.1458
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Wales"
+    ],
+    "enwiki": null
+   },
+   {
+    "item": "Q108040344",
+    "label": "Ffestiniog: its Slate Mines and Quarries, ‘city of slates’ and Railway to Porthmadog",
+    "description": "part of the World Heritage site “The Slate Landscape of Northwest Wales” in the United Kingdom",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      52.995,
+      -3.9408
+     ]
+    ],
+    "criteria": [],
+    "inscribed": null,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Wales"
+    ],
+    "enwiki": null
+   }
+  ]
+ },
+ {
+  "wh_id": "1722",
+  "country": "United Kingdom",
+  "own": [
+   {
+    "item": "Q1847928",
+    "label": "Flow Country",
+    "description": "peatland in Caithness and Sutherland, Scotland, UK",
+    "countries": [
+     "United Kingdom"
+    ],
+    "coords": [
+     [
+      58.3715,
+      -3.6585
+     ]
+    ],
+    "criteria": [
+     "ix"
+    ],
+    "inscribed": 2024,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Highland"
+    ],
+    "enwiki": "Flow Country"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "91",
+  "country": "Vatican City",
+  "own": [
+   {
+    "item": "Q18448486",
+    "label": "Historic Centre of Rome, the Properties of the Holy See in that City Enjoying Extraterritorial Rights and San Paolo Fuori le Mura",
+    "description": "World Heritage Site in Italy",
+    "countries": [
+     "Q38",
+     "Vatican City"
+    ],
+    "coords": [
+     [
+      41.8928,
+      12.4866
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iii",
+     "iv",
+     "vi"
+    ],
+    "inscribed": 1980,
+    "removed": null,
+    "website": null,
+    "located_in": [
+     "Rome"
+    ],
+    "enwiki": null
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ },
+ {
+  "wh_id": "286",
+  "country": "Vatican City",
+  "own": [
+   {
+    "item": "Q237",
+    "label": "Vatican City",
+    "description": "Holy See's independent state, an enclave within Rome, Italy",
+    "countries": [
+     "Vatican City"
+    ],
+    "coords": [
+     [
+      41.904,
+      12.453
+     ]
+    ],
+    "criteria": [
+     "i",
+     "ii",
+     "iv",
+     "vi"
+    ],
+    "inscribed": 1984,
+    "removed": null,
+    "website": "https://www.vaticanstate.va/it/",
+    "located_in": [],
+    "enwiki": "Vatican City"
+   }
+  ],
+  "components_here": 0,
+  "components_sample": []
+ }
+]

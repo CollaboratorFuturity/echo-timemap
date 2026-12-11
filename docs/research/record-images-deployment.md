@@ -90,6 +90,7 @@ The endpoint lists a photo only when both of its files are on disk, so the map w
 | Download (`make images`) | First run `{'downloaded': 2310, 'already_present': 0, 'failed': 0}`. After the last reload, which changed one photo: `{'downloaded': 2, 'already_present': 2826, 'failed': 0}`. 2,828 files, 392 MB, no partial files left |
 | Endpoint after download | All 398 records list their photos, 1,414 in total; `unesco-59` (Žatec), which had none, returns 4; `unesco-0` returns its photo with author and license; `/uploads/images/unesco-0/0-960.jpg` served through the frontend nginx as `image/jpeg` (202,752 bytes), the 330 px file 30,950 bytes |
 | pytest (sqlite) | 17 passed (8 existing, 9 new) |
+| 91 sites of 14 more countries (2026-12-11) | `fetch_images.py` over 493 records: 489 with a photo; all 91 new sites have photos, 316 of them, 4 from a Commons category (St Kilda, looked at: fine). The photos of the 402 EU sites were kept as they were: a fresh run would have changed six of them, because Commons changed. One file added to `skip` (a map of Roman campaigns in Africa under the UK's Roman frontier). `make images`: `{'downloaded': 632, 'already_present': 2828, 'failed': 0}`; 3,460 files, 478 MB |
 
 ## Lookup fix of 2026-11-24
 
@@ -110,7 +111,8 @@ The database loads the photo list only when `record_images` is empty, so a new l
 
 ## Known issues
 
-- 21 UNESCO records have no photo: 3 have no Wikidata item, the others have no JPEG that passes the rules.
+- 4 of 493 UNESCO records have no photo (see `docs/TODO.md`).
+- One country's part of a cross-border site shows the photos of the whole site, often of other countries' parts: photos are found by World Heritage ID (see `docs/TODO.md`).
 - 37 photos have no author on Commons; the license is still shown.
 - Museums and partners have no photos (see TODO).
 - Photos are picked automatically from two curated places and are not reviewed.

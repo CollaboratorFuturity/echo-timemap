@@ -1,6 +1,6 @@
 # echo-timemap
 
-Public 5D TimeMap for the ECHO project (deliverable D5.6): an interactive map of Europe with 402 UNESCO World Heritage sites, 92 NE-MO museums and 15 ECHO consortium partners, browsable through time with a sweep timeline.
+Public 5D TimeMap for the ECHO project (deliverable D5.6): an interactive map of Europe with 493 UNESCO World Heritage sites (the 27 EU member states and 14 more European countries), 92 NE-MO museums and 15 ECHO consortium partners, browsable through time with a sweep timeline.
 
 ## Tech Stack
 
@@ -47,6 +47,9 @@ echo-timemap/
 │   │   ├── extract_prototype_data.py  # Rebuilds seed_data from a prototype .jsx
 │   │   ├── fetch_images.py      # Finds record photos on Wikidata/Wikipedia/Commons, writes seed_data/images.json
 │   │   ├── fetch_names.py       # Collects UNESCO record names in 7 languages from Wikidata, writes seed_data/search_names.json
+│   │   ├── fetch_unesco.py      # Collects World Heritage facts for the 14 non-EU countries from Wikidata, writes scripts/unesco_wikidata.json
+│   │   ├── unesco_new_sites.json  # Drafted fields (name, period, layer, description, coordinates) of those 91 sites
+│   │   ├── add_unesco_sites.py  # Merges the two into seed_data/records.json
 │   │   ├── search_words_prompt.md  # Instructions a language model follows to write seed_data/search_words.json
 │   │   ├── check_search.py      # Are the expected places there? (make search-check, make search-check-holdout; search_queries*.json)
 │   │   └── grade_search.py      # Does every stop fit? (make search-graded; search_graded.json)
@@ -61,7 +64,7 @@ echo-timemap/
 │   │   ├── App.tsx              # Router: "/" renders TimeMapPage
 │   │   ├── api/client.ts        # fetch wrapper for /api/v1
 │   │   ├── features/timemap/
-│   │   │   ├── TimeMapPage.tsx  # Loads data + map chunk in parallel; loading and error screens
+│   │   │   ├── TimeMapPage.tsx  # Loads data + map chunk in parallel; splash screen that fades to the map, error screen
 │   │   │   ├── data.ts          # Fetches sources/records/basemap; exposes them as live module bindings
 │   │   │   ├── TimeMap.tsx      # The page: holds the state (filters, year, selection, journey) and composes the parts below
 │   │   │   ├── timemap.css      # All styles of the page, scoped under .tm; colors as CSS variables for light and dark
@@ -77,7 +80,8 @@ echo-timemap/
 │   │   │   ├── TimeBar.tsx      # Play, sweep year, eras, and the folding track with start and end handles
 │   │   │   ├── DetailsPanel.tsx # Journey introduction, stop, detour or a single place
 │   │   │   ├── Gallery.tsx      # Photos with crossfade, slow zoom, pause, author and license
-│   │   │   ├── JourneyStart.tsx # Welcome card: "What would you like to discover?", themes
+│   │   │   ├── JourneyStart.tsx # Journey search card: "What would you like to discover?", themes
+│   │   │   ├── WelcomeCard.tsx  # Greeting after 2 s on the map: guided journey or explore
 │   │   │   ├── immersive-echo-logo.png # Logo for dark backgrounds, from the echoimmersive_web repository
 │   │   │   ├── Tutorial.tsx     # Four tips with a spotlight, shown with the first journey
 │   │   │   ├── HelpDialog.tsx   # "How to read this map"
@@ -116,13 +120,14 @@ echo-timemap/
 ## Architecture Notes
 
 - **The page is a set of small components around one map module.** `TimeMap.tsx` holds the state and composes the header, side menu, map, time bar and details panel. The map is `flatMap.js`: an imperative Three.js module that knows nothing about React, panels or the API; `MapStage.tsx` creates it once and passes state changes to it. Styles are in `timemap.css`. The data team's prototype component (`TimeMap.jsx`, 3D columns) was replaced on 2026-11-24. Fonts are imported in `main.tsx`.
-- **Data source of truth:** the PostgreSQL tables. On first start, when `sources` is empty, the backend loads `backend/app/seed_data/*.json` (extracted from the prototype by `backend/scripts/extract_prototype_data.py`). `make seed-reset` wipes the TimeMap tables and reloads the seed files. The CSVs in `data/reference/` were exported separately and do not match the seed data (see TODO).
+- **Data source of truth:** the PostgreSQL tables. On first start, when `sources` is empty, the backend loads `backend/app/seed_data/*.json` (extracted from the prototype by `backend/scripts/extract_prototype_data.py`; the World Heritage sites of 14 non-EU European countries were added on 2026-12-11 with `fetch_unesco.py` and `add_unesco_sites.py`, see `docs/research/timemap-api-deployment.md`). `make seed-reset` wipes the TimeMap tables and reloads the seed files. The CSVs in `data/reference/` were exported separately and do not match the seed data (see TODO).
 - **Data loading in the frontend:** `TimeMapPage` fetches `/sources`, `/records` and `/basemap` and downloads the map chunk at the same time. It then calls `setTimemapData()` and renders `<TimeMap />`. `data.ts` exports `SOURCES`, `RECORDS`, `SITE_RECORDS`, `POINT_RECORDS`, `EU_MAP` and `INSETS` as `let` bindings; ES module exports are live, so `TimeMap.tsx` and `MapStage.tsx` read the loaded values. The data is set once, before the component mounts.
 - **Record shape:** the API returns records with the prototype's short keys (`n`, `c`, `la`, `sy` ...). `RECORD_FIELDS` in `backend/app/models/timemap.py` maps each short key to a named column. Null fields are left out of responses.
 - **Record ids** follow the prototype scheme `<src>-<index>` (`unesco-0`, `nemo-23`, `echo-14`); `seq` keeps the original display order.
 - **Source registry:** the `sources` table (label, kind `site` or `point`, marker shape, color, default on, panel order). Point sources without a color get one from the fallback palette in `data.ts`.
 - **Map view and controls:** the map is flat, seen from straight above, north up; it never tilts or turns. Drag moves it, the wheel zooms, a click on a marker selects it on release (a drag that starts on a marker moves the map instead). Keys with the map focused: arrows move, plus and minus zoom. The opening zoom fits the mainland and the block of overseas tiles to the element's shape. The view only moves when the visitor moves it or opens a place: closing the details panel keeps the view (no fly back to the whole map), and a panel opening or closing beside the map, or the timeline below it, leaves what is on screen where it was (the ResizeObserver in `flatMap.js` moves the view by as much as the element's middle moved, and the visible map height follows the element's height so the zoom stays). Opening a place flies in one movement to the middle the map will have once the details panel has slid in (`finalMiddle` in `MapStage.tsx`, passed to `flyTo` as `aimX`). The dotted sea is fixed to the window, not to the map element.
 - **Time model:** `sy`/`ey` are start/end years, negative = BCE. On the map a marker is small and faded until its start year has arrived on the timeline, then full size; the timeline shows a span (start handle and sweep year), and a marker that began before the span's start is faded too (with the start handle at the far left there is no lower limit: 30 sites start before 3000 BCE). Era buttons (`TimeBar.tsx`): one press shows the beginning to the era's end, a second press only the era (its start to its end), a third goes back; Shift, Cmd or Ctrl with a press selects eras: alone it shows only that era, after a single press it spans both eras, and it adds an era to a span of eras or takes one out (the span has no gaps, so taking out a middle era cuts the span there; an era ends the year before the next starts, so a site is in one era only). A source with no start year on any record (today the ECHO Consortium) is not on the timeline and is always full size; the start year is also in the details panel and the timeline histogram. Markers no longer encode age by height.
+- **Hidden overseas tiles:** the backend setting `HIDDEN_INSETS` (`.env`, default since 2026-12-11: every tile but Greenland, the Azores, Madeira and the Canary Islands) leaves tiles and the places on them out of the public API, so out of the map, the sites table, the counts and journeys. The database keeps them; an empty value and a backend restart bring them back. With eight tiles or fewer the tile block has two columns and sits close to the mainland, below Iceland and west of Ireland; with more it has three and starts further west. Position and columns are set by `insetLayout()` in `flatMap.js`; the stored `tile` in `insets.json` is ignored.
 - **No third-party requests at runtime.** The built site loads nothing from outside its own origin. External URLs (UNESCO listings, museum sites) are click-through links only.
 - **Backend pattern:** Routers -> Services -> Models. All routes under `/api/v1/`, health at `/health`. Public routes are read-only, rate-limited to 120 requests/minute per client IP, gzip-compressed, and sent with `Cache-Control: public, max-age=300`.
 - **Production traffic:** visitor -> Cloudflare tunnel -> frontend nginx (`127.0.0.1:8109` on medusa) -> static build; `/api/*` and `/uploads/*` proxied to `backend:8000` on the Docker network. Both published ports are bound to `127.0.0.1`.
@@ -150,8 +155,9 @@ See [docs/PROGRESS.md](docs/PROGRESS.md) for the full implementation checklist.
 **Current status**:
 - 🚧 **Phase 1 in progress** -- Live at https://5dtimemap.echoimmersive.eu with self-hosted fonts; security headers and the WCAG 2.2 AA re-audit are pending
 - ✅ **Phase 2 complete** -- Data in PostgreSQL, public read API, map loads from the API, museum coordinates corrected
-- 🚧 **Phase 4 in progress** -- Built, not yet on medusa: record photos (398 of 402 sites, 1,414 photos) and related links (1,589 links for 400 of 509 records), shown in the details panel as a photo gallery and "Did you know?" cards
-- 🚧 **Phase 5 in progress** -- Journey search (keyword plus multilingual search by meaning) and the journey interface are built (welcome card, path with numbered stops, stop list, tutorial) on a flat map with the look of the agreed demo (2026-11-24), not yet on medusa. WCAG 2.2 AA re-checked by measurement; a screen-reader pass is pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
+- 🚧 **European coverage (2026-12-11)** -- World Heritage sites of 14 non-EU European countries added (91 records, local only); their periods, layers and descriptions were drafted by a language model and await review
+- 🚧 **Phase 4 in progress** -- Built, not yet on medusa: record photos (489 of 493 sites, 1,730 photos) and related links (2,074 links for 482 of 600 records), shown in the details panel as a photo gallery and "Did you know?" cards
+- 🚧 **Phase 5 in progress** -- Journey search (keyword plus multilingual search by meaning) and the journey interface are built (welcome card and journey search, path with numbered stops, stop list, tutorial) on a flat map with the look of the agreed demo (2026-11-24), not yet on medusa. WCAG 2.2 AA re-checked by measurement; a screen-reader pass is pending. See [guided-discovery-analysis.md](docs/research/guided-discovery-analysis.md)
 
 <!--
   Keep this section as a quick snapshot. The full details live in PROGRESS.md.

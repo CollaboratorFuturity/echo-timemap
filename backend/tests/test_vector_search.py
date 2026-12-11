@@ -86,13 +86,13 @@ def test_fuse_rewards_a_record_found_by_both_rankings():
 
 async def test_embed_missing_embeds_once_and_again_when_the_model_changes(session):
     first = StubEmbedder("stub-1")
-    assert await search.embed_missing(session, first) == 509
+    assert await search.embed_missing(session, first) == 600
     assert await search.embed_missing(session, first) == 0
     assert first.calls == 1                                          # one batch, not one call per record
     stored = (await session.scalars(select(SearchDocument).where(SearchDocument.record_id == "unesco-3"))).one()
     assert stored.embedding_model == "stub-1" and len(stored.embedding) == 3 * 4   # three float32 values
 
-    assert await search.embed_missing(session, StubEmbedder("stub-2")) == 509
+    assert await search.embed_missing(session, StubEmbedder("stub-2")) == 600
 
     await search.rebuild_search(session)                             # new text: old embeddings are gone
     assert await session.scalar(select(func.count()).select_from(SearchDocument).where(SearchDocument.embedding.is_not(None))) == 0

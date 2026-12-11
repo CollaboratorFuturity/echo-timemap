@@ -14,7 +14,7 @@ const THEME_COLORS: Record<string, string> = {
 };
 
 /**
- * The welcome card: asks what the visitor would like to discover and starts a journey.
+ * The journey search card: asks what the visitor would like to discover and starts a journey.
  * When too few places match, it says so and offers the preset themes.
  * Opened from the help dialog (offerTutorial), it also has a switch that replays the tutorial.
  */

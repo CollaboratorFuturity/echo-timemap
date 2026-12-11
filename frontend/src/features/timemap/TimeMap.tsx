@@ -21,8 +21,10 @@ import SitesTable from "./SitesTable";
 import TimeBar from "./TimeBar";
 import { storedTheme, storeTheme } from "./theme";
 import Tutorial, { type TutorialTip } from "./Tutorial";
+import WelcomeCard from "./WelcomeCard";
 
-const WELCOME_KEY = "tm-journey-welcome"; // the welcome card opens once per browser session
+const WELCOME_KEY = "tm-journey-welcome"; // the welcome card shows once per browser session
+const WELCOME_DELAY_MS = 10; // the visitor sees the map first
 const TUTORIAL_KEY = "tm-tutorial"; // the tutorial runs by itself once per browser; the help dialog can replay it
 
 const ALL_LAYERS = Object.keys(LAYERS);
@@ -45,9 +47,15 @@ const TIPS = (journey: ActiveJourney): TutorialTip[] => [
   { target: "tm-details", side: "left", title: "A story at every stop", text: "Photos, a short story, a few facts and the reason the next stop follows. Use Next, or let it play by itself." },
 ];
 
-export default function TimeMap() {
+// Shown to a visitor who chooses to explore: the two controls, with nothing about journeys.
+const EXPLORE_TIPS: TutorialTip[] = [
+  { target: "tm-side", side: "right", title: "Choose what you see", text: "Switch data sources on or off. UNESCO World Heritage sites start switched off. You can also search, pick a country or filter by heritage layer." },
+  { target: "tm-time", side: "top", title: "Travel through time", text: "Drag the timeline or press play: a dot stays small and faded until the year its place began. The bars and the count cover UNESCO sites, so switch those on to fill them." },
+];
+
+export default function TimeMap({ revealed = true }: { revealed?: boolean }) { // revealed: the splash screen over the map is gone
   const [theme, setTheme] = useState(storedTheme);
-  const [sideOpen, setSideOpen] = useState(true);
+  const [sideOpen, setSideOpen] = useState(false); // the page opens on the map alone
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState("All");
   const [sourcesOn, setSourcesOn] = useState(() => new Set(Object.keys(SOURCES).filter(k => SOURCES[k].defaultOn)));
@@ -58,10 +66,14 @@ export default function TimeMap() {
   const [timeOpen, setTimeOpen] = useState(false);
   const [selected, setSelected] = useState<Rec | null>(null);
   const [journey, setJourney] = useState<ActiveJourney | null>(null);
-  const [startOpen, setStartOpen] = useState(() => stored(session, WELCOME_KEY) !== "seen");
+  const [welcomeDue, setWelcomeDue] = useState(() => stored(session, WELCOME_KEY) !== "seen");
+  const [welcomeUp, setWelcomeUp] = useState(false);
+  const [sourcesChosen, setSourcesChosen] = useState(false); // the visitor has switched a data source on or off
+  const [startOpen, setStartOpen] = useState(false); // the journey search card
   const [helpOpen, setHelpOpen] = useState(false);
   const [tutorial, setTutorial] = useState(false);
-  const [offerTutorial, setOfferTutorial] = useState(false); // the welcome card was opened from the help dialog
+  const [exploreTour, setExploreTour] = useState(false);
+  const [offerTutorial, setOfferTutorial] = useState(false); // the journey search card was opened from the help dialog
   const askRef = useRef<HTMLButtonElement>(null), helpRef = useRef<HTMLButtonElement>(null);
   const journeyRef = useRef(journey);
   journeyRef.current = journey;
@@ -156,8 +168,10 @@ export default function TimeMap() {
   }, [sourcesOn, country]);
   const toggle = (set: Set<string>, item: string) => { const next = new Set(set); if (next.has(item)) next.delete(item); else next.add(item); return next; };
   const journeyFilters = useMemo(() => ({
-    sources: [...sourcesOn], layers: layersOn.size === ALL_LAYERS.length ? null : [...layersOn], country: country === "All" ? null : country,
-  }), [sourcesOn, layersOn, country]);
+    sources: sourcesChosen ? [...sourcesOn] : null, layers: layersOn.size === ALL_LAYERS.length ? null : [...layersOn], country: country === "All" ? null : country,
+  }), [sourcesChosen, sourcesOn, layersOn, country]);
+  // Places a visitor is taken to must be on the map, so their data sources are switched on.
+  const showSources = useCallback((records: Rec[]) => setSourcesOn(s => new Set([...s, ...records.map(r => r.src)])), []);
 
   // ---- journeys ----
   // A journey is a list of stops in order of start year. Showing a stop opens its details, moves the
@@ -173,15 +187,36 @@ export default function TimeMap() {
     setSelected(record);
     if (record.sy != null) glideYear(record.sy, 1600);
   }, [mapRecord, glideYear]);
+  const dismissWelcome = useCallback(() => {
+    setWelcomeDue(false);
+    setWelcomeUp(false);
+    store(session, WELCOME_KEY, "seen");
+  }, []);
+  // Opening the journey search, a place or the help dialog before the time is up cancels the greeting.
+  useEffect(() => {
+    if (!welcomeDue || !revealed) return;
+    const timer = window.setTimeout(() => setWelcomeUp(true), WELCOME_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [welcomeDue, revealed]);
+  const ask = useCallback(() => { dismissWelcome(); setStartOpen(true); }, [dismissWelcome]);
+  // Focus moves to the journey button, which is where the card says the journeys are.
+  const closeWelcome = useCallback(() => { dismissWelcome(); askRef.current?.focus(); }, [dismissWelcome]);
+  const explore = useCallback(() => { dismissWelcome(); setSideOpen(true); setTimeOpen(true); setExploreTour(true); }, [dismissWelcome]);
+  const endExploreTour = useCallback(() => {
+    setExploreTour(false);
+    // Up to 980 px the side menu lies over the map (timemap.css), so there it closes again.
+    if (typeof window.matchMedia === "function" && window.matchMedia("(max-width: 980px)").matches) setSideOpen(false);
+    askRef.current?.focus();
+  }, []);
   const closeStart = useCallback(() => {
     setStartOpen(false);
     setOfferTutorial(false);
-    store(session, WELCOME_KEY, "seen");
     (offerTutorial ? helpRef : askRef).current?.focus(); // keyboard focus returns to the button that led to the card
   }, [offerTutorial]);
   const begin = useRef(0);
   const startJourney = useCallback((result: JourneyResult, showTutorial?: boolean) => {
     closeStart();
+    showSources(result.stops.map(s => s.record));
     window.clearTimeout(begin.current);
     const next: ActiveJourney = { query: result.query, matches: result.matches, stops: result.stops, index: -1 };
     journeyRef.current = next;
@@ -197,7 +232,7 @@ export default function TimeMap() {
       focusDetails();
       begin.current = window.setTimeout(() => goToStop(0), reducedMotion() ? 0 : 900);
     }
-  }, [closeStart, glideYear, goToStop, focusDetails]);
+  }, [closeStart, showSources, glideYear, goToStop, focusDetails]);
   const endTutorial = useCallback(() => {
     setTutorial(false); setTimeOpen(false);
     goToStop(0);
@@ -216,7 +251,7 @@ export default function TimeMap() {
     if (i >= 0) goToStop(i);
     else setSelected(record);
   }, [goToStop]);
-  const openById = useCallback((id: string) => { const r = (RECORDS as Rec[]).find(x => x.id === id); if (r) open(r); }, [open]);
+  const openById = useCallback((id: string) => { const r = (RECORDS as Rec[]).find(x => x.id === id); if (r) { showSources([r]); open(r); } }, [showSources, open]);
   const known = useCallback((id: string) => (RECORDS as Rec[]).some(r => r.id === id), []);
   const pick = useCallback((record: Rec) => {
     if (!journeyRef.current && selected?.id === record.id) setSelected(null); // a second click on the open place closes it
@@ -228,6 +263,7 @@ export default function TimeMap() {
   const arrived: StopLabel | null = atStop && journey ? { record: selected!, number: journey.index + 1, image: journey.stops[journey.index].images?.[0] } : null;
   const tips = useMemo(() => (journey ? TIPS(journey) : []), [journey?.stops]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { if (selected || helpOpen) dismissWelcome(); }, [selected, helpOpen, dismissWelcome]);
   const closeHelp = useCallback(() => { setHelpOpen(false); helpRef.current?.focus(); }, []);
   const howTo = useCallback(() => { setHelpOpen(false); setOfferTutorial(true); setStartOpen(true); }, []);
   const mapLabel = `Map of ${shownSites.length} heritage sites${shownPoints.length ? ` and ${shownPoints.length} institutions` : ""} in Europe, ${begun} begun ${span}. Arrow keys move the map, plus and minus zoom. The sites table that follows lists every place shown.`;
@@ -239,14 +275,14 @@ export default function TimeMap() {
         sites={SITE_RECORDS.length} institutions={POINT_RECORDS.length} dark={theme === "dark"} sideOpen={sideOpen} helpOpen={helpOpen}
         askRef={askRef} helpRef={helpRef}
         onToggleSide={() => setSideOpen(o => !o)} onToggleTheme={toggleTheme}
-        onToggleHelp={() => setHelpOpen(o => !o)} onAsk={() => setStartOpen(true)}
+        onToggleHelp={() => setHelpOpen(o => !o)} onAsk={ask}
       />
       <div className="main">
         <SideMenu
             open={sideOpen} journey={journey} onDetour={!atStop} onGoToStop={goToStop}
             search={search} onSearch={setSearch}
             country={country} countries={countries} onCountry={setCountry}
-            sources={SOURCES} sourcesOn={sourcesOn} sourceCounts={sourceCounts} onToggleSource={id => setSourcesOn(s => toggle(s, id))}
+            sources={SOURCES} sourcesOn={sourcesOn} sourceCounts={sourceCounts} onToggleSource={id => { setSourcesChosen(true); setSourcesOn(s => toggle(s, id)); }}
             layersOn={layersOn} layerCounts={layerCounts} onToggleLayer={l => setLayersOn(s => toggle(s, l))} onAllLayers={on => setLayersOn(new Set(on ? ALL_LAYERS : []))}
         />
         <main className="center">
@@ -268,12 +304,14 @@ export default function TimeMap() {
           <DetailsPanel
             record={selected} source={selected ? SOURCES[selected.src] : null} journey={journey} museums={POINT_RECORDS as Rec[]}
             known={known} onOpen={openById} onGo={goToStop} onEnd={endJourney}
-            onClose={() => setSelected(null)} onAsk={() => setStartOpen(true)}
+            onClose={() => setSelected(null)} onAsk={ask}
           />
         )}
       </div>
+      {welcomeUp && <WelcomeCard onJourney={ask} onExplore={explore} onClose={closeWelcome} />}
       {startOpen && <JourneyStart filters={journeyFilters} offerTutorial={offerTutorial} onStart={startJourney} onClose={closeStart} />}
       {tutorial && journey && <Tutorial tips={tips} onDone={endTutorial} />}
+      {exploreTour && <Tutorial tips={EXPLORE_TIPS} onDone={endExploreTour} />}
     </div>
   );
 }

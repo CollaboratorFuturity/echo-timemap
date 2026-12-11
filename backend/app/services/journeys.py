@@ -12,6 +12,8 @@
        When a reranker is available, it reads the query with each of the 30. Those it scores far
        below its best are dropped (search.near_best); its order of the rest and the search order
        are merged (search.blend). So a narrow subject gets a short journey, not one padded to 7.
+       A preset theme skips the drop: its words were chosen by hand, and the reranker sees only its
+       name, which one description can echo word for word ("Industrial revolution" and Ironbridge).
        With fewer than 3 matches, related places complete the journey to 3, each marked as such.
     3. The stops are put in order of start year, oldest first.
 
@@ -52,7 +54,9 @@ THEMES: dict[str, str] = {
     "Medieval trade": "hanseatic trade trading merchant market commercial",
     "Gothic cathedrals": "gothic cathedral",
     "Industrial revolution": "industrial mine mining railway factory mill iron coal canal",
-    "Prehistoric art": "prehistoric cave megalithic neolithic palaeolithic bronze",
+    # Art, not every prehistoric site: "megalithic neolithic bronze" filled Spain's two places with tombs and
+    # left out Altamira (changed 2026-12-11).
+    "Prehistoric art": "prehistoric cave rock art painting carving engraving palaeolithic",
     "Wine and farming": "wine vineyard agricultural olive salt pastoral",
 }
 
@@ -143,8 +147,12 @@ async def build_journey(
     country: str | None = None,
     embedder: Embedder | None = None,
     reranker: Reranker | None = None,
+    hidden: set[str] | None = None,
 ) -> dict:
-    """The journey for a query, or the themes when too few records match."""
+    """The journey for a query, or the themes when too few records match.
+
+    hidden: ids of records left off the public map (app/services/visibility.py); they are never a stop or a detour.
+    """
     stmt = select(Record, SearchDocument).join(SearchDocument, SearchDocument.record_id == Record.id)
     if sources:
         stmt = stmt.where(Record.src.in_(sources))
@@ -152,6 +160,8 @@ async def build_journey(
         stmt = stmt.where(Record.heritage_layer.in_(layers))
     if country:
         stmt = stmt.where(Record.country == country)
+    if hidden:
+        stmt = stmt.where(Record.id.not_in(hidden))
     rows = (await session.execute(stmt)).all()
 
     # Which query words single out records is judged against every record, not only those the filters allow.
@@ -184,7 +194,11 @@ async def build_journey(
         # A place with every query word, hidden search words included, is a match whatever the reranker says.
         complete = {record.id for record, doc in rows
                     if covers(terms, searchable(doc.text, doc.keywords, doc.other_names, doc.words))}
-        orders = [blend(*near_best(shortlist, scores, RERANK_MARGIN, keep=complete)), blend(shortlist, scores) + ranked[CANDIDATES:]]
+        every = blend(shortlist, scores) + ranked[CANDIDATES:]
+        # A theme keeps every candidate: the margin is measured from the best score, so one place whose text
+        # says the theme's name (Ironbridge, "symbol of the Industrial Revolution") cut "Industrial revolution"
+        # to 2 matches (2026-12-11). The reranker still has its say in the order.
+        orders = [every] if is_theme(query) else [blend(*near_best(shortlist, scores, RERANK_MARGIN, keep=complete)), every]
 
     spread = country is None
     allowed = {row[0].id: row[0] for row in rows}
@@ -220,7 +234,7 @@ async def build_journey(
     related: dict[str, list[dict]] = {i: [] for i in ids}
     for link, other in (await session.execute(
         select(RecordLink, Record).join(Record, Record.id == RecordLink.b_id)
-        .where(RecordLink.a_id.in_(ids), RecordLink.b_id.not_in(ids))
+        .where(RecordLink.a_id.in_(ids), RecordLink.b_id.not_in([*ids, *(hidden or ())]))
         .order_by(RecordLink.score.desc(), RecordLink.distance_km)
     )).all():
         if len(related[link.a_id]) < DETOURS_PER_STOP:

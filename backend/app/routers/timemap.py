@@ -16,11 +16,20 @@ from app.services.images import image_to_api, is_downloaded
 from app.services.journeys import THEMES, build_journey
 from app.services.links import link_to_api
 from app.services.reranker import Reranker, get_reranker
+from app.services.visibility import hidden_record_ids
 
 router = APIRouter(prefix="/api/v1", tags=["timemap"])
 
 PUBLIC_LIMIT = "120/minute"
 CACHE = "public, max-age=300"
+
+
+async def _shown_record(db: AsyncSession, record_id: str) -> Record:
+    """The record, or 404 when it does not exist or sits on a hidden overseas tile."""
+    rec = await db.get(Record, record_id)
+    if rec is None or record_id in await hidden_record_ids(db):
+        raise HTTPException(status_code=404, detail="Record not found")
+    return rec
 
 
 def record_to_api(rec: Record) -> dict:
@@ -61,18 +70,17 @@ async def list_records(
         stmt = stmt.where(Record.src.in_(src))
     if country:
         stmt = stmt.where(Record.country == country)
+    hidden = await hidden_record_ids(db)
     rows = (await db.scalars(stmt)).all()
     response.headers["Cache-Control"] = CACHE
-    return [record_to_api(r) for r in rows]
+    return [record_to_api(r) for r in rows if r.id not in hidden]
 
 
 @router.get("/records/{record_id}", response_model=RecordOut, response_model_exclude_none=True)
 @limiter.limit(PUBLIC_LIMIT)
 async def get_record(request: Request, response: Response, record_id: str, db: AsyncSession = Depends(get_db)):
     """One record."""
-    rec = await db.get(Record, record_id)
-    if rec is None:
-        raise HTTPException(status_code=404, detail="Record not found")
+    rec = await _shown_record(db, record_id)
     response.headers["Cache-Control"] = CACHE
     return record_to_api(rec)
 
@@ -81,8 +89,7 @@ async def get_record(request: Request, response: Response, record_id: str, db: A
 @limiter.limit(PUBLIC_LIMIT)
 async def list_record_images(request: Request, response: Response, record_id: str, db: AsyncSession = Depends(get_db)):
     """Photos of one record, in display order. Only photos whose files are on this server are listed."""
-    if await db.get(Record, record_id) is None:
-        raise HTTPException(status_code=404, detail="Record not found")
+    await _shown_record(db, record_id)
     rows = (await db.scalars(
         select(RecordImage).where(RecordImage.record_id == record_id).order_by(RecordImage.position)
     )).all()
@@ -95,8 +102,8 @@ async def list_record_images(request: Request, response: Response, record_id: st
 @limiter.limit(PUBLIC_LIMIT)
 async def list_related_records(request: Request, response: Response, record_id: str, db: AsyncSession = Depends(get_db)):
     """Records related to this one, strongest link first, with the facts behind each link."""
-    if await db.get(Record, record_id) is None:
-        raise HTTPException(status_code=404, detail="Record not found")
+    await _shown_record(db, record_id)
+    hidden = await hidden_record_ids(db)
     rows = (await db.execute(
         select(RecordLink, Record)
         .join(Record, Record.id == RecordLink.b_id)
@@ -104,7 +111,7 @@ async def list_related_records(request: Request, response: Response, record_id: 
         .order_by(RecordLink.score.desc(), RecordLink.distance_km)
     )).all()
     response.headers["Cache-Control"] = CACHE
-    return [link_to_api(link, related) for link, related in rows]
+    return [link_to_api(link, related) for link, related in rows if related.id not in hidden]
 
 
 @router.get("/journeys/themes", response_model=list[str])
@@ -128,15 +135,16 @@ async def create_journey(
     return await build_journey(
         db, body.q, record_to_api, Path(settings.UPLOAD_DIR),
         sources=body.sources, layers=body.layers, country=body.country, embedder=embedder, reranker=reranker,
+        hidden=await hidden_record_ids(db),
     )
 
 
 @router.get("/basemap", response_model=BasemapOut)
 @limiter.limit(PUBLIC_LIMIT)
 async def get_basemap(request: Request, response: Response, db: AsyncSession = Depends(get_db)):
-    """Country outlines and overseas inset tiles."""
+    """Country outlines and overseas inset tiles, without the hidden ones (settings.HIDDEN_INSETS)."""
     countries = (await db.scalars(select(Country).order_by(Country.seq))).all()
-    insets = (await db.scalars(select(Inset).order_by(Inset.seq))).all()
+    insets = [i for i in (await db.scalars(select(Inset).order_by(Inset.seq))).all() if i.key not in settings.hidden_insets]
     response.headers["Cache-Control"] = CACHE
     return {
         "countries": [[c.name, c.rings] for c in countries],

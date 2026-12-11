@@ -203,6 +203,23 @@ async def test_the_margin_never_takes_a_journey_away(client, seeded, use_reranke
     assert all(s["via"] == "match" for s in body["stops"])
 
 
+async def test_a_preset_theme_is_not_cut_by_one_runaway_score(client, seeded, use_reranker, monkeypatch):
+    monkeypatch.setattr(journeys, "covers", lambda terms, text: False)
+    theme = "Industrial revolution"
+    shortlist = use_reranker(StubReranker())
+    before = await _stops(client, theme)
+    chosen = shortlist.calls[0][1][0]
+
+    class Decisive(StubReranker):
+        def score(self, query, texts):
+            return [journeys.RERANK_MARGIN * 2 if text == chosen else 0.0 for text in texts]
+
+    use_reranker(Decisive())
+    body = (await client.post("/api/v1/journeys", json={"q": theme})).json()
+    assert len(body["stops"]) == len(before) > journeys.MIN_STOPS     # the theme keeps its length
+    assert all(s["via"] == "match" for s in body["stops"])
+
+
 async def _stop_names(client, q):
     r = await client.post("/api/v1/journeys", json={"q": q})
     assert r.status_code == 200, r.text

@@ -218,8 +218,9 @@ In CSS they are the variables `--title` and `--sans`. The fonts are the ones ech
 - Wherever the controls are described (the map hint, the help dialog, the map's `aria-label`, the tutorial, this list) they must say the same thing; change them together
 - Not yet met: the pointer controls have no on-screen single-pointer equivalent (WCAG 2.5.7); see TODO and the audit addendum
 - Toggle state never relies on color alone (filled vs hollow markers, `aria-pressed`)
-- Loading and error screens (`TimeMapPage.tsx`) use `role="status"` and `role="alert"` and the same dark/light background as the map
-- Modal dialogs (welcome card, tutorial, help) keep Tab inside with `trapTab` from `focusTrap.ts`, close with Escape, and send focus somewhere sensible when they close
+- The splash screen (`TimeMapPage.tsx`) is always dark (`#161719`, also the page background in `index.html`), announces loading with `role="status"`, and has no hold or fade under `prefers-reduced-motion`; its timings are the constants at the top of `TimeMapPage.tsx`; the texts come in once the fonts and logo are loaded, the map code is fetched after that on the first view, and on leaving the texts go before the dark dissolves; the welcome card waits until the splash is gone (`revealed` on `TimeMap`). The error screen uses `role="alert"` and the visitor's theme
+- The map comes first: the page opens on continental Europe with the side menu closed. After 2 seconds the welcome card (`.welcome`) appears centered over a lightly dimmed page; it is modal and closes with Escape. "I’ll explore myself" opens the side menu and the timeline and explains both with two tips (`EXPLORE_TIPS`)
+- Modal dialogs (journey search, tutorial, help) keep Tab inside with `trapTab` from `focusTrap.ts`, close with Escape, and send focus somewhere sensible when they close
 - On/off choices are a native checkbox with `role="switch"`, drawn as a 40 x 24 px switch (`.tutor` in `timemap.css`), with its label clickable; forced-colors mode falls back to the plain checkbox
 - Buttons and links are at least 24 px high; a photo slideshow that advances by itself has a pause button and stays still under `prefers-reduced-motion`
 - Audit reference: [wcag-audit-5d-timemap.md](research/wcag-audit-5d-timemap.md)

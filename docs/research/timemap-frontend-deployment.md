@@ -134,6 +134,17 @@ Details:
 
 At a journey stop, the bottom bar of the details panel (`.ctl` in `DetailsPanel.tsx`) holds `← Previous`, `Play`, `Next →` (`Finish` on the last stop) and `×`. The `×` (`.btn.quit`, `aria-label="End journey"`, same as its tooltip) calls `onEnd`, so a visitor can quit from any stop instead of stepping to the last one; on the last stop it and `Finish` do the same. The row of stop dots was removed: the stop's number is on the map's label and badge. The arrow in `← Previous` is `aria-hidden`, so the accessible name is "Previous" (it was an arrow-only button named "Previous stop"). The `.dots` styles stay: the tutorial uses them for its tips, and the panel's other bars use an empty `.dots` as a spacer.
 
+## Overseas tiles (2026-12-11)
+
+The tiles for overseas territories are laid out by the frontend, not taken from the stored `tile` in `insets.json`. `insetLayout(count)` in `flatMap.js` picks the columns and the block's top-left corner in scene units; `INSET` holds the tile size (10 × 8) and the gaps (2 across, 3.4 down, which leaves room for the label above each tile).
+
+| Tiles shown | Columns | Block corner (`left`, `top`) | Where it sits |
+|---|---|---|---|
+| 8 or fewer | 2 | -28, -40 | Below Iceland's south coast (about 3 units under the top labels) and about 5 units west of Ireland, level with Scotland down to the Bay of Biscay |
+| More than 8 | 3 | -43, -42 | Further west, still below Iceland, so the right-hand column clears Iceland and the British Isles |
+
+Until 2026-12-11 the two-column block started at -43, -47, out in the mid-Atlantic level with Iceland. It was moved closer to the mainland once the backend began hiding seven tiles (`HIDDEN_INSETS`, see [timemap-api-deployment.md](timemap-api-deployment.md)), leaving Greenland, the Azores, Madeira and the Canary Islands. To nudge it: a higher `left` moves it right (east), a higher `top` moves it down (south). Scene units come from `geo()`: one degree of longitude is 1.15 units, one degree of latitude 1.55. Rebuild the frontend image to see a change: `sudo docker compose up -d --build frontend`.
+
 ## Local run
 
 1. **Dev machine, terminal, project root:** `cp .env.example .env`
@@ -150,7 +161,7 @@ Target server: medusa. Ports, tunnel and paths are in [SERVER-INFRASTRUCTURE.md]
 3. **medusa, terminal:** before the first start, run `openssl rand -hex 32` three times; put the values into `.env` as `SECRET_KEY`, `ADMIN_API_KEY` and `POSTGRES_PASSWORD`, and put the same password inside `DATABASE_URL`.
 4. **medusa, editor:** in `.env`, set `FRONTEND_PORT=8109`, `BACKEND_PORT=8110` and `ALLOWED_ORIGINS=https://<public hostname>`.
 5. **medusa, terminal:** `sudo docker compose up -d --build`
-6. **medusa, terminal:** `sudo docker compose logs backend | grep -E "seed loaded|migration failed|seeding failed"` and expect `TimeMap seed loaded: {'sources': 3, 'records': 509, 'countries': 38, 'insets': 8}`
+6. **medusa, terminal:** `sudo docker compose logs backend | grep -E "seed loaded|migration failed|seeding failed"` and expect `TimeMap seed loaded: {'sources': 3, 'records': 509, 'countries': 38, 'insets': 8}` (the first deployment, 2026-11-09; since 2026-12-11 the seed data has 600 records, 43 countries and 11 insets, and an existing database needs `make seed-reset`)
 7. **medusa, terminal:** `curl -s http://127.0.0.1:8110/health` and expect `{"status":"healthy","version":"0.1.0"}`
 8. **medusa, terminal:** `curl -s http://127.0.0.1:8109/api/v1/sources` and expect three sources: `unesco`, `nemo`, `echo`
 9. **Cloudflare dashboard:** Networking > Tunnels > the healthy medusa tunnel > Routes > Add route > Published application, with Service URL `http://127.0.0.1:8109`. Confirm the hostname has a proxied CNAME to `<tunnel-id>.cfargotunnel.com`. Do not use the "add an application" wizard; it creates a new, inactive tunnel.
@@ -160,6 +171,7 @@ Target server: medusa. Ports, tunnel and paths are in [SERVER-INFRASTRUCTURE.md]
 
 - **Theme (2026-12-10):** dark by default (`theme.ts`). The choice is stored under `tm-theme-choice` only when the toggle is used; the old `tm-theme` key is ignored, so a visitor who had picked light sees dark once. A light-theme visitor may see a dark flash while loading (`index.html` has the dark background). Not yet deployed.
 - **Timeline span, map view and journey bar (2026-12-10):** built and unit-tested, not tried in a browser and not deployed. The four journey buttons nearly fill the 384 px panel; at the 320 px panel (below 980 px) they may not fit on one line. See [Timeline span and map view](#timeline-span-and-map-view-2026-12-10).
+- **Overseas tiles (2026-12-11):** four tiles in a block moved toward the mainland. Built and unit-tested, frontend container rebuilt locally; not tried in a browser and not deployed. See [Overseas tiles](#overseas-tiles-2026-12-11).
 - Map chunk above Vite's 500 kB warning threshold (see TODO).
 - No security headers yet in `frontend/nginx.conf` (see TODO).
 - Camera controls have no on-screen equivalents and no touch rotate or zoom (see [Known limits](#known-limits)).
